@@ -498,6 +498,24 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .fx-bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.fx-bar i{display:block;height:100%;background:#ff6b6b;border-radius:3px}
 .fx-go{justify-self:start;padding:6px 0;min-height:0}
 .field{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line,#d8dbe0);border-radius:12px;font-size:17px;background:var(--card,#fff);color:inherit}
+
+/* Favoriten + Kategorien */
+.row-star{flex:none;width:36px;height:36px;margin:-8px -8px -8px 0;display:grid;place-items:center;border-radius:50%;color:var(--hint);opacity:.75;cursor:pointer}
+.row-star svg{width:21px;height:21px}
+.row-star.on{color:#f0a020;opacity:1}
+.row-star:active{background:var(--soft)}
+#sFav.on{color:#f0a020}
+.cat{margin-top:10px}
+.cat .acc-h{gap:10px;justify-content:flex-start;text-align:left}
+.cat .acc-h .c-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cat .acc-h .c-t small{font-size:12px;font-weight:400;color:var(--hint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .acc-h .c-n{flex:none;font-size:13px;font-weight:600;color:var(--hint);background:var(--page);border-radius:10px;padding:1px 8px}
+.cat .acc-b{padding:0 8px 10px}
+.cat .tiles{gap:8px}
+.cat .tile{background:var(--page);box-shadow:none;padding:12px 8px 11px}
+.cat .tile b{font-size:12.6px;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.cat .tile small{font-size:11px}
+.cat .tile:active{background:var(--soft)}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -523,6 +541,8 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 <symbol id="i-peak" viewBox="0 0 24 24"><path d="M2.8 19.5 9.5 8l4.2 6.2 2.3-3.2 5.2 8.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 8V3.8l3 1.1-3 1.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-prefix" viewBox="0 0 24 24"><path d="M2.8 12h6.2M6.8 9.2 9.6 12l-2.8 2.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="7.3" width="9.2" height="9.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
 <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.2 2.8c.6 3.3 4.6 5.3 4.6 10a4.8 4.8 0 0 1-9.6 0c0-1.9.9-3.3 2-4.4.3 1.3 1 2 2 2.3-.5-2.6-.3-5.2 1-7.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.4l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.7l6-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star-on" viewBox="0 0 24 24"><path d="M12 3.4l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.7l6-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -546,25 +566,45 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
   <section class="dcard wk" id="weekCard" role="button" tabindex="0" aria-label="Wochenziel ändern"><div class="wk-top"><b>Wochenziel</b><span id="wkTxt" class="num"></span></div><div class="wk-bar"><i id="wkBar"></i></div><small id="wkSub"></small></section>
 
   <h2 class="sec">Üben</h2>
-  <div class="tiles">
-    <button class="tile" id="openSort"><span class="t-i" style="--c1:#4f8cff;--c2:#7db0ff"><svg><use href="#i-c-sort"/></svg></span><b>Sortieren</b><small id="sortVal"></small></button>
-    <button class="tile" id="openArt"><span class="t-i" style="--c1:#ff8a3d;--c2:#ffb06a"><svg><use href="#i-c-art"/></svg></span><b>Artikel</b><small id="artVal"></small></button>
-    <button class="tile" id="openLuecke"><span class="t-i" style="--c1:#9b6bff;--c2:#c1a0ff"><svg><use href="#i-c-lue"/></svg></span><b>Lückentext</b><small id="lueVal"></small></button>
-    <button class="tile" id="openPrep"><span class="t-i" style="--c1:#18b868;--c2:#5ad79a"><svg><use href="#i-c-prep"/></svg></span><b>Präposition</b><small id="prepVal"></small></button>
-    <button class="tile" id="openFam"><span class="t-i" style="--c1:#14b8a6;--c2:#62dccd"><svg><use href="#i-c-fam"/></svg></span><b>Wortfamilien</b><small id="famVal"></small></button>
-    <button class="tile" id="openWort"><span class="t-i" style="--c1:#ff6fa3;--c2:#ffa0c3"><svg><use href="#i-c-wort"/></svg></span><b>Wortbildung</b><small id="wortVal"></small></button>
-    <button class="tile" id="openHard"><span class="t-i" style="--c1:#ff5d5d;--c2:#ff9585"><svg><use href="#i-c-hard"/></svg></span><b>Sorgenkinder</b><small id="hardVal"></small></button>
-    <button class="tile" id="openScene"><span class="t-i" style="--c1:#2ea0f2;--c2:#79c6ff"><svg><use href="#i-c-chat"/></svg></span><b>Gespräch</b><small>6 Szenen</small></button>
-    <button class="tile" id="openPrefix"><span class="t-i" style="--c1:#f2a90f;--c2:#ffd25f"><svg><use href="#i-c-pre"/></svg></span><b>Vorsilben</b><small>Übersicht</small></button>
-  <button class="tile" id="openSatz"><span class="t-i" style="--c1:#5f6cff;--c2:#98a2ff"><svg><use href="#i-c-satz"/></svg></span><b>Satzbau</b><small>Sätze ordnen</small></button>
-    <button class="tile" id="openDiktat"><span class="t-i" style="--c1:#e8683f;--c2:#ffa88a"><svg><use href="#i-c-dik"/></svg></span><b>Diktat</b><small>Hören &amp; schreiben</small></button>
-    <button class="tile" id="openFach"><span class="t-i" style="--c1:#3d4a52;--c2:#7b8d98"><svg><use href="#i-c-bau"/></svg></span><b>Fachsätze</b><small>Bauwesen</small></button>
+  <div class="acc cat" id="c-words">
+    <button class="acc-h" type="button"><span class="c-t"><b>Wörter</b><small>Sortieren · Artikel · Wortfamilien · Wortbildung · Vorsilben · Minimalpaare</small></span><span class="c-n">6</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <div class="acc-b" hidden><div class="tiles">
+      <button class="tile" id="openSort"><span class="t-i" style="--c1:#4f8cff;--c2:#7db0ff"><svg><use href="#i-c-sort"/></svg></span><b>Sortieren</b><small id="sortVal"></small></button>
+      <button class="tile" id="openArt"><span class="t-i" style="--c1:#ff8a3d;--c2:#ffb06a"><svg><use href="#i-c-art"/></svg></span><b>Artikel</b><small id="artVal"></small></button>
+      <button class="tile" id="openFam"><span class="t-i" style="--c1:#14b8a6;--c2:#62dccd"><svg><use href="#i-c-fam"/></svg></span><b>Wortfamilien</b><small id="famVal"></small></button>
+      <button class="tile" id="openWort"><span class="t-i" style="--c1:#ff6fa3;--c2:#ffa0c3"><svg><use href="#i-c-wort"/></svg></span><b>Wortbildung</b><small id="wortVal"></small></button>
+      <button class="tile" id="openPrefix"><span class="t-i" style="--c1:#f2a90f;--c2:#ffd25f"><svg><use href="#i-c-pre"/></svg></span><b>Vorsilben</b><small>Übersicht</small></button>
+      <button class="tile" id="openMinimal"><span class="t-i" style="--c1:#e0782f;--c2:#f5b27a"><svg><use href="#i-c-fehl"/></svg></span><b>Minimalpaare</b><small>Ähnliche Wörter</small></button>
+    </div></div>
   </div>
-
-  <div class="tiles two"><button class="tile wide" id="openLek"><span class="t-i" style="--c1:#8e6bff;--c2:#bba3ff"><svg><use href="#i-c-lek"/></svg></span><span class="w-t"><b>Lektüre</b><small>Kurze Texte für dich</small></span></button><button class="tile wide" id="openFehler"><span class="t-i" style="--c1:#ef5b5b;--c2:#ff9d8a"><svg><use href="#i-c-fehl"/></svg></span><span class="w-t"><b>Meine Fehler</b><small>Schwächen finden</small></span></button></div>
-
-  <div class="tiles" style="margin-top:12px"><button class="tile" id="openMinimal"><span class="t-i" style="--c1:#e0782f;--c2:#f5b27a"><svg><use href="#i-c-fehl"/></svg></span><b>Minimalpaare</b><small>Ähnliche Wörter</small></button><button class="tile" id="openKonj"><span class="t-i" style="--c1:#2f8f6b;--c2:#7fd0b0"><svg><use href="#i-c-satz"/></svg></span><b>Konjugation</b><small>Perfekt &amp; Präteritum</small></button><button class="tile" id="openHoer"><span class="t-i" style="--c1:#3578e5;--c2:#8ab6ff"><svg><use href="#i-c-dik"/></svg></span><b>Hörliste</b><small>Zuhören &amp; nachsprechen</small></button><button class="tile" id="openKoll"><span class="t-i" style="--c1:#0ea5a4;--c2:#5fd8d6"><svg><use href="#i-c-koll"/></svg></span><b>Kollokationen</b><small id="kollVal">Feste Verbindungen</small></button>
-    <button class="tile" id="openQuick"><span class="t-i" style="--c1:#e0457b;--c2:#ff8fb3"><svg><use href="#i-c-quick"/></svg></span><b>Gehört</b><small>Wort schnell speichern</small></button>
+  <div class="acc cat" id="c-sent">
+    <button class="acc-h" type="button"><span class="c-t"><b>Sätze &amp; Grammatik</b><small>Lückentext · Präposition · Konjugation · Kollokationen · Satzbau · Fachsätze</small></span><span class="c-n">6</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <div class="acc-b" hidden><div class="tiles">
+      <button class="tile" id="openLuecke"><span class="t-i" style="--c1:#9b6bff;--c2:#c1a0ff"><svg><use href="#i-c-lue"/></svg></span><b>Lückentext</b><small id="lueVal"></small></button>
+      <button class="tile" id="openPrep"><span class="t-i" style="--c1:#18b868;--c2:#5ad79a"><svg><use href="#i-c-prep"/></svg></span><b>Präposition</b><small id="prepVal"></small></button>
+      <button class="tile" id="openKonj"><span class="t-i" style="--c1:#2f8f6b;--c2:#7fd0b0"><svg><use href="#i-c-satz"/></svg></span><b>Konjugation</b><small>Perfekt &amp; Präteritum</small></button>
+      <button class="tile" id="openKoll"><span class="t-i" style="--c1:#0ea5a4;--c2:#5fd8d6"><svg><use href="#i-c-koll"/></svg></span><b>Kollokationen</b><small id="kollVal">Feste Verbindungen</small></button>
+      <button class="tile" id="openSatz"><span class="t-i" style="--c1:#5f6cff;--c2:#98a2ff"><svg><use href="#i-c-satz"/></svg></span><b>Satzbau</b><small>Sätze ordnen</small></button>
+      <button class="tile" id="openFach"><span class="t-i" style="--c1:#3d4a52;--c2:#7b8d98"><svg><use href="#i-c-bau"/></svg></span><b>Fachsätze</b><small>Bauwesen</small></button>
+    </div></div>
+  </div>
+  <div class="acc cat" id="c-hear">
+    <button class="acc-h" type="button"><span class="c-t"><b>Hören &amp; Lesen</b><small>Diktat · Hörliste · Gespräch · Lektüre</small></span><span class="c-n">4</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <div class="acc-b" hidden><div class="tiles">
+      <button class="tile" id="openDiktat"><span class="t-i" style="--c1:#e8683f;--c2:#ffa88a"><svg><use href="#i-c-dik"/></svg></span><b>Diktat</b><small>Hören &amp; schreiben</small></button>
+      <button class="tile" id="openHoer"><span class="t-i" style="--c1:#3578e5;--c2:#8ab6ff"><svg><use href="#i-c-dik"/></svg></span><b>Hörliste</b><small>Zuhören &amp; nachsprechen</small></button>
+      <button class="tile" id="openScene"><span class="t-i" style="--c1:#2ea0f2;--c2:#79c6ff"><svg><use href="#i-c-chat"/></svg></span><b>Gespräch</b><small>6 Szenen</small></button>
+      <button class="tile" id="openLek"><span class="t-i" style="--c1:#8e6bff;--c2:#bba3ff"><svg><use href="#i-c-lek"/></svg></span><b>Lektüre</b><small>Kurze Texte für dich</small></button>
+    </div></div>
+  </div>
+  <div class="acc cat" id="c-mine">
+    <button class="acc-h" type="button"><span class="c-t"><b>Meine Wörter</b><small>Favoriten · Sorgenkinder · Meine Fehler · Gehört</small></span><span class="c-n">4</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <div class="acc-b" hidden><div class="tiles">
+      <button class="tile" id="openFav"><span class="t-i" style="--c1:#f0a020;--c2:#ffd36b"><svg><use href="#i-star-on"/></svg></span><b>Favoriten</b><small id="favVal"></small></button>
+      <button class="tile" id="openHard"><span class="t-i" style="--c1:#ff5d5d;--c2:#ff9585"><svg><use href="#i-c-hard"/></svg></span><b>Sorgenkinder</b><small id="hardVal"></small></button>
+      <button class="tile" id="openFehler"><span class="t-i" style="--c1:#ef5b5b;--c2:#ff9d8a"><svg><use href="#i-c-fehl"/></svg></span><b>Meine Fehler</b><small>Schwächen finden</small></button>
+      <button class="tile" id="openQuick"><span class="t-i" style="--c1:#e0457b;--c2:#ff8fb3"><svg><use href="#i-c-quick"/></svg></span><b>Gehört</b><small>Wort schnell speichern</small></button>
+    </div></div>
   </div>
 
   <h2 class="sec">Themen</h2>
@@ -616,6 +656,7 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
     <div class="chips" id="statusChips" role="toolbar" aria-label="Nach Lernstand filtern"></div>
   </div>
   <p class="section-f" id="listenInfo" style="margin-top:2px"></p>
+  <div id="favBar" hidden style="margin:8px 0 0"><button class="btn tinted" id="favPractice">Favoriten üben</button></div>
   <div class="group" id="wortListe" style="margin-top:8px"></div>
   <div class="more"><button class="btn tinted" id="mehrWoerter" hidden>Weitere anzeigen</button></div>
 </main>
@@ -665,6 +706,7 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
     <button class="icon-btn" id="sClose" aria-label="Runde beenden"><svg><use href="#i-close"/></svg></button>
     <div class="s-bar"><span id="balken"></span></div>
     <span class="s-count num" id="zaehler"></span>
+    <button class="icon-btn" id="sFav" aria-label="Zu Favoriten" aria-pressed="false"><svg><use href="#i-star"/></svg></button>
     <button class="icon-btn" id="sFlag" aria-label="Wort markieren" aria-pressed="false"><svg><use href="#i-flag"/></svg></button>
     <button class="icon-btn" id="sEdit" aria-label="Wort korrigieren"><svg><use href="#i-edit"/></svg></button>
   </div>
@@ -6523,7 +6565,7 @@ function synOf(k){const raw=P(k).main.toLocaleLowerCase('de').replace(/^(der|die
 
 /* ---------- Progress data (same structure as before) ---------- */
 let daten=load(KEY,{})||{};
-function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
+function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.favs||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
   Object.keys(daten.learned).forEach(k=>{if(daten.learned[k]&&!daten.levels[k]){daten.levels[k]=3;daten.due[k]=Date.now()+7*864e5}});
   Object.keys(daten.review).forEach(k=>{if(!daten.levels[k])daten.levels[k]=1;if(!daten.due[k])daten.due[k]=Date.now()+864e5})}
 ensure();
@@ -6664,7 +6706,7 @@ function renderHome(){renderWeek();const c=counts(),started=c.learn+c.good+c.sur
   $('topics').innerHTML=Object.keys(by).sort((x,y)=>by[y].n-by[x].n).map(t=>{const col=(EMO[t]||['','#5b8def'])[1];return `<button class="topic${hiddenT.has(t)?' off':''}" data-topic="${esc(t)}"><i class="t-dot" style="background:${col}"></i><b>${esc(t)}</b><span class="t-n num">${fmt(by[t].n)}</span></button>`}).join('');
   $('topics').querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{haptic.soft();$('filterThema').value=b.dataset.topic;if($('auswahl').value==='faellig')$('auswahl').value='neu';persistUI();showValues();updateFilterInfo();
     const pool=filterKarten().filter(k=>$('auswahl').value!=='neu'||!daten.levels[k.de]);if(!pool.length){$('auswahl').value='alle';persistUI();showValues()}start({src:'custom'})});
-  if(clozeCount==null)clozeCount=KARTEN.filter(k=>vis(k)&&clozeOf(k)).length;$('artVal').textContent=fmt(nounCount());$('lueVal').textContent=fmt(clozeCount);$('sortVal').textContent=fmt(sortPool().length)+' offen';{const h=KARTEN.filter(isHard).length;$('hardVal').textContent=h?fmt(h):'keine'}$('prepVal').textContent=fmt(PREP.length);{const s=planSummary();$('planVal').textContent=s.on===s.total?'alle '+s.total+' aktiv':s.on+' von '+s.total+' aktiv'}$('famVal').textContent=fmt(KARTEN.filter(k=>vis(k)&&k.fam).length);$('wortVal').textContent=fmt(KARTEN.filter(k=>vis(k)&&k.verbOf).length);renderMission();
+  if(clozeCount==null)clozeCount=KARTEN.filter(k=>vis(k)&&clozeOf(k)).length;$('artVal').textContent=fmt(nounCount());$('lueVal').textContent=fmt(clozeCount);$('sortVal').textContent=fmt(sortPool().length)+' offen';{const h=KARTEN.filter(isHard).length;$('hardVal').textContent=h?fmt(h):'keine'}updateFavVal();$('prepVal').textContent=fmt(PREP.length);{const s=planSummary();$('planVal').textContent=s.on===s.total?'alle '+s.total+' aktiv':s.on+' von '+s.total+' aktiv'}$('famVal').textContent=fmt(KARTEN.filter(k=>vis(k)&&k.fam).length);$('wortVal').textContent=fmt(KARTEN.filter(k=>vis(k)&&k.verbOf).length);renderMission();
   updateFilterInfo();updateBadge()}
 function updateBadge(){const n=KARTEN.filter(k=>daten.review[k.de]).length;const b=$('revBadge');b.hidden=!n;b.textContent=n>99?'99+':n}
 
@@ -6675,6 +6717,7 @@ function start(o){o=o||{src:'custom'};lastOpts=o;const now=Date.now();let pool;s
   if(o.src==='single')pool=[o.card];
   else if(o.src==='due')pool=KARTEN.filter(k=>vis(k)&&daten.due[k.de]&&daten.due[k.de]<=now).sort((a,b)=>(daten.due[a.de]-daten.due[b.de])||priority(b,now)-priority(a,now));
   else if(o.src==='review')pool=mischen(KARTEN.filter(k=>daten.review[k.de]));
+  else if(o.src==='favs')pool=mischen(KARTEN.filter(k=>daten.favs[k.de]));
   else if(o.src==='sort')pool=sortPool();
   else if(o.src==='hard'){pool=KARTEN.filter(isHard).sort((x,y)=>(daten.lapses[y.de]||0)-(daten.lapses[x.de]||0));stepModes=pool.map((k,i)=>(i%2&&clozeOf(k))?'luecke':'std')}
   else if(o.src==='prep')pool=prepItems();
@@ -6687,7 +6730,7 @@ function start(o){o=o||{src:'custom'};lastOpts=o;const now=Date.now();let pool;s
   else if(o.src==='luecke')pool=mischen(KARTEN.filter(k=>vis(k)&&clozeOf(k)));
   else{const basis=filterKarten(),a=$('auswahl').value;pool=a==='faellig'?basis.filter(k=>daten.due[k.de]&&daten.due[k.de]<=now):a==='neu'?basis.filter(k=>!daten.levels[k.de]):basis.slice();
     pool.sort((x,y)=>priority(y,now)-priority(x,now)||((daten.lastSeen[x.de]||0)-(daten.lastSeen[y.de]||0)));if($('zufall').checked||a!=='alle')pool=mischen(pool)}
-  const n=$('anzahl').value==='alle'||o.src==='review'||o.src==='mission'?pool.length:Math.max(1,Number($('anzahl').value)||50);
+  const n=$('anzahl').value==='alle'||o.src==='review'||o.src==='favs'||o.src==='mission'?pool.length:Math.max(1,Number($('anzahl').value)||50);
   stapel=pool.slice(0,(o.src==='satz'||o.src==='diktat'||o.src==='fach')?Math.min(n,12):n);
   if(!stapel.length){toast('Keine Wörter für diese Auswahl. Ändere Filter oder Auswahl.');return}
   runMode=(o.src==='satz'||o.src==='fach')?'satz':o.src==='diktat'?'diktat':o.src==='artikel'?'artikel':o.src==='luecke'?'luecke':o.src==='wortbildung'?'wort':o.src==='sort'?'sort':o.src==='prep'?'prep':'std';if(o.mode)runMode=o.mode;dir=(famMode||hardMode)?'fa-de':$('richtung').value;pos=0;combo=0;runde={ok:0,n:0};daten.stats.sessions=(daten.stats.sessions||0)+1;save();
@@ -6699,7 +6742,7 @@ function closeSession(){$('session').hidden=true;document.body.style.overflow=''
 function renderCurrent(){const y=window.scrollY;tab(currentTab,true);window.scrollTo(0,y)}
 const front=k=>dir==='fa-de'?P(k).faShort:P(k).main, back=k=>dir==='fa-de'?P(k).main:P(k).faShort;
 function setText(el,txt,html){el.classList.toggle('fa',isFa(txt));if(html)el.innerHTML=html;else el.textContent=txt;el.dir=isFa(txt)?'rtl':'ltr'}
-function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
+function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
   $('zaehler').textContent=`${pos+1} / ${stapel.length}`;$('balken').style.width=(pos/stapel.length*100)+'%';
   const am=P(aktuell).main.match(/^(der|die|das)\s/i);$('flash').dataset.art=am?am[1].toLowerCase():'';$('flash').classList.remove('flip');const f=front(aktuell);setText($('frage'),f,dir==='de-fa'?artHTML(f):null);
   $('modusTag').textContent={quiz:'Auswahl',tippen:'Eintippen',karte:'Karteikarte'}[modusAktuell];
@@ -6884,9 +6927,21 @@ $('nochmal').addEventListener('click',()=>start(lastOpts&&lastOpts.src!=='single
 $('start').addEventListener('click',()=>start({src:'custom'}));
 $('startDue').addEventListener('click',()=>{if($('startDue').dataset.mode==='due')start({src:'due'});else{if($('auswahl').value==='faellig'){$('auswahl').value='neu';persistUI();showValues()}start({src:'custom'})}});
 
+/* ---------- Favoriten ---------- */
+const isFav=k=>!!(k&&daten.favs[k.de]);
+function favStar(k){const on=isFav(k);return `<span class="row-star${on?' on':''}" role="button" tabindex="0" data-fav="${esc(k.de)}" aria-pressed="${on}" aria-label="${on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}"><svg><use href="#${on?'i-star-on':'i-star'}"/></svg></span>`}
+function favCount(){return Object.keys(daten.favs).filter(de=>KARTEN.some(k=>k.de===de)).length}
+function updateFavBtn(){const b=$('sFav');if(!b)return;const on=isFav(aktuell);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen');const u=b.querySelector('use');if(u)u.setAttribute('href',on?'#i-star-on':'#i-star')}
+function updateFavVal(){const n=favCount(),el=$('favVal');if(el)el.textContent=n?fmt(n)+(n===1?' Wort':' Wörter'):'Stern setzen'}
+function toggleFav(de){const k=KARTEN.find(x=>x.de===de);if(!k)return false;if(daten.favs[de]){delete daten.favs[de];toast('Aus Favoriten entfernt')}else{daten.favs[de]=Date.now();toast('Zu Favoriten hinzugefügt')}
+  save();haptic.soft();updateFavBtn();updateFavVal();
+  document.querySelectorAll('[data-fav]').forEach(el=>{if(el.dataset.fav!==de)return;const on=!!daten.favs[de];el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on));el.setAttribute('aria-label',on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen');const u=el.querySelector('use');if(u)u.setAttribute('href',on?'#i-star-on':'#i-star')});
+  if(currentTab==='woerter'&&wordFilter==='fav')renderWords(false);else if(currentTab==='woerter')renderChips();
+  return !!daten.favs[de]}
+
 /* ---------- Review tab ---------- */
-function rowHTML(k,right){const l=levelOf(k),p=P(k);return `<button class="row with-dot" data-de="${esc(k.de)}"><span class="dot l${l}"></span><span class="w-text"><div class="w-de">${daten.flags[k.de]?'<svg class="mini-flag"><use href="#i-flag"/></svg>':''}${artHTML(p.main)}</div>${p.alts.length?`<div class="w-sub">${esc(p.alts.join(' · '))}</div>`:''}</span>${right||''}</button>`}
-function bindRows(root){root.querySelectorAll('[data-de]').forEach(b=>b.addEventListener('click',()=>{const k=KARTEN.find(x=>x.de===b.dataset.de);if(k)openDetail(k)}))}
+function rowHTML(k,right){const l=levelOf(k),p=P(k);return `<button class="row with-dot" data-de="${esc(k.de)}"><span class="dot l${l}"></span><span class="w-text"><div class="w-de">${daten.flags[k.de]?'<svg class="mini-flag"><use href="#i-flag"/></svg>':''}${artHTML(p.main)}</div>${p.alts.length?`<div class="w-sub">${esc(p.alts.join(' · '))}</div>`:''}</span>${right||''}${favStar(k)}</button>`}
+function bindRows(root){root.querySelectorAll('[data-de]').forEach(b=>b.addEventListener('click',e=>{const st=e.target.closest('[data-fav]');if(st){e.preventDefault();e.stopPropagation();toggleFav(st.dataset.fav);return}const k=KARTEN.find(x=>x.de===b.dataset.de);if(k)openDetail(k)}))}
 function renderReview(){const items=KARTEN.filter(k=>daten.review[k.de]).sort((a,b)=>(daten.review[b.de].wrong||0)-(daten.review[a.de].wrong||0));const now=Date.now();const due=items.filter(k=>daten.due[k.de]<=now).length;
   if(!items.length){$('revTop').innerHTML=`<div class="card empty"><h3>Nichts zu wiederholen</h3><p>Wörter, die du falsch beantwortest oder mit „Nicht gewusst“ bzw. „Teilweise“ bewertest, landen automatisch hier.</p><button class="btn tinted" id="revGo">Zur Lernrunde</button></div>`;$('revList').innerHTML='';$('revGo').onclick=()=>tab('lernen');updateBadge();return}
   $('revTop').innerHTML=`<div class="card"><div class="today-top"><b class="num">${fmt(items.length)}</b><span>${items.length===1?'unsicheres Wort':'unsichere Wörter'}</span></div><p class="today-sub">${due?`${fmt(due)} davon sind heute fällig.`:'Keines davon ist heute fällig – üben kannst du trotzdem.'}</p><button class="btn primary" id="revStart">Alle üben</button></div>`;
@@ -6904,8 +6959,8 @@ const formIdx=new Map();
   try{VERB_EINTRAEGE.forEach(([lemma,form])=>{const l=norm(lemma);nA(form).split(' ').filter(t=>!/^(hat|ist|haben|sein|sich)$/.test(t)).forEach(t=>add(t,l))})}catch(e){}})();
 const hay=new Map();const hayOf=k=>{let h=hay.get(k);if(h===undefined){h=nA(k.de+' '+k.fa+' '+(k.topic||''));hay.set(k,h)}return h};
 let wordFilter='alle',wordLimit=60;
-const WF=[['alle','Alle'],['neu','Neu'],['lernend','Lernend'],['sicher','Gelernt'],['falsch','Unsicher']];
-function wfMatch(k){const l=levelOf(k);return wordFilter==='alle'||(wordFilter==='neu'&&!l)||(wordFilter==='lernend'&&l>0&&l<=2)||(wordFilter==='sicher'&&l>=3)||(wordFilter==='falsch'&&daten.review[k.de])}
+const WF=[['alle','Alle'],['fav','Favoriten'],['neu','Neu'],['lernend','Lernend'],['sicher','Gelernt'],['falsch','Unsicher']];
+function wfMatch(k){const l=levelOf(k);return wordFilter==='alle'||(wordFilter==='fav'&&!!daten.favs[k.de])||(wordFilter==='neu'&&!l)||(wordFilter==='lernend'&&l>0&&l<=2)||(wordFilter==='sicher'&&l>=3)||(wordFilter==='falsch'&&daten.review[k.de])}
 function renderChips(){$('statusChips').innerHTML=WF.map(([v,t])=>{const n=KARTEN.filter(k=>{const o=wordFilter;wordFilter=v;const r=wfMatch(k);wordFilter=o;return r}).length;return `<button class="chip" data-wf="${v}" aria-pressed="${v===wordFilter}">${t}<small class="num">${fmt(n)}</small></button>`}).join('');
   $('statusChips').querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{haptic.tap();wordFilter=b.dataset.wf;renderWords(true)})}
 function searchWords(){const q=nA($('suche').value);let items=KARTEN.filter(wfMatch);if(!q)return items;
@@ -6914,13 +6969,15 @@ function searchWords(){const q=nA($('suche').value);let items=KARTEN.filter(wfMa
     .sort((a,b)=>{const rk=k=>{const d=nA(P(k).main),sd=stripArt(d);if(sd===q||d===q||lemmas.includes(sd))return 0;if(k.fa&&String(k.fa).split(/[\s؛،,()\/]+/).includes($('suche').value.trim()))return 0;return sd.startsWith(q)?1:2};return rk(a)-rk(b)})}
 function renderWords(reset){if(reset)wordLimit=60;renderChips();const items=searchWords();const shown=items.slice(0,wordLimit);
   $('listenInfo').textContent=items.length?`${fmt(items.length)} ${items.length===1?'Wort':'Wörter'}`:'';
-  $('wortListe').innerHTML=shown.length?shown.map(k=>rowHTML(k,k.level?`<span class="badge">${esc(k.level)}</span>`:'')).join(''):`<div class="empty"><h3>Keine Treffer</h3><p>Versuche ein anderes Wort oder füge es selbst hinzu.</p><button class="btn tinted small" id="emptyAdd" style="margin:0 auto">Wort hinzufügen</button></div>`;
+  $('favBar').hidden=!(wordFilter==='fav'&&items.length);
+  $('wortListe').innerHTML=shown.length?shown.map(k=>rowHTML(k,k.level?`<span class="badge">${esc(k.level)}</span>`:'')).join(''):(wordFilter==='fav'&&!$('suche').value.trim())?`<div class="empty"><h3>Noch keine Favoriten</h3><p>Tippe bei einem Wort auf den Stern. Dann erscheint es hier.</p></div>`:`<div class="empty"><h3>Keine Treffer</h3><p>Versuche ein anderes Wort oder füge es selbst hinzu.</p><button class="btn tinted small" id="emptyAdd" style="margin:0 auto">Wort hinzufügen</button></div>`;
   $('wortListe').style.background=shown.length?'':'transparent';
   const ea=$('emptyAdd');if(ea)ea.onclick=()=>openEditor(null,$('suche').value.trim());
   bindRows($('wortListe'));$('mehrWoerter').hidden=items.length<=wordLimit;$('mehrWoerter').textContent=`Weitere anzeigen (${fmt(items.length-wordLimit)})`}
 let sT;$('suche').addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(()=>renderWords(false),140)});
 $('mehrWoerter').addEventListener('click',()=>{wordLimit+=80;renderWords(false)});
 $('addWord').addEventListener('click',()=>openEditor(null));
+$('favPractice').addEventListener('click',()=>start({src:'favs'}));
 
 /* ---------- Sheets ---------- */
 let sheetOpen=false,onSheetClose=null;
@@ -6940,8 +6997,9 @@ function openDetail(k){const ex=exampleFor(k),p2=p2For(k),l=levelOf(k),sa=synOf(
   const tags=[k.level,k.wortart,k.topic,statusName(l)+(l&&daten.due[k.de]?' · '+relDue(daten.due[k.de]):'')].filter(Boolean);
   const pp=P(k);if(pp.plural)info=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`+info;if(k.pr)info=`<div class="info-block"><div class="info-label">Präteritum</div><div class="info-de">${esc(k.pr)}</div></div>`+info;if(pp.alts.length)info=`<div class="info-block"><div class="info-label">Auch</div><div class="info-de">${esc(pp.alts.join(' · '))}</div></div>`+info;if(pp.note)info+=`<div class="info-block"><div class="info-label">Hinweis</div><div class="info-de">${esc(pp.note)}</div></div>`;
   openSheet(`${sheetHead(artHTML(pp.main)+spkBtn(pp.main))}<div class="sheet-fa">${esc(pp.faFull)}</div><div class="tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${info?`<div class="info" style="margin-top:0">${info}</div>`:''}
-  <div class="stack"><button class="btn primary" id="dPractice">Jetzt üben</button><div class="btn-row" style="margin-top:8px"><button class="btn tinted" id="dList">${onList?'Von Liste nehmen':'Auf die Liste'}</button><button class="btn tinted" id="dEdit">Bearbeiten</button></div><button class="btn tinted" id="dFlag" style="margin-top:8px">${daten.flags[k.de]?'Markierung entfernen':'Als fehlerhaft markieren'}</button></div>`,()=>{
+  <div class="stack"><button class="btn primary" id="dPractice">Jetzt üben</button><button class="btn tinted" id="dFav" style="margin-top:8px">${isFav(k)?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}</button><div class="btn-row" style="margin-top:8px"><button class="btn tinted" id="dList">${onList?'Von Liste nehmen':'Auf die Liste'}</button><button class="btn tinted" id="dEdit">Bearbeiten</button></div><button class="btn tinted" id="dFlag" style="margin-top:8px">${daten.flags[k.de]?'Markierung entfernen':'Als fehlerhaft markieren'}</button></div>`,()=>{
     $('sheetBody').addEventListener('click',e=>{if(e.target.closest('[data-note]'))openNote(k)});
+    $('dFav').onclick=()=>{const on=toggleFav(k.de);$('dFav').textContent=on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'};
     $('dFlag').onclick=()=>{if(daten.flags[k.de])delete daten.flags[k.de];else daten.flags[k.de]=Date.now();save();haptic.soft();closeSheet();toast(daten.flags[k.de]?'Markiert':'Markierung entfernt');renderCurrent()};
     wireClose();const rl=$('sheetBody').querySelector('.reveal-link');if(rl)rl.onclick=()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)};
     $('dPractice').onclick=()=>{closeSheet();start({src:'single',card:k})};
@@ -7039,6 +7097,7 @@ function mergeProgress(r){const D=daten;let ch=0;const f=['levels','due','ivl','
   ['sessions','seen','correct','wrong','artOk','artNo'].forEach(k=>{if(((r.stats||{})[k]||0)>(D.stats[k]||0))D.stats[k]=r.stats[k]});
   Object.entries(r.art||{}).forEach(([k,v])=>{const c=D.art[k]||[0,0];if(Array.isArray(v)&&v[0]+v[1]>c[0]+c[1])D.art[k]=v});
   if(r.flags&&typeof r.flags==='object'&&!Array.isArray(r.flags)&&D.flags&&typeof D.flags==='object')Object.keys(r.flags).forEach(k=>{if(D.flags[k]===undefined)D.flags[k]=r.flags[k]});
+  if(r.favs&&typeof r.favs==='object'&&!Array.isArray(r.favs)){if(!D.favs)D.favs={};Object.keys(r.favs).forEach(k=>{if(D.favs[k]===undefined)D.favs[k]=r.favs[k]})}
   Object.entries(r.firstSeen||{}).forEach(([de,t])=>{if(!D.firstSeen)D.firstSeen={};const c=D.firstSeen[de];if(c===undefined||(t>0&&(c===0||t<c)&&false))D.firstSeen[de]=t});
   save();return ch}
 function mergeData(text){let d;try{d=JSON.parse(text)}catch(e){toast('Ungültige Sicherung');return}const r=d&&d.fortschritt;if(!r||typeof r!=='object'){toast('Kein Lernfortschritt in der Sicherung');return}
@@ -7318,7 +7377,7 @@ const asciiEsc=s=>s.replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16
 function cloudPack(){const L={};Object.keys(daten.levels).forEach(de=>{const l=daten.levels[de];if(!l)return;const rv=daten.review[de];L[de]=[l,m60(daten.due[de]),m60(daten.lastSeen[de]),rv?(rv.wrong||0)+1:0,daten.learned[de]?1:0,daten.ivl[de]||0,Math.round((daten.ease[de]||2.5)*100),daten.lapses[de]||0]});
   const hm=new Map();daten.history.slice(-1500).forEach(h=>{const k=m60(h.ts)+':'+(h.kind==='answer'?(h.ok?1:0):(h.card?2:3));hm.set(k,(hm.get(k)||0)+1)});const H=[...hm].slice(-600).map(([k,c])=>{const [t,f]=k.split(':');return [+t,+f,c]});
   const Y={};Object.keys(daten.dayCount||{}).sort().slice(-130).forEach(d=>Y[d]=daten.dayCount[d]);
-  return JSON.stringify({v:1,L,H,S:daten.stats,A:daten.art,X:customEx,P:customP2,U:[...hiddenT],N:daten.notes,Y})}
+  return JSON.stringify({v:1,L,H,S:daten.stats,A:daten.art,X:customEx,P:customP2,U:[...hiddenT],N:daten.notes,Y,F:Object.keys(daten.favs)})}
 const cc=fn=>new Promise(res=>{try{fn((e,v)=>res(e?{err:e}:{v}))}catch(e){res({err:String(e)})}});
 async function cloudPush(){if(!CS||cloud.busy)return false;cloud.busy=true;renderCloudRow();
   try{const s=asciiEsc(cloudPack()),SZ=3800,n=Math.max(1,Math.ceil(s.length/SZ));
@@ -7340,6 +7399,7 @@ function mergeRemote(r){let ch=false;const L=r.L||{},byDe=new Map(KARTEN.map(k=>
     if(lr)daten.learned[de]=true;else delete daten.learned[de];ch=true}});
   Object.keys(L).forEach(de=>{const lp=L[de][7]||0;if(lp>(daten.lapses[de]||0)){daten.lapses[de]=lp;ch=true}});
   Object.entries(r.N||{}).forEach(([k,v])=>{if(!daten.notes[k]){daten.notes[k]=v;ch=true}});
+  (Array.isArray(r.F)?r.F:[]).forEach(de=>{if(typeof de==='string'&&!daten.favs[de]){daten.favs[de]=Date.now();ch=true}});
   Object.entries(r.Y||{}).forEach(([d,c])=>{if(c>(daten.dayCount[d]||0)){daten.dayCount[d]=c;ch=true}});
   const S=r.S||{};['sessions','seen','correct','wrong','artOk','artNo'].forEach(k=>{if((S[k]||0)>(daten.stats[k]||0)){daten.stats[k]=S[k];ch=true}});
   Object.entries(r.A||{}).forEach(([k,v])=>{const c=daten.art[k]||[0,0];if(v[0]+v[1]>c[0]+c[1]){daten.art[k]=v;ch=true}});
@@ -7379,7 +7439,8 @@ $('startMission').addEventListener('click',()=>start({src:'mission'}));
 $('tagesziel').addEventListener('change',renderMission);
 
 /* ---------- Markieren ---------- */
-function updateFlagBtn(){const on=!!(aktuell&&daten.flags[aktuell.de]);$('sFlag').classList.toggle('on',on);$('sFlag').setAttribute('aria-pressed',String(on))}
+function updateFlagBtn(){updateFavBtn();const on=!!(aktuell&&daten.flags[aktuell.de]);$('sFlag').classList.toggle('on',on);$('sFlag').setAttribute('aria-pressed',String(on))}
+$('sFav').addEventListener('click',()=>{if(!aktuell||aktuell.virt)return;toggleFav(aktuell.de)});
 $('sFlag').addEventListener('click',()=>{if(!aktuell)return;const k=aktuell;if(daten.flags[k.de]){delete daten.flags[k.de];toast('Markierung entfernt')}else{daten.flags[k.de]=Date.now();toast('Markiert – Liste unter Statistik › Markierte Wörter')}save();haptic.soft();updateFlagBtn()});
 function flagText(ks){return 'Markierte Wörter (Deutsch Buddy)\n'+ks.map(k=>`${P(k).main} — ${P(k).faFull}`).join('\n')}
 function openFlags(){const ks=KARTEN.filter(k=>daten.flags[k.de]).sort((x,y)=>daten.flags[y.de]-daten.flags[x.de]);
@@ -7460,6 +7521,7 @@ function sortUndo(){const e=sortLog.pop();if(!e)return;Object.keys(e.prev).forEa
 $('sortBox').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)sortAnswer(b.dataset.s)});
 $('sortUndo').addEventListener('click',sortUndo);
 $('openSort').addEventListener('click',()=>start({src:'sort'}));
+$('openFav').addEventListener('click',()=>{wordFilter='fav';$('suche').value='';tab('woerter')});
 $('openHard').addEventListener('click',()=>{if(!KARTEN.some(isHard)){toast('Noch keine Sorgenkinder – Wörter, die du oft falsch hast, landen hier.');return}start({src:'hard'})});
 
 /* ---------- Verb + Präposition + Kasus ---------- */
@@ -7503,6 +7565,12 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
   if(e.code==='Space'||e.key==='Enter'){if(!$('weiter').hidden){e.preventDefault();$('weiter').click()}else if(!$('antwortZeigen').hidden){e.preventDefault();$('antwortZeigen').click()}else if(!$('endeAktionen').hidden&&e.key==='Enter'){e.preventDefault();$('nochmal').click()}}
   else if(!$('artikelBox').hidden&&['1','2','3'].includes(e.key)){const b=$('artikelBox').querySelectorAll('.art-btn:not(:disabled)')[Number(e.key)-1];if(b){e.preventDefault();b.click()}}
   else if(['1','2','3','4'].includes(e.key)){if(!$('bewertung').hidden){e.preventDefault();rate(Number(e.key))}else if(!$('optionen').hidden){const b=$('optionen').querySelectorAll('.opt:not(:disabled)')[Number(e.key)-1];if(b){e.preventDefault();b.click()}}}});
+
+
+/* ---------- Kategorien merken ---------- */
+(function(){const cats=[...document.querySelectorAll('.cat')];const saved=ui.catOpen&&typeof ui.catOpen==='object'?ui.catOpen:{'c-words':true};
+  cats.forEach(c=>{const h=c.querySelector('.acc-h'),bd=c.querySelector('.acc-b');const open=!!saved[c.id];bd.hidden=!open;h.classList.toggle('open',open);
+    h.addEventListener('click',()=>{const st={};cats.forEach(x=>{st[x.id]=!x.querySelector('.acc-b').hidden});ui.catOpen=st;store(UI,ui)})})})();
 
 /* ---------- Boot ---------- */
 if(CS)setTimeout(()=>cloudSync(),600);
