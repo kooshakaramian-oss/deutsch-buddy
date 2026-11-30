@@ -529,6 +529,28 @@ b,strong,h1,h2,h3{font-weight:400}
 
 button,input,select,textarea{font-weight:inherit}
 body{letter-spacing:.005em}
+
+/* Textumbruch: keine abgeschnittenen oder mitten im Wort gebrochenen Texte */
+.cat .acc-h .c-t small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+.tile b,.tile small,.topic b,.acc-h b,.title p,.hello p,.stat span,.sec,h1,h2,h3,.sheet-h h2{text-wrap:balance}
+p,.note,.w-sub,.section-f{text-wrap:pretty}
+.tile b,.cat .tile b{overflow-wrap:normal;word-break:normal;hyphens:manual;-webkit-hyphens:manual}
+.cat .tile b{font-size:12.4px}
+.tile small{overflow-wrap:break-word;min-height:0}
+.w-de,.w-sub,.flash-word,.flash-answer,.opt span,.sheet-h h2,.fr-t b,.note{hyphens:auto;-webkit-hyphens:auto}
+.row .val{white-space:normal;overflow:visible;text-overflow:clip;text-align:right;max-width:60%;line-height:1.3}
+/* Wochenpunkte und Vorschlag */
+.wk-dots{display:flex;justify-content:space-between;margin:12px 2px 2px}
+.wk-dots span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--hint)}
+.wk-dots i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--sep)}
+.wk-dots i.on{background:var(--link);box-shadow:none}
+.wk-dots i.td{box-shadow:inset 0 0 0 2px var(--link)}
+.wk-dots i.on.td{box-shadow:0 0 0 2px var(--section),0 0 0 3.5px var(--link)}
+.sug{margin-top:12px}
+.sug b{display:block;font-size:15px;font-weight:400}
+.sug p{margin:4px 0 12px;font-size:13.5px;color:var(--hint);line-height:1.4}
+.sug .sug-b{display:flex;align-items:center;gap:14px}
+.sug .btn{width:auto;min-height:40px;padding:0 18px}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -577,7 +599,9 @@ body{letter-spacing:.005em}
     <span id="mNum" hidden></span><span id="learnCount" hidden></span><div class="m-bar" hidden><i id="mBar"></i></div>
   </section>
 
-  <section class="dcard wk" id="weekCard" role="button" tabindex="0" aria-label="Wochenziel ändern"><div class="wk-top"><b>Wochenziel</b><span id="wkTxt" class="num"></span></div><div class="wk-bar"><i id="wkBar"></i></div><small id="wkSub"></small></section>
+  <section class="dcard sug" id="sugCard" hidden><b>Für dich heute</b><p id="sugTxt"></p><div class="sug-b"><button class="btn tinted" id="sugGo">Jetzt üben</button><button class="btn plain" id="sugLater">Später</button></div></section>
+
+  <section class="dcard wk" id="weekCard" role="button" tabindex="0" aria-label="Wochenziel ändern"><div class="wk-top"><b>Wochenziel</b><span id="wkTxt" class="num"></span></div><div class="wk-bar"><i id="wkBar"></i></div><div class="wk-dots" id="wkDots"></div><small id="wkSub"></small></section>
 
   <div class="group" style="margin-top:12px"><button class="row" id="openRev"><span>Wiederholen</span><span class="val" id="revVal"></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
 
@@ -610,29 +634,29 @@ body{letter-spacing:.005em}
   </div>
 
   <div class="acc cat" id="c-words">
-    <button class="acc-h" type="button"><span class="c-t"><b>Wörter</b><small>Sortieren · Artikel · Wortfamilien · Wortbildung · Vorsilben · Minimalpaare</small></span><span class="c-n">6</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="acc-h" type="button"><span class="c-t"><b>Wörter</b><small>Sortieren&nbsp;· Artikel&nbsp;· Wortfamilien&nbsp;· Wortbildung&nbsp;· Vorsilben&nbsp;· Minimalpaare</small></span><span class="c-n">6</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden><div class="tiles">
       <button class="tile" id="openSort"><span class="t-i" style="--c1:#4f8cff;--c2:#7db0ff"><svg><use href="#i-c-sort"/></svg></span><b>Sortieren</b><small id="sortVal"></small></button>
       <button class="tile" id="openArt"><span class="t-i" style="--c1:#ff8a3d;--c2:#ffb06a"><svg><use href="#i-c-art"/></svg></span><b>Artikel</b><small id="artVal"></small></button>
-      <button class="tile" id="openFam"><span class="t-i" style="--c1:#14b8a6;--c2:#62dccd"><svg><use href="#i-c-fam"/></svg></span><b>Wortfamilien</b><small id="famVal"></small></button>
-      <button class="tile" id="openWort"><span class="t-i" style="--c1:#ff6fa3;--c2:#ffa0c3"><svg><use href="#i-c-wort"/></svg></span><b>Wortbildung</b><small id="wortVal"></small></button>
+      <button class="tile" id="openFam"><span class="t-i" style="--c1:#14b8a6;--c2:#62dccd"><svg><use href="#i-c-fam"/></svg></span><b>Wort&shy;fa&shy;mi&shy;lien</b><small id="famVal"></small></button>
+      <button class="tile" id="openWort"><span class="t-i" style="--c1:#ff6fa3;--c2:#ffa0c3"><svg><use href="#i-c-wort"/></svg></span><b>Wort&shy;bil&shy;dung</b><small id="wortVal"></small></button>
       <button class="tile" id="openPrefix"><span class="t-i" style="--c1:#f2a90f;--c2:#ffd25f"><svg><use href="#i-c-pre"/></svg></span><b>Vorsilben</b><small>Übersicht</small></button>
-      <button class="tile" id="openMinimal"><span class="t-i" style="--c1:#e0782f;--c2:#f5b27a"><svg><use href="#i-c-fehl"/></svg></span><b>Minimalpaare</b><small>Ähnliche Wörter</small></button>
+      <button class="tile" id="openMinimal"><span class="t-i" style="--c1:#e0782f;--c2:#f5b27a"><svg><use href="#i-c-fehl"/></svg></span><b>Mi&shy;ni&shy;mal&shy;paa&shy;re</b><small>Ähnliche Wörter</small></button>
     </div></div>
   </div>
   <div class="acc cat" id="c-sent">
-    <button class="acc-h" type="button"><span class="c-t"><b>Sätze &amp; Grammatik</b><small>Lückentext · Präposition · Konjugation · Kollokationen · Satzbau · Fachsätze</small></span><span class="c-n">6</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="acc-h" type="button"><span class="c-t"><b>Sätze &amp; Grammatik</b><small>Lückentext&nbsp;· Präposition&nbsp;· Konjugation&nbsp;· Kollokationen&nbsp;· Satzbau&nbsp;· Fachsätze</small></span><span class="c-n">6</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden><div class="tiles">
       <button class="tile" id="openLuecke"><span class="t-i" style="--c1:#9b6bff;--c2:#c1a0ff"><svg><use href="#i-c-lue"/></svg></span><b>Lückentext</b><small id="lueVal"></small></button>
-      <button class="tile" id="openPrep"><span class="t-i" style="--c1:#18b868;--c2:#5ad79a"><svg><use href="#i-c-prep"/></svg></span><b>Präposition</b><small id="prepVal"></small></button>
-      <button class="tile" id="openKonj"><span class="t-i" style="--c1:#2f8f6b;--c2:#7fd0b0"><svg><use href="#i-c-satz"/></svg></span><b>Konjugation</b><small>Perfekt &amp; Präteritum</small></button>
-      <button class="tile" id="openKoll"><span class="t-i" style="--c1:#0ea5a4;--c2:#5fd8d6"><svg><use href="#i-c-koll"/></svg></span><b>Kollokationen</b><small id="kollVal">Feste Verbindungen</small></button>
+      <button class="tile" id="openPrep"><span class="t-i" style="--c1:#18b868;--c2:#5ad79a"><svg><use href="#i-c-prep"/></svg></span><b>Prä&shy;po&shy;si&shy;tion</b><small id="prepVal"></small></button>
+      <button class="tile" id="openKonj"><span class="t-i" style="--c1:#2f8f6b;--c2:#7fd0b0"><svg><use href="#i-c-satz"/></svg></span><b>Kon&shy;ju&shy;ga&shy;tion</b><small>Perfekt &amp; Präteritum</small></button>
+      <button class="tile" id="openKoll"><span class="t-i" style="--c1:#0ea5a4;--c2:#5fd8d6"><svg><use href="#i-c-koll"/></svg></span><b>Kol&shy;lo&shy;ka&shy;tio&shy;nen</b><small id="kollVal">Feste Verbindungen</small></button>
       <button class="tile" id="openSatz"><span class="t-i" style="--c1:#5f6cff;--c2:#98a2ff"><svg><use href="#i-c-satz"/></svg></span><b>Satzbau</b><small>Sätze ordnen</small></button>
       <button class="tile" id="openFach"><span class="t-i" style="--c1:#3d4a52;--c2:#7b8d98"><svg><use href="#i-c-bau"/></svg></span><b>Fachsätze</b><small>Bauwesen</small></button>
     </div></div>
   </div>
   <div class="acc cat" id="c-hear">
-    <button class="acc-h" type="button"><span class="c-t"><b>Hören &amp; Lesen</b><small>Diktat · Hörliste · Gespräch · Lektüre</small></span><span class="c-n">4</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="acc-h" type="button"><span class="c-t"><b>Hören &amp; Lesen</b><small>Diktat&nbsp;· Hörliste&nbsp;· Gespräch&nbsp;· Lektüre</small></span><span class="c-n">4</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden><div class="tiles">
       <button class="tile" id="openDiktat"><span class="t-i" style="--c1:#e8683f;--c2:#ffa88a"><svg><use href="#i-c-dik"/></svg></span><b>Diktat</b><small>Hören &amp; schreiben</small></button>
       <button class="tile" id="openHoer"><span class="t-i" style="--c1:#3578e5;--c2:#8ab6ff"><svg><use href="#i-c-dik"/></svg></span><b>Hörliste</b><small>Zuhören &amp; nachsprechen</small></button>
@@ -656,10 +680,10 @@ body{letter-spacing:.005em}
     <div class="chips" id="statusChips" role="toolbar" aria-label="Nach Lernstand filtern"></div>
   </div>
   <div class="acc cat" id="c-mine">
-    <button class="acc-h" type="button"><span class="c-t"><b>Meine Wörter</b><small>Favoriten · Sorgenkinder · Meine Fehler · Gehört</small></span><span class="c-n">4</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="acc-h" type="button"><span class="c-t"><b>Meine Wörter</b><small>Favoriten&nbsp;· Sorgenkinder&nbsp;· Meine&nbsp;Fehler&nbsp;· Gehört</small></span><span class="c-n">4</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden><div class="tiles">
       <button class="tile" id="openFav"><span class="t-i" style="--c1:#f0a020;--c2:#ffd36b"><svg><use href="#i-star-on"/></svg></span><b>Favoriten</b><small id="favVal"></small></button>
-      <button class="tile" id="openHard"><span class="t-i" style="--c1:#ff5d5d;--c2:#ff9585"><svg><use href="#i-c-hard"/></svg></span><b>Sorgenkinder</b><small id="hardVal"></small></button>
+      <button class="tile" id="openHard"><span class="t-i" style="--c1:#ff5d5d;--c2:#ff9585"><svg><use href="#i-c-hard"/></svg></span><b>Sor&shy;gen&shy;kin&shy;der</b><small id="hardVal"></small></button>
       <button class="tile" id="openFehler"><span class="t-i" style="--c1:#ef5b5b;--c2:#ff9d8a"><svg><use href="#i-c-fehl"/></svg></span><b>Meine Fehler</b><small>Schwächen finden</small></button>
       <button class="tile" id="openQuick"><span class="t-i" style="--c1:#e0457b;--c2:#ff8fb3"><svg><use href="#i-c-quick"/></svg></span><b>Gehört</b><small>Wort schnell speichern</small></button>
     </div></div>
@@ -6716,7 +6740,7 @@ function counts(){const now=Date.now();let due=0,n=0,learn=0,good=0,sure=0,total
 const EMO={'Präfixverben':['','#7c6cf0'],'Basis: Funktionswörter':['','#5b8def'],'Basis: Sprechen im Alltag':['','#ff9f43'],'Basis: Verben':['','#fd79a8'],'Basis: Adjektive':['','#a66cff'],'Basis: Menschen & Beziehungen':['','#ff6b81'],'Basis: Alltag & Orte':['','#20bf6b'],'Basis: Zeit & Zahlen':['','#45aaf2'],'Basis: Gesellschaft & Staat':['','#778ca3'],'Basis: Arbeit, Geld & Studium':['','#4b7bec'],'Basis: Natur, Länder & Wetter':['','#2bcbba'],'Basis: Körper, Gesundheit & Gefühle':['','#eb4d4b'],'Basis: Verben: Alltag 2':['','#a66cff'],'Basis: Verben: Handeln & Denken':['','#ff6b81'],'Basis: Verben: Bewegung & Ort':['','#20bf6b'],'Basis: Verben: Körper, Essen & Haushalt':['','#45aaf2'],'Basis: Verben: Lernen & Arbeit':['','#778ca3'],'Basis: Verben: Bau & Studium 2':['','#4b7bec'],'Basis: Verben: Verhalten & Gefühle':['','#2bcbba'],'Basis: Praktisch: Handwerk & Dinge':['','#eb4d4b'],'Basis: Verben: Küche & Haushalt':['','#f7b731'],'Basis: Verben: Heimwerken & Technik':['','#5b8def'],'Basis: Verben: Einkaufen & Behörden':['','#ff9f43'],'Basis: Verben: Körper & Gesundheit':['','#fd79a8'],'Basis: Verben: Treffen & Reden':['','#a66cff'],'Basis: Verben: Unterwegs':['','#ff6b81'],'Basis: Verben: Wortschatz Gesellschaft & Technik':['','#20bf6b'],'Basis: Haushalt & Wohnung 2':['','#fd79a8'],'Basis: Büro & Technik':['','#a66cff'],'Basis: Bauwesen & Ingenieur':['','#ff6b81'],'Basis: Gesundheit & Körper 2':['','#20bf6b'],'Basis: Gefühle & Charakter':['','#45aaf2'],'Basis: Gesellschaft & Alltag 2':['','#778ca3'],'Basis: Natur & Wetter 2':['','#4b7bec'],'Basis: Essen & Trinken 2':['','#2bcbba'],'Basis: Bildung & Uni 2':['','#eb4d4b'],'Basis: Bau & Technik':['','#f7b731'],'Basis: Uni & Studium':['','#5b8def'],'Basis: Behörde, Bank & Wohnen':['','#ff9f43'],'Basis: Recht & Arbeit':['','#fd79a8'],'Basis: Gesundheit 2':['','#a66cff'],'Basis: Medien & Internet':['','#ff6b81'],'Basis: Gesellschaft & Abstrakta':['','#20bf6b'],'Basis: Adjektive 2':['','#45aaf2'],'Basis: Freunde finden':['','#778ca3'],'Basis: Sprechen: Meine Situation erklären':['','#4b7bec'],'Basis: Sprechen: Freunde finden':['','#2bcbba'],'Basis: Einkaufen & Essen gehen':['','#eb4d4b'],'Basis: Kleidung & Wäsche':['','#f7b731'],'Basis: Wohnung & Haushalt 3':['','#5b8def'],'Basis: Sprechen: Reaktionen & Umgangssprache':['','#ff9f43'],'Basis: Sprechen: Partikeln':['','#fd79a8'],'Basis: Sprechen: Telefon, Durchsagen & Schilder':['','#a66cff'],'Basis: Sprechen: E-Mail & Abkürzungen':['','#ff6b81'],'Basis: Restaurant & Café':['','#20bf6b'],'Basis: Arzt & Apotheke':['','#45aaf2'],'Basis: Behörde & Büro 2':['','#778ca3'],'Basis: Arbeit & Kollegen':['','#4b7bec'],'Basis: Unterwegs 2':['','#2bcbba'],'Basis: Bad, Körperpflege & Schlaf':['','#eb4d4b'],'Basis: Technik & Handy':['','#f7b731'],'Basis: Sprechen: Restaurant & Café':['','#5b8def'],'Basis: Sprechen: Arzt & Apotheke':['','#ff9f43'],'Basis: Sprechen: Behörde & Wohnung':['','#fd79a8'],'Basis: Sprechen: Arbeit & Uni':['','#a66cff'],'Basis: Sprechen: Unterwegs & Einkaufen':['','#ff6b81'],'Basis: Sprechen: Gefühle & Situation':['','#20bf6b'],'Basis: Sprechen: Wetter & Alltag':['','#45aaf2'],'Basis: Adjektive: Alltag':['','#778ca3'],'Basis: Studium & Wissenschaft (Wortschatz)':['','#4b7bec'],'Basis: Umwelt, Energie & Verkehr (Wortschatz)':['','#2bcbba'],'Basis: Recht, Gesellschaft & Natur (Wortschatz)':['','#eb4d4b'],'Alltag: Küche & Essen':['','#ff9f43'],'Alltag: Haushalt & Wohnung':['','#20bf6b'],'Alltag: Bad, Wäsche & Putzen':['','#2bcbba'],'Alltag: Kleidung & Einkaufen':['','#fd79a8'],'Alltag: Stadt & Unterwegs':['','#45aaf2'],'Alltag: Körper & Arzt':['','#ff6b81'],'Alltag: Wetter & Natur':['','#26de81'],'Alltag: Familie & Menschen':['','#a66cff'],'Alltag: Zeit & Tagesablauf':['','#5b8def'],'Alltag: Handy, Post & Behörden':['','#778ca3'],'Alltag: Freizeit & Hobby':['','#fa8231'],'Alltag: Tagesablauf & Handlungen':['','#fed330'],'Alltag: Unterwegs & Verkehr':['','#4b7bec'],'Alltag: Gesundheit & Arzt':['','#eb4d4b'],'Alltag: Behörden, Post & Kommunikation':['','#8395a7'],'Alltag: Freizeit & Soziales':['','#f78fb3'],'Alltag: Redemittel':['','#7c6cf0'],'Wortbildung: Nomen ↔ Verb':['','#20bf6b'],'Bau: Boden & Geotechnik':['','#a0744a'],'Bau: Beton & Mauerwerk':['','#8395a7'],'Bau: Statik & Tragwerke':['','#4b7bec'],'Bau: Stahl- & Holzbau':['','#778ca3'],'Bau: Brücken, Straßen & Tunnel':['','#45aaf2'],'Bau: Wasserbau & Entwässerung':['','#2bcbba'],'Bau: Vermessung & Pläne':['','#a55eea'],'Bau: Baustelle & Maschinen':['','#f7b731'],'Bau: Projekt, Recht & Kosten':['','#20bf6b'],'Bau: Verben':['','#fa8231'],'Alltagsverben':['','#fd79a8'],'Alltag & Allgemeines':['','#ff9f43'],'Zeit, Planung & Organisation':['','#5b8def'],'Kommunikation & Beziehungen':['','#a66cff'],'Gesundheit & Körper':['','#ff6b81'],'Technik, Werkzeuge & Reparatur':['','#8395a7'],'Bauen & Geometrie':['','#f7b731'],'Wohnen & Haushalt':['','#20bf6b'],'Geld & Bank':['','#26de81'],'Kleidung & Einkaufen':['','#fd79a8'],'Arbeit & Beruf':['','#4b7bec'],'Mobilität & Reisen':['','#45aaf2'],'Gesellschaft, Recht & Politik':['','#778ca3'],'Freizeit & Alltag':['','#fa8231'],'Natur, Umwelt & Wissenschaft':['','#2bcbba'],'Gefühle & Persönlichkeit':['','#fed330'],'Studium & Bildung':['','#3867d6'],'Medien & Digitales':['','#0fb9b1']};
 function streak(){const days=new Set((daten.history||[]).map(h=>dayKey(h.ts)));let n=0,t=Date.now();if(!days.has(dayKey(t)))t-=864e5;while(days.has(dayKey(t))){n++;t-=864e5}return {n,today:days.has(dayKey(Date.now()))}}
 function setRing(el,frac){el.style.strokeDashoffset=String(326.7*(1-Math.max(0,Math.min(1,frac))))}
-function renderHome(){renderWeek();const c=counts(),started=c.learn+c.good+c.sure>0,h=new Date().getHours();
+function renderHome(){renderWeek();renderSuggestion();const c=counts(),started=c.learn+c.good+c.sure>0,h=new Date().getHours();
   $('greet').textContent=h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';
   const st=streak();$('streakN').textContent=st.n;$('streak').classList.toggle('off',!st.today);
   const learned=c.good+c.sure;$('learnedPct').textContent=(learned/c.total*100<1&&learned?'<1':Math.round(learned/c.total*100))+'%';
@@ -7364,7 +7388,19 @@ const weekGoal=()=>{let v=40;try{v=Number(localStorage.getItem('deutschBuddyWeek
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
 function renderWeek(){const el=$('weekCard');if(!el)return;const ws=weekStart(),g=weekGoal();let n=0;Object.values(daten.firstSeen||{}).forEach(t=>{if(t>=ws)n++});
   const left=7-((new Date().getDay()+6)%7);$('wkTxt').textContent=`${n} / ${g}`;$('wkBar').style.width=Math.min(100,n/g*100)+'%';
-  $('wkSub').textContent=n>=g?'Ziel erreicht':`Noch ${g-n} neue Wörter · ${left===1?'heute letzter Tag':left+' Tage'}`}
+  renderWeekDots();$('wkSub').textContent=n>=g?'Ziel erreicht':`Noch ${g-n} neue Wörter · ${left===1?'heute letzter Tag':left+' Tage'}`}
+
+function renderWeekDots(){const el=$('wkDots');if(!el)return;const days=new Set((daten.history||[]).map(h=>dayKey(h.ts))),tk=dayKey(Date.now()),d=new Date(weekStart());
+  el.innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map(l=>{const k=dayKey(d.getTime());d.setDate(d.getDate()+1);return `<span><i class="${days.has(k)?'on':''}${k===tk?' td':''}"></i>${l}</span>`}).join('')}
+function suggestion(){const since=Date.now()-14*864e5,byDe=new Map(KARTEN.map(k=>[k.de,k])),W={};
+  (daten.history||[]).forEach(h=>{if(h.kind!=='answer'||!h.de||h.ts<since)return;const k=byDe.get(h.de);if(!k)return;const w=k.wortart||'Sonstige';(W[w]=W[w]||[0,0])[h.ok?0:1]++});
+  const c=Object.entries(W).map(([w,[ok,bad]])=>({w,n:ok+bad,p:Math.round(bad/(ok+bad)*100)})).filter(x=>x.n>=12&&x.p>=25&&x.w!=='Sonstige').sort((a,b)=>b.p-a.p);
+  for(const x of c){const pool=fehlerPool(k=>(k.wortart||'Sonstige')===x.w).slice(0,10);if(pool.length>=4)return {w:x.w,p:x.p,pool}}return null}
+function renderSuggestion(){const el=$('sugCard');if(!el)return;let hide='';try{hide=localStorage.getItem('deutschBuddySugHide')||''}catch(e){}
+  const sg=hide===dayKey(Date.now())?null:suggestion();el.hidden=!sg;if(!sg)return;
+  $('sugTxt').textContent=`Bei ${sg.w} lag deine Fehlerquote zuletzt bei ${sg.p} %. ${sg.pool.length} Wörter, etwa ${Math.max(3,Math.round(sg.pool.length/2))} Minuten.`;
+  $('sugGo').onclick=()=>{haptic.tap();start({src:'pool',pool:sg.pool})};
+  $('sugLater').onclick=()=>{try{localStorage.setItem('deutschBuddySugHide',dayKey(Date.now()))}catch(e){}haptic.soft();el.hidden=true}}
 $('weekCard').addEventListener('click',()=>{const g=weekGoal();openSheet(`${sheetHead('Wochenziel')}<p class="note" style="margin:0 4px 10px">Neue Wörter pro Woche (Montag bis Sonntag). Gezählt wird, wenn du ein Wort zum ersten Mal beantwortest.</p><div class="group">${[20,30,40,60,80,100].map(v=>`<label class="row"><span>${v} Wörter</span><input type="radio" name="wk" class="tick" value="${v}"${v===g?' checked':''}></label>`).join('')}</div>`,()=>{wireClose();
   $('sheetBody').querySelectorAll('[name=wk]').forEach(r=>r.onchange=()=>{try{localStorage.setItem('deutschBuddyWeekGoal',r.value)}catch(e){}haptic.soft();renderWeek();closeSheet()})})});
 
