@@ -215,6 +215,8 @@ q:[
 {q:"Bist du nicht müde? – ___, ich bin nicht müde.",o:["Ja","Doch","Nein"],a:2,w:"Antwort bleibt negativ: nein."},
 {q:"Hast du kein Handy? – ___, ich habe eins.",o:["Ja","Doch","Nein"],a:1,w:"Negative Frage, positive Antwort: doch."},
 {q:"Ist das nicht dein Auto? – ___, das ist mein Auto.",t:["doch"],w:"doch."},
-{q:"Wohnst du nicht in Essen? – ___, ich wohne in Essen.",t:["doch"],w:"doch."}
+{q:"Wohnst du nicht in Essen? – ___, ich wohne in Essen.",t:["doch"],w:"doch."},
+{q:"Hast du Hunger? – ___, ich habe Hunger.",o:["Ja","Doch","Nein"],a:0,w:"Positive Frage: ja."},
+{q:"Arbeitest du nicht heute? – ___, ich arbeite nicht.",o:["Ja","Doch","Nein"],a:2,w:"Antwort bleibt negativ: nein."}
 ]}
 );
