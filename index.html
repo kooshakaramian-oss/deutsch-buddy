@@ -597,6 +597,11 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 .g-fa{font-family:var(--fa);direction:rtl;text-align:right;font-size:15.5px;line-height:1.9;margin:0 0 14px;color:var(--text)}
 .g-fa p{margin:0 0 6px}
 .g-deb{display:block;direction:ltr;text-align:left;unicode-bidi:isolate;font-family:var(--font,inherit);font-size:14.5px;line-height:1.5;font-weight:500;margin:4px 0 8px;padding:7px 11px;border-radius:10px;background:var(--section);box-shadow:0 1px 0 var(--sep)}
+.g-key{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.g-k{direction:ltr;text-align:left;font-size:14.5px;font-weight:500;line-height:1.45;padding:5px 10px;border-radius:10px;background:var(--section);box-shadow:0 1px 0 var(--sep)}
+.g-k.long{flex:1 1 100%}
+.g-k b{color:var(--btn);margin-right:4px;font-weight:600}
+.g-mk{color:var(--btn);font-weight:600;font-size:15px;white-space:nowrap}
 .g-d1{display:inline-block;direction:ltr;unicode-bidi:isolate;font-weight:500;font-size:14.5px;line-height:1.5;padding:0 6px;margin:0 1px;border-radius:7px;background:var(--section);box-shadow:0 1px 0 var(--sep)}
 .g-sec{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--hint);margin:18px 4px 6px}
 .g-tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--section);border-radius:14px;overflow:hidden;margin:0 0 4px;box-shadow:0 1px 0 var(--sep)}
@@ -7770,20 +7775,28 @@ const GRAM_FILES=['grammar-a1.js','grammar-a2.js','grammar-b1.js','grammar-b2.js
 function loadGram(){if(gramLoaded)return gramLoaded;gramLoaded=Promise.all(GRAM_FILES.map(f=>new Promise(res=>{const sc=document.createElement('script');sc.src=f;sc.onload=()=>res(true);sc.onerror=()=>res(false);document.head.appendChild(sc)})));return gramLoaded}
 const gmd=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const gfaP=t=>{
-  const LEAD=/^[\(«„"“'\[\*]+/,TRAIL=/[\)»“"”'\]\*،,:;؛؟]+$/,LAT=/[A-Za-zÄÖÜäöüß]/;
-  const tk=String(t).split(/\s+/).filter(Boolean).map(w=>{const c=w.replace(/\*\*/g,'');return{w,c,g:LAT.test(c),cn:!LAT.test(c)&&/^([+→=–\/|…]+|\.\.\.|\d[\d:.,]*)$/.test(c.replace(LEAD,'').replace(TRAIL,''))}});
+  const LAT=/[A-Za-zÄÖÜäöüß]/,LEAD=/^[\(«„"“'\[\*]+/,CIR='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+  const tk=String(t).split(/\s+/).filter(Boolean).map(w=>{const c=w.replace(/\*\*/g,'');return{w,c,g:LAT.test(c),cn:!LAT.test(c)&&/^([+→=–\/|…]+|\.\.\.|\d[\d:.,]*)$/.test(c.replace(LEAD,'').replace(/[\)»“"”'\]\*،,:;؛؟]+$/,''))}});
   for(let k=0;k<tk.length;k++)if(tk[k].cn){let a=k-1,b=k+1;while(b<tk.length&&tk[b].cn)b++;if(a>=0&&tk[a].g&&b<tk.length&&tk[b].g)for(let j=k;j<b;j++)tk[j].g=true}
-  const out=[],sg=[];let fa=[];
-  const flush=()=>{let x=fa.join(' ').replace(/^[\s.،,]+/,'').replace(/[\(«„]\s*[\)»“]/g,'').replace(/[(«„]\s+/g,'').replace(/\s+[)»“]/g,'').replace(/\s+([،.؟:؛])/g,'$1').trim();fa=[];if(!x||/^[\s،.؟:؛\-–()«»]*$/.test(x))return;if((x.match(/\*\*/g)||[]).length%2)x=x.replace(/\*\*/g,'');out.push('<p>'+gmd(x).replace(/\u0001(\d+)\u0002/g,(m,i)=>sg[i])+'</p>')};
+  const out=[];let fa=[],items=[];
+  const flush=()=>{
+    let x=fa.join(' ').replace(/^[\s.،,؛]+/,'').replace(/[\(«„]\s*[\)»“]/g,'').replace(/[(«„]\s+/g,'').replace(/\s+[)»“]/g,'').replace(/\s+([،.؟:؛!])/g,'$1').trim();
+    const bare=x.replace(/\u0001\d+\u0002/g,'').replace(/[\s،.؟:؛!\-–()«»]/g,'');
+    if(bare&&(x.match(/\*\*/g)||[]).length%2)x=x.replace(/\*\*/g,'');
+    if(bare)out.push('<p>'+gmd(x).replace(/\u0001(\d+)\u0002/g,(m,i)=>'<b class="g-mk">'+(CIR[i]||('('+(+i+1)+')'))+'</b>')+'</p>');
+    if(items.length)out.push('<div class="g-key" dir="ltr">'+items.map((tx,i)=>'<span class="g-k'+(tx.split(' ').length>3?' long':'')+'">'+(bare?'<b>'+(CIR[i]||('('+(i+1)+')'))+'</b> ':'')+esc(tx)+'</span>').join('')+'</div>');
+    fa=[];items=[]};
   for(let k=0;k<tk.length;){
-    if(!tk[k].g){fa.push(tk[k].w);k++;continue}
+    if(!tk[k].g){fa.push(tk[k].w);const ends=/[.؟!؛]$/.test(tk[k].c);k++;if(ends)flush();continue}
     let e=k;while(e<tk.length&&tk[e].g)e++;
-    const run=tk.slice(k,e);
-    const rtxt=run.map(x=>x.c).join(' ');const pillRun=run.length===1||(run.length<=2&&!/[+→=|]|[.?!]$/.test(rtxt));
-    if(pillRun&&run.length>1){const r=(rtxt.match(/[،,:;؛؟.!]+$/)||[''])[0];sg.push('<bdi dir="ltr" class="g-d1">'+esc(rtxt.slice(0,rtxt.length-r.length).replace(LEAD,'').replace(/[\)»“"”'\]]+$/,''))+'</bdi>');fa.push('\u0001'+(sg.length-1)+'\u0002'+r)}
-    else if(run.length===1){const c=run[0].c,l='',r=(c.match(/[،,:;؛؟.!]+$/)||[''])[0],core=c.slice(0,c.length-r.length).replace(LEAD,'').replace(/[\)»“"”'\]]+$/,'');sg.push('<bdi dir="ltr" class="g-d1">'+esc(core)+'</bdi>');fa.push(l+'\u0001'+(sg.length-1)+'\u0002'+r)}
-    else{flush();let txt=run.map(x=>x.c).join(' ').replace(LEAD,'').replace(/[\)»“"”'\]،,:;؛؟]+$/,'').replace(/،/g,',');if((txt.match(/\(/g)||[]).length<(txt.match(/\)/g)||[]).length)txt=txt.replace(/\)+([.?!]?)$/,'$1');out.push('<span class="g-deb" dir="ltr">'+esc(txt)+'</span>')}
-    k=e}
+    const run=tk.slice(k,e),first=run[0].c,last=run[run.length-1].c;
+    const l=(first.match(LEAD)||[''])[0].replace(/\*/g,''),rm=last.match(/[\)»“"”'\]]*([،,:;؛؟.!]*)$/);
+    let txt=run.map(x=>x.c).join(' ').replace(LEAD,'').replace(/[\)»“"”'\]]+([،,:;؛؟.!]*)$/,'$1').replace(/،/g,',');
+    const tail=(txt.match(/[,:;؛؟]+$/)||[''])[0];txt=txt.slice(0,txt.length-tail.length);
+    const sent=/[.?!]$/.test(txt);
+    const wrapL=l.replace(/[^(«„]/g,''),wrapR=(last.match(/[\)»“"”'\]]+/)||[''])[0].replace(/[^)»“]/g,'');
+    items.push(txt);fa.push(wrapL+'\u0001'+(items.length-1)+'\u0002'+wrapR+tail.replace(/,/g,'،'));
+    k=e;if(sent&&k>=tk.length)break}
   flush();return out.join('')};
 const gfa=t=>gmd(String(t).replace(/-?[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9\-\/]*(?: [A-Za-zÄÖÜäöüß0-9\-\/]+)*/g,m=>'\u0001'+m+'\u0002')).replace(/\u0001/g,'<bdi dir="ltr">').replace(/\u0002/g,'</bdi>');
 const gnorm=t=>String(t).toLowerCase().replace(/[.,;:!?„“"']/g,'').replace(/\s+/g,' ').trim();
