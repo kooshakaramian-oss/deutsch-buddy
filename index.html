@@ -576,6 +576,48 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 #view-ueben .cat .acc-h b{font-size:11.5px;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--hint)}
 #view-ueben .cat .acc-b,#view-ueben .cat .acc-b[hidden]{display:block!important;padding:0}
 #view-ueben .cat .tile{background:var(--section);box-shadow:0 1px 0 var(--sep)}
+
+/* Grammatik */
+.g-lv{display:flex;gap:6px;margin:8px 0 12px}
+.g-lv button{flex:1;padding:8px 0;border-radius:12px;background:var(--section);box-shadow:0 1px 0 var(--sep);font-size:14px;color:var(--hint);display:flex;flex-direction:column;align-items:center;gap:1px}
+.g-lv button small{font-size:10.5px;color:var(--hint)}
+.g-lv button.on{background:var(--soft);color:var(--accent)}
+.g-bar{height:3px;background:var(--section);border-radius:2px;margin:0 0 12px;overflow:hidden}.g-bar i{display:block;height:3px;background:var(--btn);border-radius:2px;transition:width .3s}
+.g-u{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;border-top:.5px solid var(--sep)}
+.g-u:first-child{border-top:none}
+.g-u b{display:block;font-size:15px;font-weight:300}
+.g-u small{display:block;font-size:12px;color:var(--hint);font-family:var(--fa);direction:rtl;text-align:left}
+.g-u .g-s{margin-left:auto;font-size:12px;color:var(--hint);white-space:nowrap}
+.g-dot{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--hint);box-shadow:inset 0 0 0 1px var(--sep)}
+.g-dot.ok{background:var(--btn);color:var(--btn-text);box-shadow:none}
+.g-dot.now{box-shadow:inset 0 0 0 2px var(--btn);color:var(--btn)}
+.g-h{margin:6px 0 2px;font-size:26px;font-weight:200;letter-spacing:-.02em;line-height:1.15}
+.g-meta{font-size:12px;color:var(--hint);margin:0 0 12px}
+.g-p{font-size:15px;line-height:1.55;margin:0 0 12px;font-weight:300;hyphens:auto;-webkit-hyphens:auto}
+.g-fa{font-family:var(--fa);direction:rtl;text-align:right;font-size:15.5px;line-height:1.9;margin:0 0 14px;color:var(--text)}
+.g-fa p{margin:0 0 6px}
+.g-sec{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--hint);margin:18px 4px 6px}
+.g-tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--section);border-radius:14px;overflow:hidden;margin:0 0 4px;box-shadow:0 1px 0 var(--sep)}
+.g-tbl th,.g-tbl td{padding:8px 10px;text-align:left;border-bottom:.5px solid var(--sep);font-weight:300;vertical-align:top}
+.g-tbl th{font-size:11.5px;color:var(--hint);font-weight:400}
+.g-tbl tr:last-child td{border-bottom:none}
+.g-tbl td:first-child{color:var(--hint)}
+.g-cap{font-size:12px;color:var(--hint);margin:0 4px 10px}
+.g-ex{background:var(--section);border-radius:14px;padding:4px 14px;box-shadow:0 1px 0 var(--sep)}
+.g-ex div{padding:9px 0;border-top:.5px solid var(--sep)}.g-ex div:first-child{border-top:none}
+.g-ex b{display:block;font-weight:300;font-size:15px}
+.g-ex small{display:block;font-size:13px;color:var(--hint);font-family:var(--fa);direction:rtl;text-align:right;margin-top:2px}
+.g-tip{background:var(--soft);border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.5;margin:0 0 8px;font-weight:300}
+.g-q{font-size:20px;font-weight:300;line-height:1.4;margin:16px 0 14px}
+.g-q .bl{display:inline-block;min-width:54px;border-bottom:1.5px solid var(--btn);text-align:center;color:var(--btn)}
+.g-opts{display:flex;flex-direction:column;gap:8px}
+.g-in{width:100%;box-sizing:border-box;min-height:52px;border-radius:14px;padding:0 16px;font-size:18px;font-weight:300;background:var(--section);color:var(--text);box-shadow:0 1px 0 var(--sep);border:none;outline:none}
+.g-fb{border-radius:14px;padding:12px 14px;margin:14px 0 10px;font-size:14.5px;line-height:1.5;font-weight:300}
+.g-fb.ok{background:var(--good-soft);color:var(--text)}.g-fb.no{background:var(--bad-soft);color:var(--text)}
+.g-fb b{font-weight:400;display:block;margin-bottom:2px}
+.g-sc{text-align:center;padding:30px 0 10px}.g-sc b{display:block;font-size:56px;font-weight:200;letter-spacing:-.03em}
+.g-sc span{font-size:14px;color:var(--hint)}
+.g-gap{height:10px}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -643,6 +685,7 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 
 <main id="view-ueben" class="view" hidden>
   <header class="title"><div><h1>Üben</h1><p>Wähle eine Übung oder starte eine eigene Runde</p></div></header>
+  <div class="group" style="margin:0 0 4px"><button class="row" id="openGram"><span>Grammatik-Pfad</span><span class="val" id="gramVal">A1 bis B2</span><svg class="chev"><use href="#i-chev"/></svg></button></div>
   <div class="acc" style="margin-top:4px">
     <button class="acc-h" type="button"><span>Eigene Runde</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden>
@@ -694,6 +737,11 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
       <button class="tile" id="openLek"><span class="t-i" style="--c1:#8e6bff;--c2:#bba3ff"><svg><use href="#i-c-lek"/></svg></span><b>Lektüre</b><small>Kurze Texte für dich</small></button>
     </div></div>
   </div>
+</main>
+
+<main id="view-grammatik" class="view" hidden>
+  <button class="btn plain" id="gramBack" style="margin:4px 0 0">‹ Üben</button>
+  <div id="gramBody"></div>
 </main>
 
 <main id="view-wiederholen" class="view" hidden>
@@ -6639,7 +6687,7 @@ function synOf(k){const raw=P(k).main.toLocaleLowerCase('de').replace(/^(der|die
 
 /* ---------- Progress data (same structure as before) ---------- */
 let daten=load(KEY,{})||{};
-function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.favs||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
+function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.favs||={};daten.gram||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
   Object.keys(daten.learned).forEach(k=>{if(daten.learned[k]&&!daten.levels[k]){daten.levels[k]=3;daten.due[k]=Date.now()+7*864e5}});
   Object.keys(daten.review).forEach(k=>{if(!daten.levels[k])daten.levels[k]=1;if(!daten.due[k])daten.due[k]=Date.now()+864e5})}
 ensure();
@@ -6761,8 +6809,8 @@ SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('chan
 
 /* ---------- Tabs ---------- */
 let currentTab='lernen';
-function tab(name,keep){currentTab=name;const hl=name==='wiederholen'?'lernen':name;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===hl)));['lernen','ueben','wiederholen','woerter','statistik'].forEach(t=>$('view-'+t).hidden=t!==name);if(!keep)window.scrollTo(0,0);
-  if(name==='lernen'||name==='ueben')renderHome();if(name==='wiederholen')renderReview();if(name==='woerter'){renderHome();renderWords(!keep)}if(name==='statistik')renderStats()}
+function tab(name,keep){currentTab=name;const hl=name==='wiederholen'?'lernen':name==='grammatik'?'ueben':name;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===hl)));['lernen','ueben','wiederholen','woerter','statistik','grammatik'].forEach(t=>$('view-'+t).hidden=t!==name);if(!keep)window.scrollTo(0,0);
+  if(name==='lernen'||name==='ueben')renderHome();if(name==='wiederholen')renderReview();if(name==='grammatik')renderGram();if(name==='woerter'){renderHome();renderWords(!keep)}if(name==='statistik')renderStats()}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab!==currentTab)haptic.tap();tab(b.dataset.tab)}));
 
 /* ---------- Home ---------- */
@@ -7676,6 +7724,66 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
 
 $('openRev').addEventListener('click',()=>{haptic.tap();tab('wiederholen')});
 $('revBack').addEventListener('click',()=>{haptic.tap();tab('lernen')});
+
+/* ---------- Grammatik ---------- */
+let gramLoaded=null,gramState={view:'list',unit:null,i:0,score:0,answers:[],checked:false};
+const GRAM_FILES=['grammar-a1.js','grammar-a2.js','grammar-b1.js','grammar-b2.js'];
+function loadGram(){if(gramLoaded)return gramLoaded;gramLoaded=Promise.all(GRAM_FILES.map(f=>new Promise(res=>{const sc=document.createElement('script');sc.src=f;sc.onload=()=>res(true);sc.onerror=()=>res(false);document.head.appendChild(sc)})));return gramLoaded}
+const gmd=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const gfa=t=>gmd(String(t).replace(/[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9\-\/]*(?: [A-Za-zÄÖÜäöüß0-9\-\/]+)*/g,m=>'\u0001'+m+'\u0002')).replace(/\u0001/g,'<bdi dir="ltr">').replace(/\u0002/g,'</bdi>');
+const gnorm=t=>String(t).toLowerCase().replace(/[.,;:!?„“"']/g,'').replace(/\s+/g,' ').trim();
+function gramUnits(){return (window.GRAM||[]).slice()}
+function gramNext(){const u=gramUnits();return u.find(x=>!(daten.gram[x.id]&&daten.gram[x.id].done))}
+function gramSummary(){const u=gramUnits(),d=u.filter(x=>daten.gram[x.id]&&daten.gram[x.id].done).length;return u.length?`${d} von ${u.length}`:'A1 bis B2'}
+function renderGram(){const b=$('gramBody');if(!window.GRAM){b.innerHTML='<p class="g-p" style="margin-top:20px">Wird geladen …</p>';loadGram().then(()=>{if(currentTab==='grammatik')renderGram()});return}
+  const st=gramState;
+  if(st.view==='list')return gramList();if(st.view==='lesson')return gramLesson();if(st.view==='quiz')return gramQuiz();if(st.view==='done')return gramDone()}
+function gramList(){const all=gramUnits(),lv=ui.gramLevel||(gramNext()||all[0]||{level:'A1'}).level,levels=['A1','A2','B1','B2'];
+  const cnt=l=>{const a=all.filter(x=>x.level===l);return [a.filter(x=>daten.gram[x.id]&&daten.gram[x.id].done).length,a.length]};
+  const list=all.filter(x=>x.level===lv),nx=gramNext();const [d,n]=cnt(lv);
+  $('gramBack').textContent='‹ Üben';
+  $('gramBody').innerHTML=`<h1 class="g-h" style="margin-top:10px">Grammatik</h1><p class="g-meta">Von A1 bis B2, Schritt für Schritt</p>
+  <div class="g-lv">${levels.map(l=>{const [dd,nn]=cnt(l);return `<button data-lv="${l}" class="${l===lv?'on':''}">${l}<small>${dd}/${nn}</small></button>`}).join('')}</div>
+  <div class="g-bar"><i style="width:${n?d/n*100:0}%"></i></div>
+  <div class="group" style="background:var(--section)">${list.map((x,i)=>{const g=daten.gram[x.id]||{},ok=!!g.done,now=nx&&nx.id===x.id;return `<button class="g-u" data-u="${x.id}"><span class="g-dot${ok?' ok':now?' now':''}">${ok?'✓':i+1}</span><span><b>${esc(x.title)}</b><small>${esc(x.fa)}</small></span><span class="g-s">${g.best!=null?g.best+' %':now?'weiter':''}</span></button>`}).join('')}</div>`;
+  $('gramBody').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ui.gramLevel=b.dataset.lv;store(UI,ui);haptic.soft();gramList()});
+  $('gramBody').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{haptic.tap();gramState={view:'lesson',unit:b.dataset.u,i:0,score:0,answers:[],checked:false};window.scrollTo(0,0);renderGram()})}
+function gramUnit(){return gramUnits().find(x=>x.id===gramState.unit)}
+function gramLesson(){const u=gramUnit();if(!u)return gramList();$('gramBack').textContent='‹ Grammatik';
+  const tb=(u.tables||[]).map(t=>`<table class="g-tbl">${t.h?`<tr>${t.h.map(c=>`<th>${gmd(c)}</th>`).join('')}</tr>`:''}${t.r.map(r=>`<tr>${r.map(c=>`<td>${gmd(c)}</td>`).join('')}</tr>`).join('')}</table>${t.c?`<p class="g-cap">${gmd(t.c)}</p>`:'<div class="g-gap"></div>'}`).join('');
+  $('gramBody').innerHTML=`<p class="g-meta" style="margin-top:12px">${u.level} · ${esc(u.fa)}</p><h1 class="g-h">${esc(u.title)}</h1><div style="height:10px"></div>
+  <p class="g-p">${gmd(u.de)}</p><div class="g-fa">${u.faText.map(p=>`<p>${gfa(p)}</p>`).join('')}</div>
+  ${tb?`<h2 class="g-sec">Übersicht</h2>${tb}`:''}
+  <h2 class="g-sec">Beispiele</h2><div class="g-ex">${u.ex.map(e=>`<div><b>${gmd(e[0])}</b><small>${esc(e[1])}</small></div>`).join('')}</div>
+  ${(u.tips&&u.tips.length)?`<h2 class="g-sec">Merke</h2>${u.tips.map(t=>`<div class="g-tip">${gmd(t)}</div>`).join('')}`:''}
+  <div style="height:14px"></div><button class="btn primary" id="gramGo">Aufgaben starten · ${u.q.length}</button>`;
+  $('gramGo').onclick=()=>{haptic.tap();gramState.view='quiz';gramState.i=0;gramState.score=0;gramState.answers=[];gramState.checked=false;window.scrollTo(0,0);renderGram()}}
+function gramShuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+function gramQuiz(){const u=gramUnit(),st=gramState,q=u.q[st.i];if(!q)return gramFinish();$('gramBack').textContent='‹ Lektion';
+  const blank=t=>esc(t).replace('___','<span class="bl">&nbsp;&nbsp;&nbsp;</span>');
+  let inp;if(q.o){if(!q._o){q._o=gramShuffle(q.o.map((t,i)=>({t,ok:i===q.a})))}inp=`<div class="g-opts">${q._o.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o.t)}</button>`).join('')}</div>`}
+  else inp=`<input class="g-in" id="gIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Antwort eintippen"><div class="g-gap"></div><button class="btn primary" id="gCheck">Prüfen</button>`;
+  $('gramBody').innerHTML=`<div class="g-bar" style="margin-top:14px"><i style="width:${st.i/u.q.length*100}%"></i></div><p class="g-meta">${esc(u.title)} · ${st.i+1} von ${u.q.length}</p><div class="g-q">${blank(q.q)}</div>${inp}<div id="gFb"></div>`;
+  const fin=ok=>{st.checked=true;if(ok)st.score++;st.answers.push(ok);haptic[ok?'soft':'tap']();
+    $('gFb').innerHTML=`<div class="g-fb ${ok?'ok':'no'}"><b>${ok?'Richtig':'Nicht ganz'}</b>${ok?'':('Richtig wäre: '+esc(q.o?q.o[q.a]:q.t[0])+'. ')}${gmd(q.w||'')}</div><button class="btn primary" id="gNext">${st.i+1>=u.q.length?'Ergebnis':'Weiter'}</button>`;
+    $('gNext').onclick=()=>{st.i++;st.checked=false;window.scrollTo(0,0);renderGram()};$('gNext').scrollIntoView({block:'nearest'})};
+  if(q.o)$('gramBody').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(st.checked)return;const o=q._o[+b.dataset.o];b.classList.add(o.ok?'ok':'no');if(!o.ok)$('gramBody').querySelectorAll('[data-o]').forEach((x,i)=>{if(q._o[i].ok)x.classList.add('ok')});$('gramBody').querySelectorAll('[data-o]').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('no'))x.classList.add('dim')});fin(o.ok)});
+  else{const chk=()=>{if(st.checked)return;const v=gnorm($('gIn').value);if(!v){$('gIn').focus();return}const ok=q.t.some(t=>gnorm(t)===v);$('gIn').disabled=true;$('gCheck').hidden=true;fin(ok)};$('gCheck').onclick=chk;$('gIn').addEventListener('keydown',e=>{if(e.key==='Enter')chk()})}}
+function gramFinish(){const u=gramUnit(),st=gramState,pct=Math.round(st.score/u.q.length*100),g=daten.gram[u.id]||{};
+  g.best=Math.max(g.best||0,pct);g.last=pct;g.n=(g.n||0)+1;g.ts=Date.now();if(pct>=70&&!g.done)g.done=Date.now();daten.gram[u.id]=g;save();
+  daten.history.push({kind:'gram',ts:Date.now(),id:u.id,pct});st.view='done';st.pct=pct;renderGram()}
+function gramDone(){const u=gramUnit(),st=gramState,nx=gramNext(),pass=st.pct>=70;$('gramBack').textContent='‹ Grammatik';
+  $('gramBody').innerHTML=`<div class="g-sc"><b>${st.pct} %</b><span>${st.score} von ${u.q.length} richtig</span></div><p class="g-p" style="text-align:center">${pass?'Einheit geschafft. Stark.':'Fast. Ab 70 % gilt die Einheit als geschafft. Lies die Lektion noch einmal und versuch es erneut.'}</p>
+  <div class="g-gap"></div><button class="btn primary" id="gAgain">${pass?'Nochmal üben':'Nochmal versuchen'}</button>
+  ${pass&&nx&&nx.id!==u.id?'<div class="g-gap"></div><button class="btn tinted" id="gNextU">Nächste Einheit</button>':''}
+  <div class="g-gap"></div><button class="btn plain" id="gList">Zur Liste</button>`;
+  u.q.forEach(q=>{delete q._o});
+  $('gAgain').onclick=()=>{gramState={view:'lesson',unit:u.id,i:0,score:0,answers:[],checked:false};renderGram()};
+  if($('gNextU'))$('gNextU').onclick=()=>{gramState={view:'lesson',unit:nx.id,i:0,score:0,answers:[],checked:false};ui.gramLevel=nx.level;store(UI,ui);window.scrollTo(0,0);renderGram()};
+  $('gList').onclick=()=>{gramState={view:'list'};renderGram()}}
+$('openGram').addEventListener('click',()=>{haptic.tap();gramState={view:'list'};tab('grammatik')});
+$('gramBack').addEventListener('click',()=>{haptic.tap();const v=gramState.view;if(v==='list')return tab('ueben');if(v==='lesson'||v==='done'){gramState={view:'list'};return renderGram()}if(v==='quiz'){gramState.view='lesson';gramState.i=0;gramState.checked=false;const u=gramUnit();if(u)u.q.forEach(q=>{delete q._o});return renderGram()}});
+loadGram().then(()=>{const v=$('gramVal');if(v)v.textContent=gramSummary()});
 
 /* ---------- Boot ---------- */
 if(CS)setTimeout(()=>cloudSync(),600);
