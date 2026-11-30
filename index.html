@@ -7779,8 +7779,10 @@ const gfaP=t=>{
     if(!tk[k].g){fa.push(tk[k].w);k++;continue}
     let e=k;while(e<tk.length&&tk[e].g)e++;
     const run=tk.slice(k,e);
-    if(run.length===1){const c=run[0].c,l='',r=(c.match(/[،,:;؛؟.!]+$/)||[''])[0],core=c.slice(0,c.length-r.length).replace(LEAD,'').replace(/[\)»“"”'\]]+$/,'');sg.push('<bdi dir="ltr" class="g-d1">'+esc(core)+'</bdi>');fa.push(l+'\u0001'+(sg.length-1)+'\u0002'+r)}
-    else{flush();const txt=run.map(x=>x.c).join(' ').replace(LEAD,'').replace(/[\)»“"”'\]،,:;؛؟]+$/,'');out.push('<span class="g-deb" dir="ltr">'+esc(txt)+'</span>')}
+    const rtxt=run.map(x=>x.c).join(' ');const pillRun=run.length===1||(run.length<=2&&!/[+→=|]|[.?!]$/.test(rtxt));
+    if(pillRun&&run.length>1){const r=(rtxt.match(/[،,:;؛؟.!]+$/)||[''])[0];sg.push('<bdi dir="ltr" class="g-d1">'+esc(rtxt.slice(0,rtxt.length-r.length).replace(LEAD,'').replace(/[\)»“"”'\]]+$/,''))+'</bdi>');fa.push('\u0001'+(sg.length-1)+'\u0002'+r)}
+    else if(run.length===1){const c=run[0].c,l='',r=(c.match(/[،,:;؛؟.!]+$/)||[''])[0],core=c.slice(0,c.length-r.length).replace(LEAD,'').replace(/[\)»“"”'\]]+$/,'');sg.push('<bdi dir="ltr" class="g-d1">'+esc(core)+'</bdi>');fa.push(l+'\u0001'+(sg.length-1)+'\u0002'+r)}
+    else{flush();let txt=run.map(x=>x.c).join(' ').replace(LEAD,'').replace(/[\)»“"”'\]،,:;؛؟]+$/,'').replace(/،/g,',');if((txt.match(/\(/g)||[]).length<(txt.match(/\)/g)||[]).length)txt=txt.replace(/\)+([.?!]?)$/,'$1');out.push('<span class="g-deb" dir="ltr">'+esc(txt)+'</span>')}
     k=e}
   flush();return out.join('')};
 const gfa=t=>gmd(String(t).replace(/-?[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9\-\/]*(?: [A-Za-zÄÖÜäöüß0-9\-\/]+)*/g,m=>'\u0001'+m+'\u0002')).replace(/\u0001/g,'<bdi dir="ltr">').replace(/\u0002/g,'</bdi>');
