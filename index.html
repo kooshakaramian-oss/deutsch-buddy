@@ -596,6 +596,8 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 .g-p{font-size:15px;line-height:1.55;margin:0 0 12px;font-weight:300;hyphens:auto;-webkit-hyphens:auto}
 .g-fa{font-family:var(--fa);direction:rtl;text-align:right;font-size:15.5px;line-height:1.9;margin:0 0 14px;color:var(--text)}
 .g-fa p{margin:0 0 6px}
+.g-deb{display:block;direction:ltr;text-align:left;unicode-bidi:isolate;font-family:var(--font,inherit);font-size:14.5px;line-height:1.5;font-weight:500;margin:4px 0 8px;padding:7px 11px;border-radius:10px;background:var(--section);box-shadow:0 1px 0 var(--sep)}
+.g-d1{display:inline-block;direction:ltr;unicode-bidi:isolate;font-weight:500;font-size:14.5px;line-height:1.5;padding:0 6px;margin:0 1px;border-radius:7px;background:var(--section);box-shadow:0 1px 0 var(--sep)}
 .g-sec{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--hint);margin:18px 4px 6px}
 .g-tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--section);border-radius:14px;overflow:hidden;margin:0 0 4px;box-shadow:0 1px 0 var(--sep)}
 .g-tbl th,.g-tbl td{padding:8px 10px;text-align:left;border-bottom:.5px solid var(--sep);font-weight:300;vertical-align:top}
@@ -7767,6 +7769,20 @@ let gramLoaded=null,gramState={view:'list',unit:null,i:0,score:0,answers:[],chec
 const GRAM_FILES=['grammar-a1.js','grammar-a2.js','grammar-b1.js','grammar-b2.js','grammar-tricks.js','grammar-puzzle.js','grammar-more-a.js','grammar-more-b.js'];
 function loadGram(){if(gramLoaded)return gramLoaded;gramLoaded=Promise.all(GRAM_FILES.map(f=>new Promise(res=>{const sc=document.createElement('script');sc.src=f;sc.onload=()=>res(true);sc.onerror=()=>res(false);document.head.appendChild(sc)})));return gramLoaded}
 const gmd=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const gfaP=t=>{
+  const LEAD=/^[\(«„"“'\[\*]+/,TRAIL=/[\)»“"”'\]\*،,:;؛؟]+$/,LAT=/[A-Za-zÄÖÜäöüß]/;
+  const tk=String(t).split(/\s+/).filter(Boolean).map(w=>{const c=w.replace(/\*\*/g,'');return{w,c,g:LAT.test(c),cn:!LAT.test(c)&&/^([+→=–\/|…]+|\.\.\.|\d[\d:.,]*)$/.test(c.replace(LEAD,'').replace(TRAIL,''))}});
+  for(let k=0;k<tk.length;k++)if(tk[k].cn){let a=k-1,b=k+1;while(b<tk.length&&tk[b].cn)b++;if(a>=0&&tk[a].g&&b<tk.length&&tk[b].g)for(let j=k;j<b;j++)tk[j].g=true}
+  const out=[],sg=[];let fa=[];
+  const flush=()=>{let x=fa.join(' ').replace(/^[\s.،,]+/,'').replace(/[\(«„]\s*[\)»“]/g,'').replace(/[(«„]\s+/g,'').replace(/\s+[)»“]/g,'').replace(/\s+([،.؟:؛])/g,'$1').trim();fa=[];if(!x||/^[\s،.؟:؛\-–()«»]*$/.test(x))return;if((x.match(/\*\*/g)||[]).length%2)x=x.replace(/\*\*/g,'');out.push('<p>'+gmd(x).replace(/\u0001(\d+)\u0002/g,(m,i)=>sg[i])+'</p>')};
+  for(let k=0;k<tk.length;){
+    if(!tk[k].g){fa.push(tk[k].w);k++;continue}
+    let e=k;while(e<tk.length&&tk[e].g)e++;
+    const run=tk.slice(k,e);
+    if(run.length===1){const c=run[0].c,l='',r=(c.match(/[،,:;؛؟.!]+$/)||[''])[0],core=c.slice(0,c.length-r.length).replace(LEAD,'').replace(/[\)»“"”'\]]+$/,'');sg.push('<bdi dir="ltr" class="g-d1">'+esc(core)+'</bdi>');fa.push(l+'\u0001'+(sg.length-1)+'\u0002'+r)}
+    else{flush();const txt=run.map(x=>x.c).join(' ').replace(LEAD,'').replace(/[\)»“"”'\]،,:;؛؟]+$/,'');out.push('<span class="g-deb" dir="ltr">'+esc(txt)+'</span>')}
+    k=e}
+  flush();return out.join('')};
 const gfa=t=>gmd(String(t).replace(/-?[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9\-\/]*(?: [A-Za-zÄÖÜäöüß0-9\-\/]+)*/g,m=>'\u0001'+m+'\u0002')).replace(/\u0001/g,'<bdi dir="ltr">').replace(/\u0002/g,'</bdi>');
 const gnorm=t=>String(t).toLowerCase().replace(/[.,;:!?„“"']/g,'').replace(/\s+/g,' ').trim();
 function gramUnits(){return (window.GRAM||[]).slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)}
@@ -7826,16 +7842,16 @@ function gramLesson(){const u=gramUnit();if(!u)return gramList();$('gramBack').t
   let h='';
   if(cur.k==='idee'){const e=u.ex[0];
     h=`<h1 class="g-h">${esc(u.title)}</h1><p class="g-meta" style="direction:rtl;text-align:left;font-family:var(--fa)">${esc(u.fa)}</p>
-    <div class="g-fa"><p>${gfa(u.faText[0]||'')}</p></div>
+    <div class="g-fa">${gfaP(u.faText[0]||'')}</div>
     ${e?`<div class="g-hook"><div class="g-hk-l">Beispiel</div><div class="g-hk">${gcol(gmd(e[0]),u)} ${spkBtn(e[0])}</div><small>${esc(e[1])}</small></div>`:''}
     ${T?`<div class="g-ms"><span>Merksatz</span>${gcol(gmd(T.m),u)}</div>`:''}`}
-  else if(cur.k==='regel'){h=`<h2 class="g-sec" style="margin-top:6px">Die Regel</h2><p class="g-p">${gcol(gmd(u.de),u)}</p><div class="g-fa">${u.faText.slice(1).map(p=>`<p>${gfa(p)}</p>`).join('')||''}</div>`}
+  else if(cur.k==='regel'){h=`<h2 class="g-sec" style="margin-top:6px">Die Regel</h2><p class="g-p">${gcol(gmd(u.de),u)}</p><div class="g-fa">${u.faText.slice(1).map(p=>gfaP(p)).join('')||''}</div>`}
   else if(cur.k==='tab'){h=(u.tables||[]).map(t=>`<table class="g-tbl">${t.h?`<tr>${t.h.map(c=>`<th>${gcol(gmd(c),u)}</th>`).join('')}</tr>`:''}${t.r.map(r=>`<tr>${r.map(c=>`<td>${gcol(gmd(c),u)}</td>`).join('')}</tr>`).join('')}</table>${t.c?`<p class="g-cap">${gmd(t.c)}</p>`:'<div class="g-gap"></div>'}`).join('')}
   else if(cur.k==='bsp'){h=`<p class="g-meta">Tippe auf einen Satz: erst denken, dann die Übersetzung sehen.</p><div class="g-ex g-flip">${u.ex.map((e,i)=>`<div data-fl="${i}"><b>${gcol(gmd(e[0]),u)}</b>${spkBtn(e[0])}<small hidden>${esc(e[1])}</small></div>`).join('')}</div>`}
   else if(cur.k==='trick'){
-    h=(T?`<div class="g-ms big"><span>Merksatz</span>${gcol(gmd(T.m),u)}</div><div class="g-fa">${T.x.map(p=>`<p>${gfa(p)}</p>`).join('')}</div>`:'')
+    h=(T?`<div class="g-ms big"><span>Merksatz</span>${gcol(gmd(T.m),u)}</div><div class="g-fa">${T.x.map(p=>gfaP(p)).join('')}</div>`:'')
      +((u.tips&&u.tips.length)?`<h2 class="g-sec">Merke</h2>${u.tips.map(t=>`<div class="g-tip">${gmd(t)}</div>`).join('')}`:'')
-     +((T&&T.e&&T.e.length)?`<h2 class="g-sec">Typische Fehler</h2>${T.e.map(e=>`<div class="g-err"><div class="w">${esc(e[0])}</div><div class="r">${esc(e[1])}</div><div class="fa">${gfa(e[2])}</div></div>`).join('')}`:'')
+     +((T&&T.e&&T.e.length)?`<h2 class="g-sec">Typische Fehler</h2>${T.e.map(e=>`<div class="g-err"><div class="w">${esc(e[0])}</div><div class="r">${esc(e[1])}</div><div class="fa">${gfaP(e[2])}</div></div>`).join('')}`:'')
      +(own.length?`<h2 class="g-sec">Deine Sätze</h2><div class="g-ex">${own.map(o=>`<div><b>${esc(o.s)}</b>${spkBtn(o.s)}</div>`).join('')}</div>`:'')}
   else if(cur.k==='puz'){h=`<div id="gPz"></div>`}
   else if(cur.k==='check'){const mc=u.q.filter(q=>q.o).slice(0,2);
