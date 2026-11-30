@@ -551,6 +551,31 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 .sug p{margin:4px 0 12px;font-size:13.5px;color:var(--hint);line-height:1.4}
 .sug .sug-b{display:flex;align-items:center;gap:14px}
 .sug .btn{width:auto;min-height:40px;padding:0 18px}
+
+/* v36: Aufgeräumt */
+.dc-chips{display:none}
+.dcard .ring{width:80px;height:80px}
+.sug-line,#sugGo{display:block;margin:6px auto 0;font-size:13px}
+.wd{margin-top:12px;padding:10px 12px 10px 16px}
+.wd-h{display:flex;align-items:center;gap:10px;cursor:pointer}
+.wd-l{flex:1;min-width:0}
+.wd-l small{display:block;font-size:11px;letter-spacing:.05em;color:var(--hint)}
+.wd-l b{display:block;font-size:17px;font-weight:300;overflow-wrap:break-word}
+.wd-sp{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center}
+.wd-sp svg{width:18px;height:18px}
+.wd-h .chev{width:8px;height:13px;color:var(--hint);opacity:.55;transition:transform .2s}
+.wd-h.open .chev{transform:rotate(90deg)}
+.wd-b{padding:10px 0 2px}
+.wd-fa{font-size:16px;margin:0 0 6px}
+.wd-ex{margin:0 0 10px;font-size:14px;color:var(--hint);line-height:1.45}
+.wd-act{display:flex;align-items:center;gap:14px}
+.wd-act .btn{width:auto;min-height:40px;padding:0 18px}
+#view-ueben .cat{background:none;box-shadow:none;border-radius:0;margin-top:16px;overflow:visible}
+#view-ueben .cat .acc-h{padding:0 4px 8px;pointer-events:none}
+#view-ueben .cat .acc-h .chev,#view-ueben .cat .acc-h .c-n,#view-ueben .cat .acc-h .c-t small{display:none}
+#view-ueben .cat .acc-h b{font-size:11.5px;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--hint)}
+#view-ueben .cat .acc-b,#view-ueben .cat .acc-b[hidden]{display:block!important;padding:0}
+#view-ueben .cat .tile{background:var(--section);box-shadow:0 1px 0 var(--sep)}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -589,21 +614,26 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
     <div class="dc-top">
       <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/></svg><div class="ring-txt"><b id="ringPct" class="num">0</b><span id="ringSub">von 20</span></div></div>
       <div class="dc-info">
-        <b>Tages-Mission</b>
+        <b>Heute</b>
         <span id="mSub"></span>
         <div class="dc-chips"><span><b id="dueCount" class="num">0</b> fällig</span><span><b id="newCount" class="num">0</b> neu</span><span><b id="learnedPct" class="num">0%</b> gelernt</span></div>
       </div>
     </div>
-    <button class="btn primary" id="startMission">Mission starten</button>
+    <button class="btn primary" id="startMission">Weiterlernen</button>
+    <button class="btn plain" id="sugGo" hidden></button>
     <button class="btn plain" id="startDue" hidden>Fällige wiederholen</button>
     <span id="mNum" hidden></span><span id="learnCount" hidden></span><div class="m-bar" hidden><i id="mBar"></i></div>
   </section>
 
-  <section class="dcard sug" id="sugCard" hidden><b>Für dich heute</b><p id="sugTxt"></p><div class="sug-b"><button class="btn tinted" id="sugGo">Jetzt üben</button><button class="btn plain" id="sugLater">Später</button></div></section>
 
   <section class="dcard wk" id="weekCard" role="button" tabindex="0" aria-label="Wochenziel ändern"><div class="wk-top"><b>Wochenziel</b><span id="wkTxt" class="num"></span></div><div class="wk-bar"><i id="wkBar"></i></div><div class="wk-dots" id="wkDots"></div><small id="wkSub"></small></section>
 
   <div class="group" style="margin-top:12px"><button class="row" id="openRev"><span>Wiederholen</span><span class="val" id="revVal"></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
+
+  <section class="dcard wd" id="wotd" hidden>
+    <div class="wd-h" id="wdH" role="button" tabindex="0" aria-expanded="false"><span class="wd-l"><small>WORT DES TAGES</small><b id="wdW"></b></span><button class="speak wd-sp" id="wdSp" type="button" aria-label="Aussprache anhören"><svg><use href="#i-speaker"/></svg></button><svg class="chev"><use href="#i-chev"/></svg></div>
+    <div class="wd-b" id="wdB" hidden><div class="fa wd-fa" id="wdFa"></div><p class="wd-ex" id="wdEx"></p><div class="wd-act"><button class="btn tinted" id="wdOk" type="button">Kenne ich</button><button class="btn plain" id="wdRep" type="button">Wiederholen</button></div></div>
+  </section>
 
   <h2 class="sec">Themen</h2>
   <div class="group"><button class="row" id="planRow"><span>Themen für heute</span><span class="val" id="planVal"></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
@@ -6740,7 +6770,7 @@ function counts(){const now=Date.now();let due=0,n=0,learn=0,good=0,sure=0,total
 const EMO={'Präfixverben':['','#7c6cf0'],'Basis: Funktionswörter':['','#5b8def'],'Basis: Sprechen im Alltag':['','#ff9f43'],'Basis: Verben':['','#fd79a8'],'Basis: Adjektive':['','#a66cff'],'Basis: Menschen & Beziehungen':['','#ff6b81'],'Basis: Alltag & Orte':['','#20bf6b'],'Basis: Zeit & Zahlen':['','#45aaf2'],'Basis: Gesellschaft & Staat':['','#778ca3'],'Basis: Arbeit, Geld & Studium':['','#4b7bec'],'Basis: Natur, Länder & Wetter':['','#2bcbba'],'Basis: Körper, Gesundheit & Gefühle':['','#eb4d4b'],'Basis: Verben: Alltag 2':['','#a66cff'],'Basis: Verben: Handeln & Denken':['','#ff6b81'],'Basis: Verben: Bewegung & Ort':['','#20bf6b'],'Basis: Verben: Körper, Essen & Haushalt':['','#45aaf2'],'Basis: Verben: Lernen & Arbeit':['','#778ca3'],'Basis: Verben: Bau & Studium 2':['','#4b7bec'],'Basis: Verben: Verhalten & Gefühle':['','#2bcbba'],'Basis: Praktisch: Handwerk & Dinge':['','#eb4d4b'],'Basis: Verben: Küche & Haushalt':['','#f7b731'],'Basis: Verben: Heimwerken & Technik':['','#5b8def'],'Basis: Verben: Einkaufen & Behörden':['','#ff9f43'],'Basis: Verben: Körper & Gesundheit':['','#fd79a8'],'Basis: Verben: Treffen & Reden':['','#a66cff'],'Basis: Verben: Unterwegs':['','#ff6b81'],'Basis: Verben: Wortschatz Gesellschaft & Technik':['','#20bf6b'],'Basis: Haushalt & Wohnung 2':['','#fd79a8'],'Basis: Büro & Technik':['','#a66cff'],'Basis: Bauwesen & Ingenieur':['','#ff6b81'],'Basis: Gesundheit & Körper 2':['','#20bf6b'],'Basis: Gefühle & Charakter':['','#45aaf2'],'Basis: Gesellschaft & Alltag 2':['','#778ca3'],'Basis: Natur & Wetter 2':['','#4b7bec'],'Basis: Essen & Trinken 2':['','#2bcbba'],'Basis: Bildung & Uni 2':['','#eb4d4b'],'Basis: Bau & Technik':['','#f7b731'],'Basis: Uni & Studium':['','#5b8def'],'Basis: Behörde, Bank & Wohnen':['','#ff9f43'],'Basis: Recht & Arbeit':['','#fd79a8'],'Basis: Gesundheit 2':['','#a66cff'],'Basis: Medien & Internet':['','#ff6b81'],'Basis: Gesellschaft & Abstrakta':['','#20bf6b'],'Basis: Adjektive 2':['','#45aaf2'],'Basis: Freunde finden':['','#778ca3'],'Basis: Sprechen: Meine Situation erklären':['','#4b7bec'],'Basis: Sprechen: Freunde finden':['','#2bcbba'],'Basis: Einkaufen & Essen gehen':['','#eb4d4b'],'Basis: Kleidung & Wäsche':['','#f7b731'],'Basis: Wohnung & Haushalt 3':['','#5b8def'],'Basis: Sprechen: Reaktionen & Umgangssprache':['','#ff9f43'],'Basis: Sprechen: Partikeln':['','#fd79a8'],'Basis: Sprechen: Telefon, Durchsagen & Schilder':['','#a66cff'],'Basis: Sprechen: E-Mail & Abkürzungen':['','#ff6b81'],'Basis: Restaurant & Café':['','#20bf6b'],'Basis: Arzt & Apotheke':['','#45aaf2'],'Basis: Behörde & Büro 2':['','#778ca3'],'Basis: Arbeit & Kollegen':['','#4b7bec'],'Basis: Unterwegs 2':['','#2bcbba'],'Basis: Bad, Körperpflege & Schlaf':['','#eb4d4b'],'Basis: Technik & Handy':['','#f7b731'],'Basis: Sprechen: Restaurant & Café':['','#5b8def'],'Basis: Sprechen: Arzt & Apotheke':['','#ff9f43'],'Basis: Sprechen: Behörde & Wohnung':['','#fd79a8'],'Basis: Sprechen: Arbeit & Uni':['','#a66cff'],'Basis: Sprechen: Unterwegs & Einkaufen':['','#ff6b81'],'Basis: Sprechen: Gefühle & Situation':['','#20bf6b'],'Basis: Sprechen: Wetter & Alltag':['','#45aaf2'],'Basis: Adjektive: Alltag':['','#778ca3'],'Basis: Studium & Wissenschaft (Wortschatz)':['','#4b7bec'],'Basis: Umwelt, Energie & Verkehr (Wortschatz)':['','#2bcbba'],'Basis: Recht, Gesellschaft & Natur (Wortschatz)':['','#eb4d4b'],'Alltag: Küche & Essen':['','#ff9f43'],'Alltag: Haushalt & Wohnung':['','#20bf6b'],'Alltag: Bad, Wäsche & Putzen':['','#2bcbba'],'Alltag: Kleidung & Einkaufen':['','#fd79a8'],'Alltag: Stadt & Unterwegs':['','#45aaf2'],'Alltag: Körper & Arzt':['','#ff6b81'],'Alltag: Wetter & Natur':['','#26de81'],'Alltag: Familie & Menschen':['','#a66cff'],'Alltag: Zeit & Tagesablauf':['','#5b8def'],'Alltag: Handy, Post & Behörden':['','#778ca3'],'Alltag: Freizeit & Hobby':['','#fa8231'],'Alltag: Tagesablauf & Handlungen':['','#fed330'],'Alltag: Unterwegs & Verkehr':['','#4b7bec'],'Alltag: Gesundheit & Arzt':['','#eb4d4b'],'Alltag: Behörden, Post & Kommunikation':['','#8395a7'],'Alltag: Freizeit & Soziales':['','#f78fb3'],'Alltag: Redemittel':['','#7c6cf0'],'Wortbildung: Nomen ↔ Verb':['','#20bf6b'],'Bau: Boden & Geotechnik':['','#a0744a'],'Bau: Beton & Mauerwerk':['','#8395a7'],'Bau: Statik & Tragwerke':['','#4b7bec'],'Bau: Stahl- & Holzbau':['','#778ca3'],'Bau: Brücken, Straßen & Tunnel':['','#45aaf2'],'Bau: Wasserbau & Entwässerung':['','#2bcbba'],'Bau: Vermessung & Pläne':['','#a55eea'],'Bau: Baustelle & Maschinen':['','#f7b731'],'Bau: Projekt, Recht & Kosten':['','#20bf6b'],'Bau: Verben':['','#fa8231'],'Alltagsverben':['','#fd79a8'],'Alltag & Allgemeines':['','#ff9f43'],'Zeit, Planung & Organisation':['','#5b8def'],'Kommunikation & Beziehungen':['','#a66cff'],'Gesundheit & Körper':['','#ff6b81'],'Technik, Werkzeuge & Reparatur':['','#8395a7'],'Bauen & Geometrie':['','#f7b731'],'Wohnen & Haushalt':['','#20bf6b'],'Geld & Bank':['','#26de81'],'Kleidung & Einkaufen':['','#fd79a8'],'Arbeit & Beruf':['','#4b7bec'],'Mobilität & Reisen':['','#45aaf2'],'Gesellschaft, Recht & Politik':['','#778ca3'],'Freizeit & Alltag':['','#fa8231'],'Natur, Umwelt & Wissenschaft':['','#2bcbba'],'Gefühle & Persönlichkeit':['','#fed330'],'Studium & Bildung':['','#3867d6'],'Medien & Digitales':['','#0fb9b1']};
 function streak(){const days=new Set((daten.history||[]).map(h=>dayKey(h.ts)));let n=0,t=Date.now();if(!days.has(dayKey(t)))t-=864e5;while(days.has(dayKey(t))){n++;t-=864e5}return {n,today:days.has(dayKey(Date.now()))}}
 function setRing(el,frac){el.style.strokeDashoffset=String(326.7*(1-Math.max(0,Math.min(1,frac))))}
-function renderHome(){renderWeek();renderSuggestion();const c=counts(),started=c.learn+c.good+c.sure>0,h=new Date().getHours();
+function renderHome(){renderWeek();renderSuggestion();renderWotd();const c=counts(),started=c.learn+c.good+c.sure>0,h=new Date().getHours();
   $('greet').textContent=h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';
   const st=streak();$('streakN').textContent=st.n;$('streak').classList.toggle('off',!st.today);
   const learned=c.good+c.sure;$('learnedPct').textContent=(learned/c.total*100<1&&learned?'<1':Math.round(learned/c.total*100))+'%';
@@ -7396,11 +7426,27 @@ function suggestion(){const since=Date.now()-14*864e5,byDe=new Map(KARTEN.map(k=
   (daten.history||[]).forEach(h=>{if(h.kind!=='answer'||!h.de||h.ts<since)return;const k=byDe.get(h.de);if(!k)return;const w=k.wortart||'Sonstige';(W[w]=W[w]||[0,0])[h.ok?0:1]++});
   const c=Object.entries(W).map(([w,[ok,bad]])=>({w,n:ok+bad,p:Math.round(bad/(ok+bad)*100)})).filter(x=>x.n>=12&&x.p>=25&&x.w!=='Sonstige').sort((a,b)=>b.p-a.p);
   for(const x of c){const pool=fehlerPool(k=>(k.wortart||'Sonstige')===x.w).slice(0,10);if(pool.length>=4)return {w:x.w,p:x.p,pool}}return null}
-function renderSuggestion(){const el=$('sugCard');if(!el)return;let hide='';try{hide=localStorage.getItem('deutschBuddySugHide')||''}catch(e){}
-  const sg=hide===dayKey(Date.now())?null:suggestion();el.hidden=!sg;if(!sg)return;
-  $('sugTxt').textContent=`Bei ${sg.w} lag deine Fehlerquote zuletzt bei ${sg.p} %. ${sg.pool.length} Wörter, etwa ${Math.max(3,Math.round(sg.pool.length/2))} Minuten.`;
-  $('sugGo').onclick=()=>{haptic.tap();start({src:'pool',pool:sg.pool})};
-  $('sugLater').onclick=()=>{try{localStorage.setItem('deutschBuddySugHide',dayKey(Date.now()))}catch(e){}haptic.soft();el.hidden=true}}
+function renderSuggestion(){const el=$('sugGo');if(!el)return;const sg=suggestion();el.hidden=!sg;if(!sg)return;
+  el.textContent=`Schwerpunkt heute: ${sg.w} üben`;el.onclick=()=>{haptic.tap();start({src:'pool',pool:sg.pool})}}
+
+/* ---------- Wort des Tages ---------- */
+const WD_KEY='deutschBuddyWotd';
+function wdState(){try{return JSON.parse(localStorage.getItem(WD_KEY)||'{}')}catch(e){return {}}}
+function wdSave(o){try{localStorage.setItem(WD_KEY,JSON.stringify(o))}catch(e){}}
+function wdPick(){const day=dayKey(Date.now()),st=wdState();
+  if(st.day===day){if(st.done)return null;const k=KARTEN.find(x=>x.de===st.de);if(k)return k}
+  const ok=k=>{if(!vis(k))return false;const e=exampleFor(k);return e&&e.de&&e.fa};
+  let pool=KARTEN.filter(k=>ok(k)&&isHard(k));if(!pool.length)pool=KARTEN.filter(k=>ok(k)&&daten.favs[k.de]);
+  if(!pool.length)pool=KARTEN.filter(k=>ok(k)&&!(daten.levels[k.de]>=3)&&!daten.review[k.de]).slice(0,400);
+  if(!pool.length)return null;let h=0;for(const c of day)h=(h*31+c.charCodeAt(0))>>>0;const k=pool[h%pool.length];wdSave({day,de:k.de,done:false});return k}
+function renderWotd(){const el=$('wotd');if(!el)return;const k=wdPick();el.hidden=!k;if(!k)return;const e=exampleFor(k),p=P(k);
+  $('wdW').textContent=p.main;$('wdFa').textContent=p.faShort||p.faFull;$('wdEx').textContent=e.de;
+  const open=$('wdB').hidden===false;$('wdH').setAttribute('aria-expanded',String(open));
+  $('wdH').onclick=ev=>{if(ev.target.closest('#wdSp'))return;const b=$('wdB');b.hidden=!b.hidden;$('wdH').setAttribute('aria-expanded',String(!b.hidden));$('wdH').classList.toggle('open',!b.hidden);haptic.soft()};
+  $('wdSp').onclick=ev=>{ev.stopPropagation();speak(p.main)};
+  const finish=msg=>{wdSave({day:dayKey(Date.now()),de:k.de,done:true});$('wotd').hidden=true;toast(msg);haptic.soft()};
+  $('wdOk').onclick=()=>finish('Gespeichert. Morgen kommt ein neues Wort.');
+  $('wdRep').onclick=()=>{if(!daten.review[k.de]){daten.review[k.de]={de:k.de,fa:k.fa,wrong:0,level:1,due:Date.now()+864e5};daten.levels[k.de]=daten.levels[k.de]||1;daten.due[k.de]=daten.due[k.de]||Date.now()+864e5;save();updateBadge()}finish('Zur Wiederholung hinzugefügt')}}
 $('weekCard').addEventListener('click',()=>{const g=weekGoal();openSheet(`${sheetHead('Wochenziel')}<p class="note" style="margin:0 4px 10px">Neue Wörter pro Woche (Montag bis Sonntag). Gezählt wird, wenn du ein Wort zum ersten Mal beantwortest.</p><div class="group">${[20,30,40,60,80,100].map(v=>`<label class="row"><span>${v} Wörter</span><input type="radio" name="wk" class="tick" value="${v}"${v===g?' checked':''}></label>`).join('')}</div>`,()=>{wireClose();
   $('sheetBody').querySelectorAll('[name=wk]').forEach(r=>r.onchange=()=>{try{localStorage.setItem('deutschBuddyWeekGoal',r.value)}catch(e){}haptic.soft();renderWeek();closeSheet()})})});
 
@@ -7490,7 +7536,7 @@ function buildMission(){const g=goalN(),now=Date.now(),stdSlots=Math.round(g*.75
   const art=KARTEN.filter(k=>vis(k)&&ART_RE.test(P(k).main)).map(k=>[artScore(k),k]).sort((x,y)=>y[0]-x[0]).slice(0,artSlots).map(x=>x[1]);
   return mischen([...due.map(k=>[k,'std']),...news.map(k=>[k,'std']),...art.map(k=>[k,'artikel'])])}
 function renderMission(){const done=todayDone(),g=goalN();$('ringPct').textContent=done;$('ringSub').textContent='von '+g;requestAnimationFrame(()=>setRing($('ringFg'),Math.min(1,done/g)));$('mNum').textContent=done+' / '+g;$('mBar').style.width=Math.min(100,done/g*100)+'%';
-  $('mSub').textContent=done>=g?'Geschafft – stark!':'Wiederholen, neue Verben und Artikel im Mix';$('startMission').textContent=done>=g?'Noch eine Mission':'Mission starten'}
+  $('mSub').textContent=done>=g?'Geschafft – stark!':'Wiederholen und Neues im Mix';$('startMission').textContent=done>=g?'Noch eine Runde':'Weiterlernen'}
 $('startMission').addEventListener('click',()=>start({src:'mission'}));
 $('tagesziel').addEventListener('change',renderMission);
 
