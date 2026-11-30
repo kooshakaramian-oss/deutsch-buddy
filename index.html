@@ -7764,7 +7764,7 @@ $('revBack').addEventListener('click',()=>{haptic.tap();tab('lernen')});
 
 /* ---------- Grammatik ---------- */
 let gramLoaded=null,gramState={view:'list',unit:null,i:0,score:0,answers:[],checked:false};
-const GRAM_FILES=['grammar-a1.js','grammar-a2.js','grammar-b1.js','grammar-b2.js','grammar-tricks.js','grammar-puzzle.js','grammar-more-a.js'];
+const GRAM_FILES=['grammar-a1.js','grammar-a2.js','grammar-b1.js','grammar-b2.js','grammar-tricks.js','grammar-puzzle.js','grammar-more-a.js','grammar-more-b.js'];
 function loadGram(){if(gramLoaded)return gramLoaded;gramLoaded=Promise.all(GRAM_FILES.map(f=>new Promise(res=>{const sc=document.createElement('script');sc.src=f;sc.onload=()=>res(true);sc.onerror=()=>res(false);document.head.appendChild(sc)})));return gramLoaded}
 const gmd=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const gfa=t=>gmd(String(t).replace(/-?[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9\-\/]*(?: [A-Za-zÄÖÜäöüß0-9\-\/]+)*/g,m=>'\u0001'+m+'\u0002')).replace(/\u0001/g,'<bdi dir="ltr">').replace(/\u0002/g,'</bdi>');
