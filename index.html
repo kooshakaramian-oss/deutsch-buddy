@@ -618,6 +618,32 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 .g-sc{text-align:center;padding:30px 0 10px}.g-sc b{display:block;font-size:56px;font-weight:200;letter-spacing:-.03em}
 .g-sc span{font-size:14px;color:var(--hint)}
 .g-gap{height:10px}
+.g-seg{display:flex;gap:4px;margin:12px 0 8px}.g-seg i{flex:1;height:4px;border-radius:2px;background:var(--section);box-shadow:inset 0 0 0 .5px var(--sep)}.g-seg i.sd{background:var(--btn);opacity:.45}.g-seg i.so{background:var(--btn)}
+.g-card{background:transparent;margin:6px 0 0}
+.g-nav{display:flex;gap:10px;margin:18px 0 10px}.g-nav .btn{flex:1}.g-nav #gPrev{flex:0 0 34%}
+.g-hook{background:var(--section);border-radius:16px;padding:14px 16px;box-shadow:0 1px 0 var(--sep);margin:6px 0 12px}
+.g-hk-l{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--hint);margin-bottom:6px}
+.g-hk{font-size:21px;font-weight:300;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.g-hook small{display:block;margin-top:6px;font-size:13px;color:var(--hint);font-family:var(--fa);direction:rtl;text-align:right}
+.g-ms{background:var(--soft);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.5;font-weight:300}
+.g-ms>span:first-child{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.g-ms.big{font-size:19px;line-height:1.4;padding:16px}
+.c-der{color:var(--der)}.c-die{color:var(--die)}.c-das{color:var(--das)}
+.g-flip div{cursor:pointer;position:relative}
+.g-flip div b{padding-right:36px}.g-flip div .spk{position:absolute;right:0;top:8px}
+.g-flip small{animation:gfade .2s}
+@keyframes gfade{from{opacity:0}to{opacity:1}}
+.g-err{background:var(--section);border-radius:14px;padding:11px 14px;margin:0 0 8px;box-shadow:0 1px 0 var(--sep)}
+.g-err .w{color:var(--bad);text-decoration:line-through;font-size:15px;font-weight:300}
+.g-err .r{color:var(--good);font-size:15px;font-weight:400;margin-top:2px}
+.g-err .fa{font-family:var(--fa);direction:rtl;text-align:right;font-size:13.5px;color:var(--hint);margin-top:4px;line-height:1.7}
+.g-mini{background:var(--section);border-radius:16px;padding:12px 14px 6px;margin:0 0 10px;box-shadow:0 1px 0 var(--sep)}
+.g-mfb .g-fb{margin:10px 0 6px}
+.g-hint{margin:12px auto 0;display:block;font-size:13px;color:var(--accent);padding:8px 14px;border-radius:12px;background:var(--soft)}
+.g-streak{float:right;font-size:12px;color:var(--accent);background:var(--soft);border-radius:10px;padding:2px 10px}
+.g-stars{display:block;font-size:28px;letter-spacing:6px;margin-bottom:4px}.g-stars i{font-style:normal;color:var(--sep)}.g-stars i.on{color:var(--warn)}
+#gramBody .opt.dim{opacity:.45}
+
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -7727,10 +7753,10 @@ $('revBack').addEventListener('click',()=>{haptic.tap();tab('lernen')});
 
 /* ---------- Grammatik ---------- */
 let gramLoaded=null,gramState={view:'list',unit:null,i:0,score:0,answers:[],checked:false};
-const GRAM_FILES=['grammar-a1.js','grammar-a2.js','grammar-b1.js','grammar-b2.js'];
+const GRAM_FILES=['grammar-a1.js','grammar-a2.js','grammar-b1.js','grammar-b2.js','grammar-tricks.js'];
 function loadGram(){if(gramLoaded)return gramLoaded;gramLoaded=Promise.all(GRAM_FILES.map(f=>new Promise(res=>{const sc=document.createElement('script');sc.src=f;sc.onload=()=>res(true);sc.onerror=()=>res(false);document.head.appendChild(sc)})));return gramLoaded}
 const gmd=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-const gfa=t=>gmd(String(t).replace(/[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9\-\/]*(?: [A-Za-zÄÖÜäöüß0-9\-\/]+)*/g,m=>'\u0001'+m+'\u0002')).replace(/\u0001/g,'<bdi dir="ltr">').replace(/\u0002/g,'</bdi>');
+const gfa=t=>gmd(String(t).replace(/-?[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9\-\/]*(?: [A-Za-zÄÖÜäöüß0-9\-\/]+)*/g,m=>'\u0001'+m+'\u0002')).replace(/\u0001/g,'<bdi dir="ltr">').replace(/\u0002/g,'</bdi>');
 const gnorm=t=>String(t).toLowerCase().replace(/[.,;:!?„“"']/g,'').replace(/\s+/g,' ').trim();
 function gramUnits(){return (window.GRAM||[]).slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)}
 function gramNext(){const u=gramUnits();return u.find(x=>!(daten.gram[x.id]&&daten.gram[x.id].done))}
@@ -7747,42 +7773,70 @@ function gramList(){const all=gramUnits(),lv=ui.gramLevel||(gramNext()||all[0]||
   <div class="g-bar"><i style="width:${n?d/n*100:0}%"></i></div>
   <div class="group" style="background:var(--section)">${list.map((x,i)=>{const g=daten.gram[x.id]||{},ok=!!g.done,now=nx&&nx.id===x.id;return `<button class="g-u" data-u="${x.id}"><span class="g-dot${ok?' ok':now?' now':''}">${ok?'✓':i+1}</span><span><b>${esc(x.title)}</b><small>${esc(x.fa)}</small></span><span class="g-s">${g.best!=null?g.best+' %':now?'weiter':''}</span></button>`}).join('')}</div>`;
   $('gramBody').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ui.gramLevel=b.dataset.lv;store(UI,ui);haptic.soft();gramList()});
-  $('gramBody').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{haptic.tap();gramState={view:'lesson',unit:b.dataset.u,i:0,score:0,answers:[],checked:false};window.scrollTo(0,0);renderGram()})}
+  $('gramBody').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{haptic.tap();gramState={view:'lesson',unit:b.dataset.u,step:0,i:0,score:0,answers:[],checked:false};window.scrollTo(0,0);renderGram()})}
 function gramUnit(){return gramUnits().find(x=>x.id===gramState.unit)}
+const gcolOn=u=>/maskulin/i.test(JSON.stringify(u.tables||[]))||/Artikel|Genus|Nomen|Adjektiv/.test(u.title);
+const gcol=(h,u)=>{if(!gcolOn(u))return h;return h.replace(/\b(der|die|das|Der|Die|Das)\b/g,m=>`<span class="c-${m.toLowerCase()}">${m}</span>`).replace(/\b(maskulin|feminin|neutral)\b/g,m=>`<span class="c-${m==='maskulin'?'der':m==='feminin'?'die':'das'}">${m}</span>`)};
+const gTrick=u=>(window.GTRICK&&window.GTRICK[u.id])||null;
+const GOOD=['Richtig','Stark','Genau','Sauber','Top'],BAD=['Nicht ganz','Knapp','Fast'];
+const gpick=a=>a[Math.floor(Math.random()*a.length)];
+function gramSteps(u){const t=gTrick(u),s=[{k:'idee',n:'Idee'},{k:'regel',n:'Regel'}];if((u.tables||[]).length)s.push({k:'tab',n:'Übersicht'});s.push({k:'bsp',n:'Beispiele'});if(t||(u.tips&&u.tips.length))s.push({k:'trick',n:'Trick'});if(u.q.some(q=>q.o))s.push({k:'check',n:'Probier’s'});return s}
 function gramLesson(){const u=gramUnit();if(!u)return gramList();$('gramBack').textContent='‹ Grammatik';
-  const tb=(u.tables||[]).map(t=>`<table class="g-tbl">${t.h?`<tr>${t.h.map(c=>`<th>${gmd(c)}</th>`).join('')}</tr>`:''}${t.r.map(r=>`<tr>${r.map(c=>`<td>${gmd(c)}</td>`).join('')}</tr>`).join('')}</table>${t.c?`<p class="g-cap">${gmd(t.c)}</p>`:'<div class="g-gap"></div>'}`).join('');
-  $('gramBody').innerHTML=`<p class="g-meta" style="margin-top:12px">${u.level} · ${esc(u.fa)}</p><h1 class="g-h">${esc(u.title)}</h1><div style="height:10px"></div>
-  <p class="g-p">${gmd(u.de)}</p><div class="g-fa">${u.faText.map(p=>`<p>${gfa(p)}</p>`).join('')}</div>
-  ${tb?`<h2 class="g-sec">Übersicht</h2>${tb}`:''}
-  <h2 class="g-sec">Beispiele</h2><div class="g-ex">${u.ex.map(e=>`<div><b>${gmd(e[0])}</b><small>${esc(e[1])}</small></div>`).join('')}</div>
-  ${(u.tips&&u.tips.length)?`<h2 class="g-sec">Merke</h2>${u.tips.map(t=>`<div class="g-tip">${gmd(t)}</div>`).join('')}`:''}
-  <div style="height:14px"></div><button class="btn primary" id="gramGo">Aufgaben starten · ${u.q.length}</button>`;
-  $('gramGo').onclick=()=>{haptic.tap();gramState.view='quiz';gramState.i=0;gramState.score=0;gramState.answers=[];gramState.checked=false;window.scrollTo(0,0);renderGram()}}
+  const S=gramSteps(u),st=gramState;st.step=Math.min(st.step||0,S.length-1);const cur=S[st.step],T=gTrick(u);
+  const bar=`<div class="g-seg">${S.map((x,i)=>`<i class="${i<st.step?'sd':i===st.step?'so':''}"></i>`).join('')}</div><p class="g-meta" style="margin-top:2px">${u.level} · ${esc(u.title)} · ${cur.n}</p>`;
+  let h='';
+  if(cur.k==='idee'){const e=u.ex[0];
+    h=`<h1 class="g-h">${esc(u.title)}</h1><p class="g-meta" style="direction:rtl;text-align:left;font-family:var(--fa)">${esc(u.fa)}</p>
+    <div class="g-fa"><p>${gfa(u.faText[0]||'')}</p></div>
+    ${e?`<div class="g-hook"><div class="g-hk-l">Beispiel</div><div class="g-hk">${gcol(gmd(e[0]),u)} ${spkBtn(e[0])}</div><small>${esc(e[1])}</small></div>`:''}
+    ${T?`<div class="g-ms"><span>Merksatz</span>${gcol(gmd(T.m),u)}</div>`:''}`}
+  else if(cur.k==='regel'){h=`<h2 class="g-sec" style="margin-top:6px">Die Regel</h2><p class="g-p">${gcol(gmd(u.de),u)}</p><div class="g-fa">${u.faText.slice(1).map(p=>`<p>${gfa(p)}</p>`).join('')||''}</div>`}
+  else if(cur.k==='tab'){h=(u.tables||[]).map(t=>`<table class="g-tbl">${t.h?`<tr>${t.h.map(c=>`<th>${gcol(gmd(c),u)}</th>`).join('')}</tr>`:''}${t.r.map(r=>`<tr>${r.map(c=>`<td>${gcol(gmd(c),u)}</td>`).join('')}</tr>`).join('')}</table>${t.c?`<p class="g-cap">${gmd(t.c)}</p>`:'<div class="g-gap"></div>'}`).join('')}
+  else if(cur.k==='bsp'){h=`<p class="g-meta">Tippe auf einen Satz: erst denken, dann die Übersetzung sehen.</p><div class="g-ex g-flip">${u.ex.map((e,i)=>`<div data-fl="${i}"><b>${gcol(gmd(e[0]),u)}</b>${spkBtn(e[0])}<small hidden>${esc(e[1])}</small></div>`).join('')}</div>`}
+  else if(cur.k==='trick'){
+    h=(T?`<div class="g-ms big"><span>Merksatz</span>${gcol(gmd(T.m),u)}</div><div class="g-fa">${T.x.map(p=>`<p>${gfa(p)}</p>`).join('')}</div>`:'')
+     +((u.tips&&u.tips.length)?`<h2 class="g-sec">Merke</h2>${u.tips.map(t=>`<div class="g-tip">${gmd(t)}</div>`).join('')}`:'')
+     +((T&&T.e&&T.e.length)?`<h2 class="g-sec">Typische Fehler</h2>${T.e.map(e=>`<div class="g-err"><div class="w">${esc(e[0])}</div><div class="r">${esc(e[1])}</div><div class="fa">${gfa(e[2])}</div></div>`).join('')}`:'')}
+  else if(cur.k==='check'){const mc=u.q.filter(q=>q.o).slice(0,2);st.chk=st.chk||{};
+    h=`<p class="g-meta">Zwei schnelle Fragen, bevor es richtig losgeht. Das zählt nicht.</p>`+mc.map((q,qi)=>{if(!q._o)q._o=gramShuffle(q.o.map((t,i)=>({t,ok:i===q.a})));return `<div class="g-mini" data-mq="${qi}"><div class="g-q" style="font-size:17px;margin:4px 0 10px">${esc(q.q).replace('___','<span class="bl">&nbsp;&nbsp;&nbsp;</span>')}</div><div class="g-opts">${q._o.map((o,i)=>`<button class="opt" data-mo="${qi}:${i}">${esc(o.t)}</button>`).join('')}</div><div class="g-mfb" id="mfb${qi}"></div></div>`}).join('')}
+  const last=st.step>=S.length-1;
+  $('gramBody').innerHTML=bar+`<div class="g-card">${h}</div><div class="g-nav">${st.step>0?'<button class="btn plain" id="gPrev">Zurück</button>':''}<button class="btn primary" id="gramGo">${last?'Test starten · '+u.q.length:'Weiter'}</button></div>`;
+  $('gramBody').querySelectorAll('[data-fl]').forEach(d=>d.addEventListener('click',e=>{if(e.target.closest('[data-say]'))return;const sm=d.querySelector('small');sm.hidden=!sm.hidden;haptic.soft()}));
+  $('gramBody').querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{const [qi,oi]=b.dataset.mo.split(':').map(Number),q=u.q.filter(q=>q.o).slice(0,2)[qi],box=b.closest('.g-mini');if(box.dataset.done)return;box.dataset.done=1;const o=q._o[oi];b.classList.add(o.ok?'ok':'no');box.querySelectorAll('[data-mo]').forEach((x,i)=>{if(q._o[i].ok)x.classList.add('ok');else if(x!==b)x.classList.add('dim')});$('mfb'+qi).innerHTML=`<div class="g-fb ${o.ok?'ok':'no'}"><b>${o.ok?gpick(GOOD):gpick(BAD)}</b>${gmd(q.w||'')}</div>`;haptic[o.ok?'soft':'tap']()});
+  if($('gPrev'))$('gPrev').onclick=()=>{haptic.soft();st.step--;window.scrollTo(0,0);renderGram()};
+  $('gramGo').onclick=()=>{haptic.tap();window.scrollTo(0,0);if(!last){st.step++;return renderGram()}u.q.forEach(q=>{delete q._o});gramState={view:'quiz',unit:u.id,i:0,score:0,answers:[],checked:false,streak:0,best:0,wrong:[],qs:u.q,step:st.step};renderGram()}}
 function gramShuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
-function gramQuiz(){const u=gramUnit(),st=gramState,q=u.q[st.i];if(!q)return gramFinish();$('gramBack').textContent='‹ Lektion';
+function gramQuiz(){const u=gramUnit(),st=gramState,Q=st.qs||u.q,q=Q[st.i];if(!q)return gramFinish();$('gramBack').textContent='‹ Lektion';const T=gTrick(u);
   const blank=t=>esc(t).replace('___','<span class="bl">&nbsp;&nbsp;&nbsp;</span>');
   let inp;if(q.o){if(!q._o){q._o=gramShuffle(q.o.map((t,i)=>({t,ok:i===q.a})))}inp=`<div class="g-opts">${q._o.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o.t)}</button>`).join('')}</div>`}
   else inp=`<input class="g-in" id="gIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Antwort eintippen"><div class="g-gap"></div><button class="btn primary" id="gCheck">Prüfen</button>`;
-  $('gramBody').innerHTML=`<div class="g-bar" style="margin-top:14px"><i style="width:${st.i/u.q.length*100}%"></i></div><p class="g-meta">${esc(u.title)} · ${st.i+1} von ${u.q.length}</p><div class="g-q">${blank(q.q)}</div>${inp}<div id="gFb"></div>`;
-  const fin=ok=>{st.checked=true;if(ok)st.score++;st.answers.push(ok);haptic[ok?'soft':'tap']();
-    $('gFb').innerHTML=`<div class="g-fb ${ok?'ok':'no'}"><b>${ok?'Richtig':'Nicht ganz'}</b>${ok?'':('Richtig wäre: '+esc(q.o?q.o[q.a]:q.t[0])+'. ')}${gmd(q.w||'')}</div><button class="btn primary" id="gNext">${st.i+1>=u.q.length?'Ergebnis':'Weiter'}</button>`;
+  $('gramBody').innerHTML=`<div class="g-bar" style="margin-top:14px"><i style="width:${st.i/Q.length*100}%"></i></div><p class="g-meta"><span>${st.retry?'Fehler üben':esc(u.title)} · ${st.i+1} von ${Q.length}</span>${st.streak>=2?`<span class="g-streak">Serie ${st.streak}</span>`:''}</p><div class="g-q">${blank(q.q)}</div>${inp}${T?'<button class="g-hint" id="gHint">Tipp</button><div id="gHintBox"></div>':''}<div id="gFb"></div>`;
+  if($('gHint'))$('gHint').onclick=()=>{$('gHintBox').innerHTML=`<div class="g-ms"><span>Tipp</span>${gmd(T.m)}</div>`;$('gHint').hidden=true;haptic.soft()};
+  const fin=ok=>{st.checked=true;if(ok){st.score++;st.streak++;st.best=Math.max(st.best,st.streak)}else{st.streak=0;st.wrong.push(q)}st.answers.push(ok);haptic[ok?'soft':'tap']();if($('gHint'))$('gHint').hidden=true;
+    const mood=ok?(st.streak>=3?'Serie '+st.streak+'. Weiter so':gpick(GOOD)):gpick(BAD);
+    $('gFb').innerHTML=`<div class="g-fb ${ok?'ok':'no'}"><b>${mood}</b>${ok?'':('Richtig wäre: '+esc(q.o?q.o[q.a]:q.t[0])+'. ')}${gmd(q.w||'')}</div><button class="btn primary" id="gNext">${st.i+1>=Q.length?'Ergebnis':'Weiter'}</button>`;
     $('gNext').onclick=()=>{st.i++;st.checked=false;window.scrollTo(0,0);renderGram()};$('gNext').scrollIntoView({block:'nearest'})};
   if(q.o)$('gramBody').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(st.checked)return;const o=q._o[+b.dataset.o];b.classList.add(o.ok?'ok':'no');if(!o.ok)$('gramBody').querySelectorAll('[data-o]').forEach((x,i)=>{if(q._o[i].ok)x.classList.add('ok')});$('gramBody').querySelectorAll('[data-o]').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('no'))x.classList.add('dim')});fin(o.ok)});
   else{const chk=()=>{if(st.checked)return;const v=gnorm($('gIn').value);if(!v){$('gIn').focus();return}const ok=q.t.some(t=>gnorm(t)===v);$('gIn').disabled=true;$('gCheck').hidden=true;fin(ok)};$('gCheck').onclick=chk;$('gIn').addEventListener('keydown',e=>{if(e.key==='Enter')chk()})}}
-function gramFinish(){const u=gramUnit(),st=gramState,pct=Math.round(st.score/u.q.length*100),g=daten.gram[u.id]||{};
-  g.best=Math.max(g.best||0,pct);g.last=pct;g.n=(g.n||0)+1;g.ts=Date.now();if(pct>=70&&!g.done)g.done=Date.now();daten.gram[u.id]=g;save();
-  daten.history.push({kind:'gram',ts:Date.now(),id:u.id,pct});st.view='done';st.pct=pct;renderGram()}
-function gramDone(){const u=gramUnit(),st=gramState,nx=gramNext(),pass=st.pct>=70;$('gramBack').textContent='‹ Grammatik';
-  $('gramBody').innerHTML=`<div class="g-sc"><b>${st.pct} %</b><span>${st.score} von ${u.q.length} richtig</span></div><p class="g-p" style="text-align:center">${pass?'Einheit geschafft. Stark.':'Fast. Ab 70 % gilt die Einheit als geschafft. Lies die Lektion noch einmal und versuch es erneut.'}</p>
+function gramFinish(){const u=gramUnit(),st=gramState,Q=st.qs||u.q,pct=Math.round(st.score/Q.length*100);
+  if(!st.retry){const g=daten.gram[u.id]||{};g.best=Math.max(g.best||0,pct);g.last=pct;g.n=(g.n||0)+1;g.ts=Date.now();if(pct>=70&&!g.done)g.done=Date.now();daten.gram[u.id]=g;save();daten.history.push({kind:'gram',ts:Date.now(),id:u.id,pct});save()}
+  st.view='done';st.pct=pct;renderGram()}
+function gramDone(){const u=gramUnit(),st=gramState,nx=gramNext(),Q=st.qs||u.q,pass=st.pct>=70,T=gTrick(u),stars=st.pct>=90?3:st.pct>=70?2:st.pct>0?1:0;$('gramBack').textContent='‹ Grammatik';
+  const star='<span class="g-stars">'+[1,2,3].map(i=>`<i class="${i<=stars?'on':''}">★</i>`).join('')+'</span>';
+  $('gramBody').innerHTML=`<div class="g-sc">${star}<b>${st.pct} %</b><span>${st.score} von ${Q.length} richtig${st.best>=3?' · beste Serie '+st.best:''}</span></div>
+  <p class="g-p" style="text-align:center">${st.retry?'Gut, dass du die Fehler nochmal geübt hast. Genau so bleibt es hängen.':pass?'Einheit geschafft. Stark.':'Fast. Ab 70 % gilt die Einheit als geschafft. Lies die Lektion noch einmal und versuch es erneut.'}</p>
+  ${T?`<div class="g-ms"><span>Merkzettel</span>${gcol(gmd(T.m),u)}</div>`:''}
+  ${st.wrong.length&&!st.retry?`<div class="g-gap"></div><button class="btn tinted" id="gWrong">Nur die ${st.wrong.length} Fehler nochmal</button>`:''}
   <div class="g-gap"></div><button class="btn primary" id="gAgain">${pass?'Nochmal üben':'Nochmal versuchen'}</button>
-  ${pass&&nx&&nx.id!==u.id?'<div class="g-gap"></div><button class="btn tinted" id="gNextU">Nächste Einheit</button>':''}
+  ${pass&&nx&&nx.id!==u.id&&!st.retry?'<div class="g-gap"></div><button class="btn tinted" id="gNextU">Nächste Einheit</button>':''}
   <div class="g-gap"></div><button class="btn plain" id="gList">Zur Liste</button>`;
-  u.q.forEach(q=>{delete q._o});
-  $('gAgain').onclick=()=>{gramState={view:'lesson',unit:u.id,i:0,score:0,answers:[],checked:false};renderGram()};
-  if($('gNextU'))$('gNextU').onclick=()=>{gramState={view:'lesson',unit:nx.id,i:0,score:0,answers:[],checked:false};ui.gramLevel=nx.level;store(UI,ui);window.scrollTo(0,0);renderGram()};
+  const wr=st.wrong.slice();u.q.forEach(q=>{delete q._o});
+  if($('gWrong'))$('gWrong').onclick=()=>{wr.forEach(q=>{delete q._o});gramState={view:'quiz',unit:u.id,i:0,score:0,answers:[],checked:false,streak:0,best:0,wrong:[],qs:wr,retry:true};window.scrollTo(0,0);renderGram()};
+  $('gAgain').onclick=()=>{gramState={view:'lesson',unit:u.id,step:0,i:0,score:0,answers:[],checked:false};renderGram()};
+  if($('gNextU'))$('gNextU').onclick=()=>{gramState={view:'lesson',unit:nx.id,step:0,i:0,score:0,answers:[],checked:false};ui.gramLevel=nx.level;store(UI,ui);window.scrollTo(0,0);renderGram()};
   $('gList').onclick=()=>{gramState={view:'list'};renderGram()}}
 $('openGram').addEventListener('click',()=>{haptic.tap();gramState={view:'list'};tab('grammatik')});
-$('gramBack').addEventListener('click',()=>{haptic.tap();const v=gramState.view;if(v==='list')return tab('ueben');if(v==='lesson'||v==='done'){gramState={view:'list'};return renderGram()}if(v==='quiz'){gramState.view='lesson';gramState.i=0;gramState.checked=false;const u=gramUnit();if(u)u.q.forEach(q=>{delete q._o});return renderGram()}});
+$('gramBack').addEventListener('click',()=>{haptic.tap();const v=gramState.view;if(v==='list')return tab('ueben');if(v==='lesson'||v==='done'){gramState={view:'list'};return renderGram()}if(v==='quiz'){const u=gramUnit(),stp=gramState.step||0;gramState={view:'lesson',unit:u&&u.id,step:stp,i:0,score:0,answers:[],checked:false};if(u)u.q.forEach(q=>{delete q._o});return renderGram()}});
 loadGram().then(()=>{const v=$('gramVal');if(v)v.textContent=gramSummary()});
 
 /* ---------- Boot ---------- */
