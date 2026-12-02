@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Deutsch Buddy</title>
+<script src="beispiele-x.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400&display=swap" rel="stylesheet">
@@ -5499,6 +5500,7 @@ const BEISPIELE_AUDIT_KORRIGIERT={
 function beispielFuer(k){
  const key=String(k.de||"").trim();
  const audit=BEISPIELE_AUDIT_KORRIGIERT[key];if(audit)return audit;
+ const bx=window.BEISP_X&&window.BEISP_X[key];if(bx)return {de:bx[0],fa:bx[1]};
  const final27=BEISPIELE_FINAL27[key];if(final27)return final27;
  const rest=BEISPIELE_REST25[key];if(rest)return rest;
  const extra=BEISPIELE_EXTRA24[key];if(extra)return {de:extra[0],fa:extra[1]};
@@ -7943,7 +7945,7 @@ loadGram().then(()=>{const v=$('gramVal');if(v)v.textContent=gramSummary()});
 if(CS)setTimeout(()=>cloudSync(),600);
 buildFilterOptions();SETTINGS.forEach(id=>{if(ui[id]!=null&&[...$(id).options].some(o=>o.value===ui[id]))$(id).value=ui[id]});showValues();renderHome();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
-window.DeutschBuddy={start,tab,P,resolve,synOf,sortPool,prepItems,PREP,isHard,noteBlock,renderHeat,sortAnswer,sortUndo,buildMission,todayDone,ankiRows,ankiText,famDistractors,artikelRegel,vis,hiddenT,clozeOf,cloudPack,cloudSync,cloudPush,schedule,daten:()=>daten};
+window.DeutschBuddy={beispielFuer,pickDistractors,back:k=>back(k),start,tab,P,resolve,synOf,sortPool,prepItems,PREP,isHard,noteBlock,renderHeat,sortAnswer,sortUndo,buildMission,todayDone,ankiRows,ankiText,famDistractors,artikelRegel,vis,hiddenT,clozeOf,cloudPack,cloudSync,cloudPush,schedule,daten:()=>daten};
 })();
 
 </script>
