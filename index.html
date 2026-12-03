@@ -6985,8 +6985,47 @@ const ART_RE=/^(der|die|das)\s+/i;
 let clozeCount=null;const nounCount=()=>KARTEN.filter(k=>vis(k)&&ART_RE.test(P(k).main)).length;
 function artScore(k){const x=daten.art[k.de]||[0,0];return x[1]*2-x[0]+(x[0]+x[1]===0?1:0)+Math.random()*2}
 const CLZ=new Map(),GENERIC_EX=/es ist wichtig,|im richtigen zusammenhang|in einer passenden alltagssituation/i;
+const CLZ_SEP=['auseinander','instand','hervor','hinauf','hinunter','herein','krank','wohl','fern','gut','rück','zusammen','zurück','weiter','heraus','herunter','hinaus','hinein','heran','voran','vorbei','vorüber','empor','fest','frei','fort','hoch','nieder','statt','teil','weg','los','auf','aus','ab','an','bei','ein','her','hin','mit','nach','vor','zu','um','durch','über','unter','wieder','dar'];
+const CLZ_VEND=new Set(['','e','en','t','te','ten','st','est','et','ete','eten','end','n','test','tet','et','ste']);
+const CLZ_NEND=new Set(['','e','en','er','es','em','n','s','se','ns','es','ern','ens','nen','el']);
+const clzLow=s=>s.toLowerCase();
+function clozeFind(sent,w,isVerbHint){
+  const toks=[...sent.matchAll(/[A-Za-zÄÖÜäöüß-]+/g)].map(m=>({t:m[0],i:m.index,l:clzLow(m[0])}));
+  const wl=clzLow(w);
+  /* 1 exakt */
+  let h=toks.find(x=>x.l===wl);if(h)return h;
+  const verb=/(en|ern|eln)$/.test(wl)&&wl.length>=5;
+  const stemOf=s=>/(ern|eln)$/.test(s)?s.slice(0,-1):s.replace(/en$/,'');
+  const tryVerb=(base,pre)=>{ /* base: Infinitiv ohne trennbares Präfix */
+    const st=stemOf(base);if(st.length<2)return null;
+    for(const x of toks){
+      if(x.l.length<st.length)continue;
+      if(x.l.startsWith(st)&&CLZ_VEND.has(x.l.slice(st.length))){ if(pre&&!toks.some(y=>y.i>x.i&&y.l===pre)&&!toks.some(y=>y.i<x.i&&y.l===pre))continue; return x}
+      if(pre&&x.l===pre+'ge'+st+'t'||pre&&x.l===pre+'ge'+st+'en'||pre&&x.l===pre+'ge'+st+'et'||pre&&x.l===pre+'zu'+base)return x;
+      if(!pre&&(x.l==='ge'+st+'t'||x.l==='ge'+st+'en'||x.l==='ge'+st+'et'))return x}
+    /* Ablaut (brechen → bricht, finden → fand): Stammvokal als Platzhalter */
+    const mv=[...st.matchAll(/[aeiouäöüy]+/g)].pop();
+    if(mv&&st.length>=4){const re=new RegExp('^'+st.slice(0,mv.index).replace(/[^a-zäöüß]/g,'')+'[aeiouäöüy]{1,2}'+st.slice(mv.index+mv[0].length)+'(e|t|st|est|et|en|te|ten|)$');
+      for(const x of toks){if(x.l!==st&&re.test(x.l)){if(pre&&!toks.some(y=>y.l===pre))continue;return x}}}
+    return null};
+  if(verb){
+    h=tryVerb(wl,null);if(h)return h;
+    for(const p of CLZ_SEP){ if(wl.startsWith(p)&&wl.length-p.length>=3){h=tryVerb(wl.slice(p.length),p);if(h)return h}}
+    /* unregelmäßige Formen über den Formenindex */
+    try{const nl=norm(w);for(const x of toks){const s=formIdx.get(norm(x.t));if(s&&s.has(nl))return x}}catch(e){}
+    return null}
+  /* Nomen / Adjektiv / Adverb: Endungen */
+  if(wl.length>=4){for(const x of toks){if(x.l.length>=wl.length&&x.l.startsWith(wl)&&CLZ_NEND.has(x.l.slice(wl.length)))return x;
+      const st=wl.replace(/e$/,'');if(st.length>=4&&x.l.startsWith(st)&&CLZ_NEND.has(x.l.slice(st.length)))return x}}
+  return null}
 function clozeOf(k){if(CLZ.has(k))return CLZ.get(k);let r=null;const ex=exampleFor(k);
-  if(ex&&ex.de&&!NO_EX.test(ex.de)&&!GENERIC_EX.test(ex.de)){const w=noArt(P(k).main);if(w.length>=4&&/^[A-Za-zÄÖÜäöüß-]+$/.test(w)){const m=ex.de.match(new RegExp('(^|[^A-Za-zÄÖÜäöüß])('+w+')(?![A-Za-zÄÖÜäöüß])','i'));if(m){const i=m.index+m[1].length;r={pre:ex.de.slice(0,i),hit:m[2],post:ex.de.slice(i+m[2].length),word:w}}}}
+  if(ex&&ex.de&&!NO_EX.test(ex.de)&&!GENERIC_EX.test(ex.de)){
+    let w=noArt(P(k).main).replace(/^(sich|etwas|jdn\.?|jmdn\.?|jdm\.?)\s+/i,'').trim();
+    let h=null;
+    if(/^[A-Za-zÄÖÜäöüß-]+$/.test(w)&&w.length>=4)h=clozeFind(ex.de,w);
+    else if(/^[A-Za-zÄÖÜäöüß-]+( [A-Za-zÄÖÜäöüß-]+){1,2}$/.test(w)){ /* feste Wendung: nur wenn zusammenhängend vorhanden */
+      const m=ex.de.match(new RegExp('(^|[^A-Za-zÄÖÜäöüß])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![A-Za-zÄÖÜäöüß])','i'));if(m)h={t:m[2],i:m.index+m[1].length}}
+    if(h)r={pre:ex.de.slice(0,h.i),hit:h.t,post:ex.de.slice(h.i+h.t.length),word:w}}
   CLZ.set(k,r);return r}
 function frameTop(){$('zaehler').textContent=`${pos+1} / ${stapel.length}`;$('balken').style.width=(pos/stapel.length*100)+'%';$('flash').classList.remove('flip');$('flash').dataset.art='';
   ['antwortText','reveal','bewertung','optionen','tippenBox','pruefen','antwortZeigen','weiter','artikelBox','sortBox','speakBtn'].forEach(id=>$(id).hidden=true);
@@ -7009,7 +7048,7 @@ function answerArt(btn){if(antwort!==null)return;const k=aktuell,main=P(k).main,
   html+=noteBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;$('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
 $('artikelBox').addEventListener('click',e=>{const b=e.target.closest('.art-btn');if(b)answerArt(b)});
 function showLuecke(){frameTop();const c=clozeOf(aktuell);$('modusTag').textContent='Lückentext';$('frage').textContent=c.pre+'_____'+c.post;$('frage').classList.add('sent');
-  $('hinweis').textContent='Welches Wort passt in die Lücke?';
+  $('hinweis').textContent=c.hit.toLowerCase()===c.word.toLowerCase()?'Welches Wort passt in die Lücke?':'Welches Wort passt in die Lücke? (Wähle die Grundform)';
   const wrong=pickDistractors(aktuell,3,'de'),box=$('optionen');box.innerHTML='';box.hidden=false;
   mischen([aktuell,...wrong]).forEach(k=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span>${esc(noArt(P(k).main))}</span>`;b.dataset.right=k.de===aktuell.de?'1':'0';b.addEventListener('click',()=>pick(b));box.append(b)});speakSetup(false)}
 $('weiter').addEventListener('click',()=>{haptic.tap();next()});
