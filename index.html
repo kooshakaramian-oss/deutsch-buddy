@@ -348,6 +348,7 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .spk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--accent);vertical-align:middle;margin-left:8px}
 .spk svg{width:17px;height:17px}
 .info-label .spk{margin-left:6px}
+.spk.slow{font-size:15px;line-height:1}
 .umlauts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .umlauts button{flex:1;min-width:38px;height:42px;border-radius:10px;background:var(--section);font-size:19px;font-weight:400;box-shadow:0 1px 0 var(--sep)}
 .umlauts button:active{background:var(--soft)}
@@ -6930,10 +6931,11 @@ function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)ru
 const TTS=typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined';
 function voiceOK(){try{const v=speechSynthesis.getVoices();return !v.length||v.some(x=>/^de/i.test(x.lang))}catch(e){return false}}
 const ttsClean=s=>String(s||'').replace(/\([^)]*\)/g,' ').replace(/\+\s?(a|d|g|akk|dat|gen)\b\.?/gi,' ').replace(/\//g,' oder ').replace(/\s+/g,' ').trim();
-function speak(text){if(!TTS)return;const t=ttsClean(text);if(!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.9;const v=speechSynthesis.getVoices().find(x=>/^de[-_]DE/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speak(text,rate){if(!TTS)return;const t=ttsClean(text);if(!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=rate||.9;const v=speechSynthesis.getVoices().find(x=>/^de[-_]DE/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 if(TTS){try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{})}catch(e){}$('autoRow').hidden=false}
+const slowBtn=t=>TTS&&t?`<button type="button" class="spk slow" data-say="${esc(t)}" data-rate="0.55" aria-label="Langsam anhören">🐢</button>`:'';
 const spkBtn=(t,cls)=>TTS&&t?`<button type="button" class="${cls||'spk'}" data-say="${esc(t)}" aria-label="Anhören"><svg><use href="#i-speaker"/></svg></button>`:'';
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-say]');if(b){e.preventDefault();speak(b.dataset.say);haptic.soft()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-say]');if(b){e.preventDefault();speak(b.dataset.say,b.dataset.rate?parseFloat(b.dataset.rate):0);haptic.soft()}});
 function speakSetup(revealed){const b=$('speakBtn');let say='';
   if(runMode==='std'){if(dir==='de-fa'||revealed)say=P(aktuell).main}
   else if(runMode==='artikel'){if(revealed)say=P(aktuell).main}
@@ -7003,7 +7005,7 @@ function answerArt(btn){if(antwort!==null)return;const k=aktuell,main=P(k).main,
   const pp=P(k),ex=exampleFor(k);let html='';
   if(pp.plural)html+=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`;
   {const rg=artikelRegel(main,k.verbOf);if(rg)html+=`<div class="info-block"><div class="info-label">Artikel-Regel</div><div class="info-de">${esc(rg)}</div></div>`}
-  if(ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div></div>`;
+  if(ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div></div>`;
   html+=noteBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;$('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
 $('artikelBox').addEventListener('click',e=>{const b=e.target.closest('.art-btn');if(b)answerArt(b)});
 function showLuecke(){frameTop();const c=clozeOf(aktuell);$('modusTag').textContent='Lückentext';$('frage').textContent=c.pre+'_____'+c.post;$('frage').classList.add('sent');
@@ -7069,7 +7071,7 @@ function reveal(state){const k=aktuell,pp=P(k),deShown=runMode==='luecke'||runMo
   html+=famInfo(k);
   if(runMode==='wort'){const rg=artikelRegel(pp.main,k.verbOf);html+=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(pp.faShort)}</div></div>`+(rg?`<div class="info-block"><div class="info-label">Artikel-Regel</div><div class="info-de">${esc(rg)}</div></div>`:'')}
   if(runMode==='luecke'){html+=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(pp.faShort)}</div></div>`;if(ex&&ex.fa)html+=`<div class="info-block"><div class="info-label">Satz</div><button class="reveal-link" type="button" style="margin:0" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button></div>`}
-  else if(runMode!=='satz'&&ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
+  else if(runMode!=='satz'&&ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
   html+=noteBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;
   const rl=$('infoBox').querySelector('.reveal-link');if(rl)rl.addEventListener('click',()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)});
   $('reveal').hidden=false;$('tippenBox').hidden=true;$('pruefen').hidden=true;$('antwortZeigen').hidden=true;$('bewertung').hidden=runMode!=='std';$('weiter').hidden=runMode==='std';if(runMode==='std')updateRateLabels(k);speakSetup(true);
@@ -7159,10 +7161,13 @@ const folderName=id=>{const f=daten.folders.find(x=>x.id===id);return f?f.name:'
 function folderLabel(k){const id=daten.ffold[k.de],n=id&&folderName(id);return n?'Ordner: '+n:'In Ordner legen'}
 function folderCount(id){return KARTEN.filter(k=>daten.favs[k.de]&&(id==='alle'||(id==='none'?!daten.ffold[k.de]||!folderName(daten.ffold[k.de]):daten.ffold[k.de]===id))).length}
 function renderFolderChips(){let el=$('folderChips');if(!el){el=document.createElement('div');el.id='folderChips';el.className='chips';el.style.cssText='display:flex;gap:8px;overflow-x:auto;margin:10px 0 0;padding:2px 0';$('favBar').insertAdjacentElement('beforebegin',el)}
-  el.hidden=wordFilter!=='fav';if(el.hidden)return;
+  el.hidden=wordFilter!=='fav';{const st0=$('folderStat');if(st0)st0.hidden=el.hidden}if(el.hidden)return;
   if(favFolder!=='alle'&&favFolder!=='none'&&!folderName(favFolder))favFolder='alle';
   const chip=(v,t,n)=>`<button class="chip" data-ff="${esc(v)}" aria-pressed="${v===favFolder}">${esc(t)}<small class="num">${fmt(n)}</small></button>`;
   el.innerHTML=chip('alle','Alle',folderCount('alle'))+daten.folders.map(f=>chip(f.id,f.name,folderCount(f.id))).join('')+(daten.folders.length?chip('none','Ohne Ordner',folderCount('none')):'')+`<button class="chip" data-ffnew="1">＋ Ordner</button>`+(daten.folders.length?`<button class="chip" data-ffman="1">Verwalten</button>`:'');
+  {const items=KARTEN.filter(k=>daten.favs[k.de]&&folderOk(k));let st=$('folderStat');if(!st){st=document.createElement('div');st.id='folderStat';st.className='note';st.style.cssText='margin:8px 4px 0';el.insertAdjacentElement('afterend',st)}
+   const now=Date.now(),n=items.length,lern=items.filter(k=>levelOf(k)>=3).length,due=items.filter(k=>daten.due[k.de]&&daten.due[k.de]<=now).length,neu=items.filter(k=>!levelOf(k)).length;
+   st.hidden=!n;st.textContent=n?`${fmt(n)} ${n===1?'Wort':'Wörter'} · ${Math.round(lern/n*100)} % gelernt · ${fmt(due)} fällig · ${fmt(neu)} neu`:''}
   el.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{haptic.tap();favFolder=b.dataset.ff;renderWords(true)});
   const nb=el.querySelector('[data-ffnew]');if(nb)nb.onclick=()=>newFolderSheet(null);
   const mb=el.querySelector('[data-ffman]');if(mb)mb.onclick=manageFolders}
@@ -7205,7 +7210,7 @@ function openDetail(k){const ex=exampleFor(k),p2=p2For(k),l=levelOf(k),sa=synOf(
   let info='';
   if(p2)info+=`<div class="info-block"><div class="info-label">Perfekt</div><div class="info-de">${esc(p2)}</div></div>`;
   info+=famInfo(k);info+=noteBlock(k);
-  if(ex&&ex.de&&!NO_EX.test(ex.de))info+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
+  if(ex&&ex.de&&!NO_EX.test(ex.de))info+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
   if(sa&&sa.syn&&sa.syn.length)info+=`<div class="info-block"><div class="info-label">Synonyme</div><div class="info-de">${esc(sa.syn.join(', '))}</div></div>`;
   if(sa&&sa.ant&&sa.ant.length)info+=`<div class="info-block"><div class="info-label">Gegenteil</div><div class="info-de">${esc(sa.ant.join(', '))}</div></div>`;
   const tags=[k.level,k.wortart,k.topic,statusName(l)+(l&&daten.due[k.de]?' · '+relDue(daten.due[k.de]):'')].filter(Boolean);
