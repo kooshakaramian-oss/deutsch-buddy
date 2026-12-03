@@ -506,6 +506,9 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .row-star.on{color:#f0a020;opacity:1}
 .row-star:active{background:var(--soft)}
 #sFav.on{color:#f0a020}
+.tw{cursor:pointer;border-bottom:1px dotted currentColor;border-radius:2px;-webkit-tap-highlight-color:rgba(10,132,255,.25)}
+.tw:active{background:rgba(10,132,255,.18)}
+#folderChips{scrollbar-width:none}#folderChips::-webkit-scrollbar{display:none}
 .cat{margin-top:10px}
 .cat .acc-h{gap:10px;justify-content:flex-start;text-align:left}
 .cat .acc-h .c-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -6733,7 +6736,7 @@ function synOf(k){const raw=P(k).main.toLocaleLowerCase('de').replace(/^(der|die
 
 /* ---------- Progress data (same structure as before) ---------- */
 let daten=load(KEY,{})||{};
-function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.favs||={};daten.gram||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
+function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.favs||={};daten.folders||=[];daten.ffold||={};daten.gram||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
   Object.keys(daten.learned).forEach(k=>{if(daten.learned[k]&&!daten.levels[k]){daten.levels[k]=3;daten.due[k]=Date.now()+7*864e5}});
   Object.keys(daten.review).forEach(k=>{if(!daten.levels[k])daten.levels[k]=1;if(!daten.due[k])daten.due[k]=Date.now()+864e5})}
 ensure();
@@ -6885,7 +6888,7 @@ function start(o){o=o||{src:'custom'};lastOpts=o;const now=Date.now();let pool;s
   if(o.src==='single')pool=[o.card];
   else if(o.src==='due')pool=KARTEN.filter(k=>vis(k)&&daten.due[k.de]&&daten.due[k.de]<=now).sort((a,b)=>(daten.due[a.de]-daten.due[b.de])||priority(b,now)-priority(a,now));
   else if(o.src==='review')pool=mischen(KARTEN.filter(k=>daten.review[k.de]));
-  else if(o.src==='favs')pool=mischen(KARTEN.filter(k=>daten.favs[k.de]));
+  else if(o.src==='favs')pool=mischen(KARTEN.filter(k=>{if(!daten.favs[k.de])return false;const f=o.folder||'alle';return f==='alle'||(f==='none'?!daten.ffold[k.de]:daten.ffold[k.de]===f)}));
   else if(o.src==='sort')pool=sortPool();
   else if(o.src==='hard'){pool=KARTEN.filter(isHard).sort((x,y)=>(daten.lapses[y.de]||0)-(daten.lapses[x.de]||0));stepModes=pool.map((k,i)=>(i%2&&clozeOf(k))?'luecke':'std')}
   else if(o.src==='prep')pool=prepItems();
@@ -7000,7 +7003,7 @@ function answerArt(btn){if(antwort!==null)return;const k=aktuell,main=P(k).main,
   const pp=P(k),ex=exampleFor(k);let html='';
   if(pp.plural)html+=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`;
   {const rg=artikelRegel(main,k.verbOf);if(rg)html+=`<div class="info-block"><div class="info-label">Artikel-Regel</div><div class="info-de">${esc(rg)}</div></div>`}
-  if(ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}</div><div class="info-de">${esc(ex.de)}</div></div>`;
+  if(ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div></div>`;
   html+=noteBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;$('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
 $('artikelBox').addEventListener('click',e=>{const b=e.target.closest('.art-btn');if(b)answerArt(b)});
 function showLuecke(){frameTop();const c=clozeOf(aktuell);$('modusTag').textContent='Lückentext';$('frage').textContent=c.pre+'_____'+c.post;$('frage').classList.add('sent');
@@ -7066,7 +7069,7 @@ function reveal(state){const k=aktuell,pp=P(k),deShown=runMode==='luecke'||runMo
   html+=famInfo(k);
   if(runMode==='wort'){const rg=artikelRegel(pp.main,k.verbOf);html+=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(pp.faShort)}</div></div>`+(rg?`<div class="info-block"><div class="info-label">Artikel-Regel</div><div class="info-de">${esc(rg)}</div></div>`:'')}
   if(runMode==='luecke'){html+=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(pp.faShort)}</div></div>`;if(ex&&ex.fa)html+=`<div class="info-block"><div class="info-label">Satz</div><button class="reveal-link" type="button" style="margin:0" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button></div>`}
-  else if(runMode!=='satz'&&ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}</div><div class="info-de">${esc(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
+  else if(runMode!=='satz'&&ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
   html+=noteBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;
   const rl=$('infoBox').querySelector('.reveal-link');if(rl)rl.addEventListener('click',()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)});
   $('reveal').hidden=false;$('tippenBox').hidden=true;$('pruefen').hidden=true;$('antwortZeigen').hidden=true;$('bewertung').hidden=runMode!=='std';$('weiter').hidden=runMode==='std';if(runMode==='std')updateRateLabels(k);speakSetup(true);
@@ -7131,8 +7134,8 @@ const formIdx=new Map();
 const hay=new Map();const hayOf=k=>{let h=hay.get(k);if(h===undefined){h=nA(k.de+' '+k.fa+' '+(k.topic||''));hay.set(k,h)}return h};
 let wordFilter='alle',wordLimit=60;
 const WF=[['alle','Alle'],['fav','Favoriten'],['neu','Neu'],['lernend','Lernend'],['sicher','Gelernt'],['falsch','Unsicher']];
-function wfMatch(k){const l=levelOf(k);return wordFilter==='alle'||(wordFilter==='fav'&&!!daten.favs[k.de])||(wordFilter==='neu'&&!l)||(wordFilter==='lernend'&&l>0&&l<=2)||(wordFilter==='sicher'&&l>=3)||(wordFilter==='falsch'&&daten.review[k.de])}
-function renderChips(){$('statusChips').innerHTML=WF.map(([v,t])=>{const n=KARTEN.filter(k=>{const o=wordFilter;wordFilter=v;const r=wfMatch(k);wordFilter=o;return r}).length;return `<button class="chip" data-wf="${v}" aria-pressed="${v===wordFilter}">${t}<small class="num">${fmt(n)}</small></button>`}).join('');
+function wfMatch(k){const l=levelOf(k);return wordFilter==='alle'||(wordFilter==='fav'&&!!daten.favs[k.de]&&folderOk(k))||(wordFilter==='neu'&&!l)||(wordFilter==='lernend'&&l>0&&l<=2)||(wordFilter==='sicher'&&l>=3)||(wordFilter==='falsch'&&daten.review[k.de])}
+function renderChips(){$('statusChips').innerHTML=WF.map(([v,t])=>{const n=KARTEN.filter(k=>{const o=wordFilter,of=favFolder;wordFilter=v;favFolder='alle';const r=wfMatch(k);wordFilter=o;favFolder=of;return r}).length;return `<button class="chip" data-wf="${v}" aria-pressed="${v===wordFilter}">${t}<small class="num">${fmt(n)}</small></button>`}).join('');
   $('statusChips').querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{haptic.tap();wordFilter=b.dataset.wf;renderWords(true)})}
 function searchWords(){const q=nA($('suche').value);let items=KARTEN.filter(wfMatch);if(!q)return items;
   const lemmas=[...(formIdx.get(q)||[])];
@@ -7140,15 +7143,55 @@ function searchWords(){const q=nA($('suche').value);let items=KARTEN.filter(wfMa
     .sort((a,b)=>{const rk=k=>{const d=nA(P(k).main),sd=stripArt(d);if(sd===q||d===q||lemmas.includes(sd))return 0;if(k.fa&&String(k.fa).split(/[\s؛،,()\/]+/).includes($('suche').value.trim()))return 0;return sd.startsWith(q)?1:2};return rk(a)-rk(b)})}
 function renderWords(reset){if(reset)wordLimit=60;renderChips();const items=searchWords();const shown=items.slice(0,wordLimit);
   $('listenInfo').textContent=items.length?`${fmt(items.length)} ${items.length===1?'Wort':'Wörter'}`:'';
-  $('favBar').hidden=!(wordFilter==='fav'&&items.length);
-  $('wortListe').innerHTML=shown.length?shown.map(k=>rowHTML(k,k.level?`<span class="badge">${esc(k.level)}</span>`:'')).join(''):(wordFilter==='fav'&&!$('suche').value.trim())?`<div class="empty"><h3>Noch keine Favoriten</h3><p>Tippe bei einem Wort auf den Stern. Dann erscheint es hier.</p></div>`:`<div class="empty"><h3>Keine Treffer</h3><p>Versuche ein anderes Wort oder füge es selbst hinzu.</p><button class="btn tinted small" id="emptyAdd" style="margin:0 auto">Wort hinzufügen</button></div>`;
+  renderFolderChips();$('favBar').hidden=!(wordFilter==='fav'&&items.length);$('favPractice').textContent=favFolder==='alle'?'Favoriten üben':'Ordner üben';
+  $('wortListe').innerHTML=shown.length?shown.map(k=>rowHTML(k,k.level?`<span class="badge">${esc(k.level)}</span>`:'')).join(''):(wordFilter==='fav'&&!$('suche').value.trim())?`<div class="empty"><h3>${favFolder==='alle'?'Noch keine Favoriten':'Dieser Ordner ist leer'}</h3><p>${favFolder==='alle'?'Tippe bei einem Wort auf den Stern. Dann erscheint es hier.':'Öffne ein Favoriten-Wort und wähle „Ordner“.'}</p></div>`:`<div class="empty"><h3>Keine Treffer</h3><p>Versuche ein anderes Wort oder füge es selbst hinzu.</p><button class="btn tinted small" id="emptyAdd" style="margin:0 auto">Wort hinzufügen</button></div>`;
   $('wortListe').style.background=shown.length?'':'transparent';
   const ea=$('emptyAdd');if(ea)ea.onclick=()=>openEditor(null,$('suche').value.trim());
   bindRows($('wortListe'));$('mehrWoerter').hidden=items.length<=wordLimit;$('mehrWoerter').textContent=`Weitere anzeigen (${fmt(items.length-wordLimit)})`}
 let sT;$('suche').addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(()=>renderWords(false),140)});
 $('mehrWoerter').addEventListener('click',()=>{wordLimit+=80;renderWords(false)});
 $('addWord').addEventListener('click',()=>openEditor(null));
-$('favPractice').addEventListener('click',()=>start({src:'favs'}));
+$('favPractice').addEventListener('click',()=>start({src:'favs',folder:favFolder}));
+/* ---------- v51: antippbare Wörter + Favoriten-Ordner ---------- */
+let favFolder='alle';
+function folderOk(k){return favFolder==='alle'||(favFolder==='none'?!daten.ffold[k.de]:daten.ffold[k.de]===favFolder)}
+const folderName=id=>{const f=daten.folders.find(x=>x.id===id);return f?f.name:''};
+function folderLabel(k){const id=daten.ffold[k.de],n=id&&folderName(id);return n?'Ordner: '+n:'In Ordner legen'}
+function folderCount(id){return KARTEN.filter(k=>daten.favs[k.de]&&(id==='alle'||(id==='none'?!daten.ffold[k.de]||!folderName(daten.ffold[k.de]):daten.ffold[k.de]===id))).length}
+function renderFolderChips(){let el=$('folderChips');if(!el){el=document.createElement('div');el.id='folderChips';el.className='chips';el.style.cssText='display:flex;gap:8px;overflow-x:auto;margin:10px 0 0;padding:2px 0';$('favBar').insertAdjacentElement('beforebegin',el)}
+  el.hidden=wordFilter!=='fav';if(el.hidden)return;
+  if(favFolder!=='alle'&&favFolder!=='none'&&!folderName(favFolder))favFolder='alle';
+  const chip=(v,t,n)=>`<button class="chip" data-ff="${esc(v)}" aria-pressed="${v===favFolder}">${esc(t)}<small class="num">${fmt(n)}</small></button>`;
+  el.innerHTML=chip('alle','Alle',folderCount('alle'))+daten.folders.map(f=>chip(f.id,f.name,folderCount(f.id))).join('')+(daten.folders.length?chip('none','Ohne Ordner',folderCount('none')):'')+`<button class="chip" data-ffnew="1">＋ Ordner</button>`+(daten.folders.length?`<button class="chip" data-ffman="1">Verwalten</button>`:'');
+  el.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{haptic.tap();favFolder=b.dataset.ff;renderWords(true)});
+  const nb=el.querySelector('[data-ffnew]');if(nb)nb.onclick=()=>newFolderSheet(null);
+  const mb=el.querySelector('[data-ffman]');if(mb)mb.onclick=manageFolders}
+function newFolderSheet(k){openSheet(`${sheetHead('Neuer Ordner')}<form id="nfForm" class="form" autocomplete="off"><div class="group"><label class="field"><span>Name</span><input id="nfName" maxlength="30" required placeholder="z. B. Prüfung, Bau, Arzt"></label></div><div class="stack"><button class="btn primary" type="submit">Erstellen</button></div></form>`,()=>{wireClose();
+  $('nfForm').addEventListener('submit',e=>{e.preventDefault();const n=$('nfName').value.trim();if(!n)return;if(daten.folders.some(f=>f.name.toLowerCase()===n.toLowerCase())){toast('Diesen Ordner gibt es schon');return}
+    const id='f'+Date.now().toString(36);daten.folders.push({id,name:n});if(k){daten.favs[k.de]=daten.favs[k.de]||Date.now();daten.ffold[k.de]=id}save();haptic.ok();closeSheet();toast(k?`In „${n}“ gelegt`:'Ordner erstellt');updateFavVal();if(currentTab==='woerter')renderWords(true)});
+  setTimeout(()=>{const e=$('nfName');e&&e.focus()},280)})}
+function openFolderPicker(k){const cur=daten.ffold[k.de]||'';
+  openSheet(`${sheetHead('Ordner wählen')}<div class="list" style="margin-bottom:12px"><button class="row" data-pf="">Ohne Ordner${isFav(k)&&!cur?' ✓':''}</button>${daten.folders.map(f=>`<button class="row" data-pf="${esc(f.id)}">${esc(f.name)}${cur===f.id?' ✓':''}</button>`).join('')}</div><div class="stack"><button class="btn tinted" id="pfNew">＋ Neuer Ordner</button></div>`,()=>{wireClose();
+  $('sheetBody').querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const id=b.dataset.pf;daten.favs[k.de]=daten.favs[k.de]||Date.now();if(id)daten.ffold[k.de]=id;else delete daten.ffold[k.de];save();haptic.ok();closeSheet();toast(id?`In „${folderName(id)}“ gelegt (Favorit)`:'Favorit ohne Ordner');updateFavBtn();updateFavVal();if(currentTab==='woerter')renderWords(false)});
+  $('pfNew').onclick=()=>newFolderSheet(k)})}
+function manageFolders(){openSheet(`${sheetHead('Ordner verwalten')}<div class="group">${daten.folders.map(f=>`<div class="field" style="display:flex;gap:8px;align-items:center"><input data-fn="${esc(f.id)}" maxlength="30" value="${esc(f.name)}" style="flex:1"><button class="btn tinted small" type="button" data-fd="${esc(f.id)}" style="color:var(--danger)">Löschen</button></div>`).join('')}</div><div class="stack" style="margin-top:12px"><button class="btn primary" id="mfSave">Speichern</button></div><p class="note">Beim Löschen eines Ordners bleiben die Wörter in den Favoriten.</p>`,()=>{wireClose();
+  $('mfSave').onclick=()=>{$('sheetBody').querySelectorAll('[data-fn]').forEach(i=>{const f=daten.folders.find(x=>x.id===i.dataset.fn);const n=i.value.trim();if(f&&n)f.name=n.slice(0,30)});save();closeSheet();toast('Gespeichert');renderWords(false)};
+  $('sheetBody').querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{const id=b.dataset.fd;if(!await ask(`Ordner „${folderName(id)}“ löschen? Die Wörter bleiben in den Favoriten.`))return;daten.folders=daten.folders.filter(f=>f.id!==id);Object.keys(daten.ffold).forEach(de=>{if(daten.ffold[de]===id)delete daten.ffold[de]});if(favFolder===id)favFolder='alle';save();closeSheet();toast('Ordner gelöscht');renderWords(true)})})}
+/* antippbare Wörter in Beispielsätzen */
+const WRE=/[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
+function tapW(s){s=String(s||'');let o='',i=0,m;WRE.lastIndex=0;while((m=WRE.exec(s))){o+=esc(s.slice(i,m.index))+(m[0].length>1?`<span class="tw" role="button" tabindex="0" data-tw="${esc(m[0])}">${esc(m[0])}</span>`:esc(m[0]));i=m.index+m[0].length}return o+esc(s.slice(i))}
+function twFind(w){const q=nA(w);const lem=[...(formIdx.get(q)||[])];const out=[];KARTEN.forEach(k=>{if(!vis(k))return;const d=stripArt(nA(P(k).main).replace(/\s*[,\/].*$/,'')).trim();if(d===q||lem.includes(d))out.push(k)});return out}
+function openWordTap(w,sentence){const found=twFind(w);
+  if(found.length){const k=found[0],p=P(k);
+    openSheet(`${sheetHead(artHTML(p.main)+spkBtn(p.main))}<div class="sheet-fa">${esc(p.faFull)}</div><div class="tags"><span>${esc(k.level||'')}</span><span>${esc(k.topic||'')}</span></div><div class="stack"><button class="btn primary" id="twFav">${isFav(k)?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}</button><button class="btn tinted" id="twFolder" style="margin-top:8px">${esc(folderLabel(k))}</button><div class="btn-row" style="margin-top:8px"><button class="btn tinted" id="twPractice">Üben</button><button class="btn tinted" id="twDetail">Details</button></div></div>${found.length>1?`<div class="info-label" style="margin:14px 4px 6px">Weitere Treffer</div><div class="list" id="twMore">${found.slice(1,5).map(x=>rowHTML(x,'')).join('')}</div>`:''}`,()=>{wireClose();
+      $('twFav').onclick=()=>{const on=toggleFav(k.de);$('twFav').textContent=on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen';$('twFolder').textContent=folderLabel(k)};
+      $('twFolder').onclick=()=>openFolderPicker(k);$('twPractice').onclick=()=>{closeSheet();start({src:'single',card:k})};$('twDetail').onclick=()=>openDetail(k);
+      const m=$('twMore');if(m)bindRows(m)});return}
+  openSheet(`${sheetHead(esc(w))}<p class="note" style="margin:0 4px 14px">Dieses Wort ist noch nicht in deinen Wörtern. Du kannst es mit der persischen Bedeutung und dem Satz hinzufügen.</p><div class="stack"><button class="btn primary" id="twAdd">Als neues Wort hinzufügen</button><button class="btn tinted" id="twAddFav" style="margin-top:8px">Hinzufügen und als Favorit</button></div>`,()=>{wireClose();
+    const go=fav=>{closeSheet();setTimeout(()=>openEditor(null,w,{de:sentence||'',fa:'',fav}),120)};$('twAdd').onclick=()=>go(false);$('twAddFav').onclick=()=>go(true)})}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tw');if(!t)return;e.preventDefault();e.stopPropagation();haptic.tap();const blk=t.closest('.info-de');openWordTap(t.dataset.tw,blk?blk.textContent:'')},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tw')){e.preventDefault();e.target.click()}});
+
 
 /* ---------- Sheets ---------- */
 let sheetOpen=false,onSheetClose=null;
@@ -7162,15 +7205,16 @@ function openDetail(k){const ex=exampleFor(k),p2=p2For(k),l=levelOf(k),sa=synOf(
   let info='';
   if(p2)info+=`<div class="info-block"><div class="info-label">Perfekt</div><div class="info-de">${esc(p2)}</div></div>`;
   info+=famInfo(k);info+=noteBlock(k);
-  if(ex&&ex.de&&!NO_EX.test(ex.de))info+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}</div><div class="info-de">${esc(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
+  if(ex&&ex.de&&!NO_EX.test(ex.de))info+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
   if(sa&&sa.syn&&sa.syn.length)info+=`<div class="info-block"><div class="info-label">Synonyme</div><div class="info-de">${esc(sa.syn.join(', '))}</div></div>`;
   if(sa&&sa.ant&&sa.ant.length)info+=`<div class="info-block"><div class="info-label">Gegenteil</div><div class="info-de">${esc(sa.ant.join(', '))}</div></div>`;
   const tags=[k.level,k.wortart,k.topic,statusName(l)+(l&&daten.due[k.de]?' · '+relDue(daten.due[k.de]):'')].filter(Boolean);
   const pp=P(k);if(pp.plural)info=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`+info;if(k.pr)info=`<div class="info-block"><div class="info-label">Präteritum</div><div class="info-de">${esc(k.pr)}</div></div>`+info;if(pp.alts.length)info=`<div class="info-block"><div class="info-label">Auch</div><div class="info-de">${esc(pp.alts.join(' · '))}</div></div>`+info;if(pp.note)info+=`<div class="info-block"><div class="info-label">Hinweis</div><div class="info-de">${esc(pp.note)}</div></div>`;
   openSheet(`${sheetHead(artHTML(pp.main)+spkBtn(pp.main))}<div class="sheet-fa">${esc(pp.faFull)}</div><div class="tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${info?`<div class="info" style="margin-top:0">${info}</div>`:''}
-  <div class="stack"><button class="btn primary" id="dPractice">Jetzt üben</button><button class="btn tinted" id="dFav" style="margin-top:8px">${isFav(k)?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}</button><div class="btn-row" style="margin-top:8px"><button class="btn tinted" id="dList">${onList?'Von Liste nehmen':'Auf die Liste'}</button><button class="btn tinted" id="dEdit">Bearbeiten</button></div><button class="btn tinted" id="dFlag" style="margin-top:8px">${daten.flags[k.de]?'Markierung entfernen':'Als fehlerhaft markieren'}</button></div>`,()=>{
+  <div class="stack"><button class="btn primary" id="dPractice">Jetzt üben</button><button class="btn tinted" id="dFav" style="margin-top:8px">${isFav(k)?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}</button><button class="btn tinted" id="dFolder" style="margin-top:8px">${esc(folderLabel(k))}</button><div class="btn-row" style="margin-top:8px"><button class="btn tinted" id="dList">${onList?'Von Liste nehmen':'Auf die Liste'}</button><button class="btn tinted" id="dEdit">Bearbeiten</button></div><button class="btn tinted" id="dFlag" style="margin-top:8px">${daten.flags[k.de]?'Markierung entfernen':'Als fehlerhaft markieren'}</button></div>`,()=>{
     $('sheetBody').addEventListener('click',e=>{if(e.target.closest('[data-note]'))openNote(k)});
-    $('dFav').onclick=()=>{const on=toggleFav(k.de);$('dFav').textContent=on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'};
+    $('dFav').onclick=()=>{const on=toggleFav(k.de);$('dFav').textContent=on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen';$('dFolder').textContent=folderLabel(k)};
+    $('dFolder').onclick=()=>openFolderPicker(k);
     $('dFlag').onclick=()=>{if(daten.flags[k.de])delete daten.flags[k.de];else daten.flags[k.de]=Date.now();save();haptic.soft();closeSheet();toast(daten.flags[k.de]?'Markiert':'Markierung entfernt');renderCurrent()};
     wireClose();const rl=$('sheetBody').querySelector('.reveal-link');if(rl)rl.onclick=()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)};
     $('dPractice').onclick=()=>{closeSheet();start({src:'single',card:k})};
@@ -7179,7 +7223,7 @@ function openDetail(k){const ex=exampleFor(k),p2=p2For(k),l=levelOf(k),sa=synOf(
 
 /* ---------- Editor ---------- */
 const LEVELS=['A1/A2','B1','B2','C1/C2','Unbekannt'],TYPES=['Nomen','Verb','Adjektiv','Adverb','Ausdruck','Präposition','Pronomen','Konjunktion','Partikel'];
-function openEditor(k,preset){const x=k||{de:preset&&!isFa(preset)?preset:'',fa:preset&&isFa(preset)?preset:'',topic:'Alltag & Allgemeines',level:'B1',wortart:''};const ex=k?(customEx[k.de]||exampleFor(k)):{};const exOk=ex&&ex.de&&!NO_EX.test(ex.de);const topics=[...new Set(KARTEN.map(c=>c.topic))].sort();
+function openEditor(k,preset,seed){const x=k||{de:preset&&!isFa(preset)?preset:'',fa:preset&&isFa(preset)?preset:'',topic:'Alltag & Allgemeines',level:'B1',wortart:''};const ex=k?(customEx[k.de]||exampleFor(k)):(seed||{});const exOk=ex&&ex.de&&!NO_EX.test(ex.de);const topics=[...new Set(KARTEN.map(c=>c.topic))].sort();
   openSheet(`${sheetHead(k?'Wort bearbeiten':'Neues Wort')}<form id="edForm" class="form" autocomplete="off">
   <div class="group"><label class="field"><span>Deutsch</span><input id="edDe" required maxlength="180" value="${esc(x.de)}"></label><label class="field"><span>Persische Bedeutung</span><textarea id="edFa" class="fa-in" required maxlength="500" rows="2">${esc(x.fa)}</textarea></label></div>
   <div class="group" style="margin-top:12px"><label class="field"><span>Thema</span><input id="edTopic" list="edTopics" maxlength="100" required value="${esc(x.topic)}"><datalist id="edTopics">${topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
@@ -7194,7 +7238,7 @@ function openEditor(k,preset){const x=k||{de:preset&&!isFa(preset)?preset:'',fa:
       if(KARTEN.some(c=>nk(c.de)===nk(de)&&c!==k)){$('edStatus').textContent='Dieses Wort gibt es schon. Suche es in der Liste und bearbeite es dort.';return}
       const rec={de,fa,topic,level:$('edLevel').value,wortart:$('edType').value};if(!rec.wortart)rec.wortart=wortartBestimmen(rec);
       if(k){Object.assign(k,rec);PV.delete(k);if(orig!==de){['review','learned','levels','due','lastSeen'].forEach(key=>{if(daten[key]&&daten[key][orig]!==undefined){daten[key][de]=daten[key][orig];delete daten[key][orig]}});if(daten.review[de])daten.review[de].de=de;[customEx,customP2].forEach(m=>{if(m[orig]){m[de]=m[orig];delete m[orig]}})}}
-      else KARTEN.push(rec);
+      else{KARTEN.push(rec);if(seed&&seed.fav){daten.favs[de]=Date.now()}}
       const exDe=$('edExDe').value.trim(),exFa=$('edExFa').value.trim(),p2=$('edP2').value.trim();
       if(exDe)customEx[de]={de:exDe,fa:exFa};else delete customEx[de];if(p2)customP2[de]=p2;else delete customP2[de];p2Cache.delete(de);
       const del=load(DELETED,[]).filter(d=>nk(d)!==nk(de));store(DELETED,del);
@@ -7576,7 +7620,7 @@ const asciiEsc=s=>s.replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16
 function cloudPack(){const L={};Object.keys(daten.levels).forEach(de=>{const l=daten.levels[de];if(!l)return;const rv=daten.review[de];L[de]=[l,m60(daten.due[de]),m60(daten.lastSeen[de]),rv?(rv.wrong||0)+1:0,daten.learned[de]?1:0,daten.ivl[de]||0,Math.round((daten.ease[de]||2.5)*100),daten.lapses[de]||0]});
   const hm=new Map();daten.history.slice(-1500).forEach(h=>{const k=m60(h.ts)+':'+(h.kind==='answer'?(h.ok?1:0):(h.card?2:3));hm.set(k,(hm.get(k)||0)+1)});const H=[...hm].slice(-600).map(([k,c])=>{const [t,f]=k.split(':');return [+t,+f,c]});
   const Y={};Object.keys(daten.dayCount||{}).sort().slice(-130).forEach(d=>Y[d]=daten.dayCount[d]);
-  return JSON.stringify({v:1,L,H,S:daten.stats,A:daten.art,X:customEx,P:customP2,U:[...hiddenT],N:daten.notes,Y,F:Object.keys(daten.favs)})}
+  return JSON.stringify({v:1,L,H,S:daten.stats,A:daten.art,X:customEx,P:customP2,U:[...hiddenT],N:daten.notes,Y,F:Object.keys(daten.favs),FO:daten.folders,FF:daten.ffold})}
 const cc=fn=>new Promise(res=>{try{fn((e,v)=>res(e?{err:e}:{v}))}catch(e){res({err:String(e)})}});
 async function cloudPush(){if(!CS||cloud.busy)return false;cloud.busy=true;renderCloudRow();
   try{const s=asciiEsc(cloudPack()),SZ=3800,n=Math.max(1,Math.ceil(s.length/SZ));
@@ -7598,6 +7642,8 @@ function mergeRemote(r){let ch=false;const L=r.L||{},byDe=new Map(KARTEN.map(k=>
     if(lr)daten.learned[de]=true;else delete daten.learned[de];ch=true}});
   Object.keys(L).forEach(de=>{const lp=L[de][7]||0;if(lp>(daten.lapses[de]||0)){daten.lapses[de]=lp;ch=true}});
   Object.entries(r.N||{}).forEach(([k,v])=>{if(!daten.notes[k]){daten.notes[k]=v;ch=true}});
+  if(Array.isArray(r.FO)){r.FO.forEach(f=>{if(f&&f.id&&f.name&&!daten.folders.some(x=>x.id===f.id)){daten.folders.push({id:String(f.id),name:String(f.name).slice(0,40)});ch=true}})}
+  if(r.FF&&typeof r.FF==='object'){Object.keys(r.FF).forEach(de=>{if(!daten.ffold[de]&&daten.folders.some(f=>f.id===r.FF[de])){daten.ffold[de]=r.FF[de];ch=true}})}
   (Array.isArray(r.F)?r.F:[]).forEach(de=>{if(typeof de==='string'&&!daten.favs[de]){daten.favs[de]=Date.now();ch=true}});
   Object.entries(r.Y||{}).forEach(([d,c])=>{if(c>(daten.dayCount[d]||0)){daten.dayCount[d]=c;ch=true}});
   const S=r.S||{};['sessions','seen','correct','wrong','artOk','artNo'].forEach(k=>{if((S[k]||0)>(daten.stats[k]||0)){daten.stats[k]=S[k];ch=true}});
