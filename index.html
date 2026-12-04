@@ -15,6 +15,7 @@
 <script src="korrekturen-58.js"></script>
 <script src="synonyme-58.js"></script>
 <script src="synonyme-60.js"></script>
+<script src="synonyme-61.js"></script>
 <script src="wortschatz-62.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6755,7 +6756,7 @@ fit|in Form|schlapp
 schlapp|kraftlos|fit
 `;
 (function(){SYN22.trim().split('\n').forEach(l=>{const [k,s,g]=l.split('|');if(!k)return;const syn=(s||'').split(',').filter(Boolean),ant=(g||'').split(',').filter(Boolean);const e=SYN_ANT[k]||(SYN_ANT[k]={syn:[],ant:[]});syn.forEach(x=>{if(!e.syn.includes(x))e.syn.push(x)});ant.forEach(x=>{if(!e.ant.includes(x))e.ant.push(x)})})})();
-[window.SYN58,window.SYN60].forEach(M=>{if(!M)return;Object.keys(M).forEach(w=>{const e=M[w],o=SYN_ANT[w]||(SYN_ANT[w]={syn:[],ant:[]});o.syn=o.syn||[];o.ant=o.ant||[];(e.s||[]).forEach(x=>{if(!o.syn.includes(x)&&!o.ant.includes(x))o.syn.push(x)});(e.a||[]).forEach(x=>{if(!o.ant.includes(x)&&!o.syn.includes(x))o.ant.push(x)})})});
+[window.SYN58,window.SYN60,window.SYN61].forEach(M=>{if(!M)return;Object.keys(M).forEach(w=>{const e=M[w],o=SYN_ANT[w]||(SYN_ANT[w]={syn:[],ant:[]});o.syn=o.syn||[];o.ant=o.ant||[];(e.s||[]).forEach(x=>{if(!o.syn.includes(x)&&!o.ant.includes(x))o.syn.push(x)});(e.a||[]).forEach(x=>{if(!o.ant.includes(x)&&!o.syn.includes(x))o.ant.push(x)})})});
 function synOf(k){const raw=P(k).main.toLocaleLowerCase('de').replace(/^(der|die|das)\s+/,'').trim();return SYN_ANT[raw]||(raw.startsWith('sich ')?null:SYN_ANT['sich '+raw])||null}
 
 /* ---------- Progress data (same structure as before) ---------- */
