@@ -819,6 +819,7 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
       <button class="tile" id="openHard"><span class="t-i" style="--c1:#ff5d5d;--c2:#ff9585"><svg><use href="#i-c-hard"/></svg></span><b>Sor&shy;gen&shy;kin&shy;der</b><small id="hardVal"></small></button>
       <button class="tile" id="openFehler"><span class="t-i" style="--c1:#ef5b5b;--c2:#ff9d8a"><svg><use href="#i-c-fehl"/></svg></span><b>Meine Fehler</b><small>Schwächen finden</small></button>
       <button class="tile" id="openSyn"><span class="t-i" style="--c1:#3b82f6;--c2:#7cb4ff"><svg><use href="#i-words"/></svg></span><b>Synonyme &amp; Gegenteile</b><small id="synVal"></small></button>
+      <button class="tile" id="openText"><span class="t-i" style="--c1:#10b981;--c2:#6ee7b7"><svg><use href="#i-words"/></svg></span><b>Text &rarr; Karten</b><small>Unbekannte Wörter finden</small></button>
       <button class="tile" id="openQuick"><span class="t-i" style="--c1:#e0457b;--c2:#ff8fb3"><svg><use href="#i-c-quick"/></svg></span><b>Gehört</b><small>Wort schnell speichern</small></button>
     </div></div>
   </div>
@@ -7670,6 +7671,26 @@ function openSynAnt(){const {out,idx}=synList();let f='Alle',q='',lim=60;const F
     $('synF').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;f=b.dataset.f;lim=60;$('synF').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));draw()});
     $('synMore').addEventListener('click',()=>{lim+=60;draw()});
     $('synRows').addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(!t)return;const kk=idx.get(t.dataset.w);if(kk){closeSheet&&closeSheet();setTimeout(()=>openDetail(kk),50)}})})}
+
+/* ---------- Text → Karten: deutschen Text analysieren, unbekannte Wörter finden ---------- */
+const TXT_STOP=new Set('und oder aber denn weil dass ob wenn als wie so auch noch nur schon sehr mehr den dem des der die das ein eine einen einem einer eines ist sind war waren wird werden wurde wurden hat haben hatte hatten kann können konnte soll sollen muss müssen will wollen darf dürfen nicht kein keine ich du er sie es wir ihr mir mich dir dich ihm ihn uns euch ihnen mein dein sein unser euer in im an am auf aus bei mit nach von vor zu zum zur um für durch gegen ohne über unter bis seit ab da dort hier dann jetzt nun man was wer wo wann warum wohin woher'.split(' '));
+let TXLAST='';
+function txKnown(w){if(twFind(w).length)return true;const q=w.toLocaleLowerCase('de'),c=new Set();
+  ['e','en','er','es','em','s','n','ens'].forEach(x=>{if(q.length>x.length+3&&q.endsWith(x))c.add(q.slice(0,-x.length))});
+  ['test','ten','te','est','et','st','t','e','en'].forEach(x=>{if(q.length>x.length+2&&q.endsWith(x)){const s=q.slice(0,-x.length);c.add(s+'en');c.add(s+'n')}});
+  if(/^ge.+t$/.test(q))c.add(q.slice(2,-1)+'en');
+  for(const x of c){if(twFind(x).length)return true}return false}
+function openTextTool(){
+  openSheet(`${sheetHead('Text → Karten')}<p class="note" style="margin:0 4px 10px">Füge einen deutschen Text ein. Du siehst, welche Wörter schon in deinen Karten sind – und kannst die unbekannten mit einem Tipp hinzufügen.</p><div class="group"><label class="field"><textarea id="txIn" rows="6" placeholder="Deutschen Text hier einfügen …" style="width:100%"></textarea></label></div><div class="stack"><button class="btn primary" id="txGo">Analysieren</button></div><div id="txOut" style="margin-top:12px"></div>`,()=>{wireClose();
+    $('txIn').value=TXLAST;
+    $('txGo').onclick=()=>{const s=$('txIn').value;TXLAST=s;const out=$('txOut');const toks=(s.match(WRE)||[]);if(!toks.length){out.innerHTML='<p class="note">Kein Text gefunden.</p>';return}
+      const cnt=new Map();toks.forEach(w=>{if(w.length<3||/^\d/.test(w))return;const q=w.toLocaleLowerCase('de');if(TXT_STOP.has(q))return;const o=cnt.get(q)||{w,n:0};o.n++;cnt.set(q,o)});
+      const known=[],unk=[];cnt.forEach(o=>{(txKnown(o.w)?known:unk).push(o)});unk.sort((a,b)=>b.n-a.n||a.w.localeCompare(b.w,'de'));
+      const pct=cnt.size?Math.round(known.length/cnt.size*100):0;
+      out.innerHTML=`<p class="note" style="margin:0 4px 8px">${fmt(cnt.size)} verschiedene Wörter · ${fmt(known.length)} bekannt (${pct} %) · ${fmt(unk.length)} unbekannt</p>
+      ${unk.length?`<div class="info-label" style="margin:6px 4px">Unbekannte Wörter – antippen zum Hinzufügen</div><div class="info-de" style="line-height:2.1">${unk.slice(0,80).map(o=>`<span class="tw" role="button" tabindex="0" data-tw="${esc(o.w)}">${esc(o.w)}</span>${o.n>1?`<small> ×${o.n}</small>`:''}`).join(' · ')}</div>`:'<p class="note">Alle Wörter dieses Textes sind schon in deinen Karten.</p>'}
+      <div class="info-label" style="margin:12px 4px 6px">Ganzer Text – Wörter antippen</div><div class="info-de" style="line-height:1.9">${tapW(s)}</div>`};if(TXLAST)$('txGo').click()})}
+(function(){const b=$('openText');if(b)b.addEventListener('click',openTextTool)})();
 (function(){const b=$('openSyn');if(b){b.addEventListener('click',openSynAnt);try{const n=synList().out;$('synVal').textContent=n.length+' Wörter'}catch(e){}}})();
 
 
