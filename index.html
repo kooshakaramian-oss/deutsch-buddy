@@ -13,6 +13,7 @@
 <script src="beispiele-x.js"></script>
 <script src="korrekturen-57.js"></script>
 <script src="korrekturen-58.js"></script>
+<script src="synonyme-58.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400&display=swap" rel="stylesheet">
@@ -780,7 +781,7 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
     </div></div>
   </div>
   <div class="acc cat" id="c-hear">
-    <button class="acc-h" type="button"><span class="c-t"><b>Hören &amp; Lesen</b><small>Diktat&nbsp;· Hörliste&nbsp;· Gespräch&nbsp;· Lektüre</small></span><span class="c-n">4</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="acc-h" type="button"><span class="c-t"><b>Hören &amp; Lesen</b><small>Diktat&nbsp;· Hörliste&nbsp;· Gespräch&nbsp;· Lektüre</small></span><span class="c-n">5</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden><div class="tiles">
       <button class="tile" id="openDiktat"><span class="t-i" style="--c1:#e8683f;--c2:#ffa88a"><svg><use href="#i-c-dik"/></svg></span><b>Diktat</b><small>Hören &amp; schreiben</small></button>
       <button class="tile" id="openHoer"><span class="t-i" style="--c1:#3578e5;--c2:#8ab6ff"><svg><use href="#i-c-dik"/></svg></span><b>Hörliste</b><small>Zuhören &amp; nachsprechen</small></button>
@@ -814,6 +815,7 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
       <button class="tile" id="openFav"><span class="t-i" style="--c1:#f0a020;--c2:#ffd36b"><svg><use href="#i-star-on"/></svg></span><b>Favoriten</b><small id="favVal"></small></button>
       <button class="tile" id="openHard"><span class="t-i" style="--c1:#ff5d5d;--c2:#ff9585"><svg><use href="#i-c-hard"/></svg></span><b>Sor&shy;gen&shy;kin&shy;der</b><small id="hardVal"></small></button>
       <button class="tile" id="openFehler"><span class="t-i" style="--c1:#ef5b5b;--c2:#ff9d8a"><svg><use href="#i-c-fehl"/></svg></span><b>Meine Fehler</b><small>Schwächen finden</small></button>
+      <button class="tile" id="openSyn"><span class="t-i" style="--c1:#3b82f6;--c2:#7cb4ff"><svg><use href="#i-words"/></svg></span><b>Synonyme &amp; Gegenteile</b><small id="synVal"></small></button>
       <button class="tile" id="openQuick"><span class="t-i" style="--c1:#e0457b;--c2:#ff8fb3"><svg><use href="#i-c-quick"/></svg></span><b>Gehört</b><small>Wort schnell speichern</small></button>
     </div></div>
   </div>
@@ -6735,6 +6737,7 @@ fit|in Form|schlapp
 schlapp|kraftlos|fit
 `;
 (function(){SYN22.trim().split('\n').forEach(l=>{const [k,s,g]=l.split('|');if(!k)return;const syn=(s||'').split(',').filter(Boolean),ant=(g||'').split(',').filter(Boolean);const e=SYN_ANT[k]||(SYN_ANT[k]={syn:[],ant:[]});syn.forEach(x=>{if(!e.syn.includes(x))e.syn.push(x)});ant.forEach(x=>{if(!e.ant.includes(x))e.ant.push(x)})})})();
+(function(){const M=window.SYN58;if(!M)return;Object.keys(M).forEach(w=>{const e=M[w],o=SYN_ANT[w]||(SYN_ANT[w]={syn:[],ant:[]});o.syn=o.syn||[];o.ant=o.ant||[];(e.s||[]).forEach(x=>{if(!o.syn.includes(x)&&!o.ant.includes(x))o.syn.push(x)});(e.a||[]).forEach(x=>{if(!o.ant.includes(x)&&!o.syn.includes(x))o.ant.push(x)})})})();
 function synOf(k){const raw=P(k).main.toLocaleLowerCase('de').replace(/^(der|die|das)\s+/,'').trim();return SYN_ANT[raw]||(raw.startsWith('sich ')?null:SYN_ANT['sich '+raw])||null}
 
 /* ---------- Progress data (same structure as before) ---------- */
@@ -7627,6 +7630,22 @@ function openFehler(){const S=fehlerStats();const row=(label,[ok,bad],act)=>{con
       if(kind==='a'){const pool=fehlerPool(k=>(P(k).main.match(/^(der|die|das)\s/i)||[])[1]&&P(k).main.toLowerCase().startsWith(v+' ')&&(daten.art[k.de]||[0,0])[1]>0);const p2=pool.length?pool:KARTEN.filter(k=>vis(k)&&P(k).main.toLowerCase().startsWith(v+' '));closeSheet();start({src:'pool',pool:p2,mode:'artikel'})}
       else{const pool=fehlerPool(k=>kind==='w'?(k.wortart||'Sonstige')===v:k.topic===v);if(!pool.length){toast('Keine Fehlerwörter in dieser Gruppe');return}closeSheet();start({src:'pool',pool})}})})}
 $('openFehler').addEventListener('click',openFehler);
+/* ---------- v58: Synonyme & Gegenteile (Übersicht) ---------- */
+function synList(){const idx=new Map();KARTEN.forEach(k=>{const m=P(k).main.toLocaleLowerCase('de').replace(/^(der|die|das)\s+/,'').trim();if(!idx.has(m))idx.set(m,k)});
+  const out=[];Object.keys(SYN_ANT).forEach(w=>{const e=SYN_ANT[w];const ns=(e.syn||[]).length,na=(e.ant||[]).length;if(!ns&&!na)return;const k=idx.get(w);if(!k)return;out.push({w,k,wa:wortartBestimmen(k),ns,na,e})});
+  out.sort((a,b)=>a.w.localeCompare(b.w,'de'));return {out,idx}}
+function openSynAnt(){const {out,idx}=synList();let f='Alle',q='',lim=60;const FILT=['Alle','Adjektiv','Verb','Nomen','Adverb/Partikel'];
+  const ok=r=>(f==='Alle'||(f==='Adjektiv'&&r.wa==='Adjektiv')||(f==='Verb'&&r.wa==='Verb')||(f==='Nomen'&&r.wa==='Nomen')||(f==='Adverb/Partikel'&&(r.wa==='Adverb'||r.wa==='Partikel')))&&(!q||r.w.includes(q)||(r.k.fa||'').includes(q));
+  const chipsOf=(arr,cls)=>arr.map(x=>{const kk=idx.get(x.toLocaleLowerCase('de'));return `<span class="tag ${cls}" ${kk?`data-w="${esc(x.toLocaleLowerCase('de'))}"`:''} style="display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:12px;background:${cls==='syn'?'rgba(59,130,246,.14)':'rgba(239,91,91,.14)'}">${esc(x)}</span>`}).join('');
+  const draw=()=>{const L=out.filter(ok);const rows=L.slice(0,lim).map(r=>`<div class="info-block" data-r="${esc(r.w)}" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${esc(r.w)}</b><span class="num" style="font-size:12px;opacity:.75">${r.ns} Syn · ${r.na} Gegen</span></div><div class="info-fa" dir="rtl" style="font-size:13px;opacity:.8">${esc((r.k.fa||'').slice(0,60))}</div>${r.ns?`<div style="margin-top:6px"><small style="opacity:.7">Synonyme</small><div>${chipsOf(r.e.syn,'syn')}</div></div>`:''}${r.na?`<div style="margin-top:4px"><small style="opacity:.7">Gegenteile</small><div>${chipsOf(r.e.ant,'ant')}</div></div>`:''}</div>`).join('');
+    $('synRows').innerHTML=rows||'<div class="empty"><p>Nichts gefunden.</p></div>';$('synCount').textContent=L.length+' Wörter';$('synMore').hidden=L.length<=lim};
+  openSheet(`${sheetHead('Synonyme & Gegenteile')}<label class="search"><svg><use href="#i-search"/></svg><input id="synQ" type="search" placeholder="Wort suchen" autocomplete="off"></label><div class="chips" id="synF" style="margin:8px 0">${FILT.map(x=>`<button class="chip${x===f?' on':''}" data-f="${x}">${x}</button>`).join('')}</div><p class="section-f" id="synCount"></p><div id="synRows"></div><div class="more"><button class="btn tinted" id="synMore" hidden>Weitere anzeigen</button></div>`,()=>{
+    draw();$('synQ').addEventListener('input',e=>{q=e.target.value.toLocaleLowerCase('de').trim();lim=60;draw()});
+    $('synF').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;f=b.dataset.f;lim=60;$('synF').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));draw()});
+    $('synMore').addEventListener('click',()=>{lim+=60;draw()});
+    $('synRows').addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(!t)return;const kk=idx.get(t.dataset.w);if(kk){closeSheet&&closeSheet();setTimeout(()=>openDetail(kk),50)}})})}
+(function(){const b=$('openSyn');if(b){b.addEventListener('click',openSynAnt);try{const n=synList().out;$('synVal').textContent=n.length+' Wörter'}catch(e){}}})();
+
 
 /* Wochenziel */
 const weekGoal=()=>{let v=40;try{v=Number(localStorage.getItem('deutschBuddyWeekGoal'))}catch(e){}return v>=5&&v<=500?v:40};
