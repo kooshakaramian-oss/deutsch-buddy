@@ -60,6 +60,16 @@
 html[data-scheme="dark"]{--der:#6fa3ff;--die:#ff7a85;--das:#4fd18a;--good:#3ccf7c;--warn:#f0a83a;--bad:#ff6b72;--good-soft:rgba(60,207,124,.15);--warn-soft:rgba(240,168,58,.15);--bad-soft:rgba(255,107,114,.15);color-scheme:dark}
 html[data-scheme="light"]{color-scheme:light}
 
+
+/* ---------- Design-Stile (wählbar in Einstellungen) ---------- */
+html[data-skin="chatgpt"][data-scheme="light"]{--page:#ffffff;--section:#f4f4f4;--text:#0d0d0d;--hint:#6b6b6b;--sub:#6b6b6b;--link:#0d0d0d;--accent:#0d0d0d;--btn:#0d0d0d;--btn-text:#ffffff;--head:#6b6b6b;--sep:rgba(0,0,0,.08)}
+html[data-skin="chatgpt"][data-scheme="dark"]{--page:#212121;--section:#2f2f2f;--text:#ececec;--hint:#9b9b9b;--sub:#9b9b9b;--link:#ececec;--accent:#ececec;--btn:#ececec;--btn-text:#212121;--head:#9b9b9b;--sep:rgba(255,255,255,.1)}
+html[data-skin="macos"][data-scheme="light"]{--page:#f5f5f7;--section:#ffffff;--text:#1d1d1f;--hint:#86868b;--sub:#86868b;--link:#007aff;--accent:#007aff;--btn:#007aff;--btn-text:#ffffff;--head:#86868b;--sep:rgba(60,60,67,.18)}
+html[data-skin="macos"][data-scheme="dark"]{--page:#1e1e1e;--section:#2c2c2e;--text:#f5f5f7;--hint:#98989d;--sub:#98989d;--link:#0a84ff;--accent:#0a84ff;--btn:#0a84ff;--btn-text:#ffffff;--head:#98989d;--sep:rgba(255,255,255,.12)}
+html[data-skin="glow"]{--page:#0b0b1a;--section:#151530;--text:#f0f0ff;--hint:#8d8fb5;--sub:#8d8fb5;--link:#9d8cff;--accent:#9d8cff;--btn:#7c5cff;--btn-text:#ffffff;--head:#b6a8ff;--sep:rgba(160,150,255,.16);--der:#6fa3ff;--die:#ff7a85;--das:#4fd18a;--good:#3ccf7c;--warn:#f0a83a;--bad:#ff6b72;color-scheme:dark}
+html[data-skin="glow"] body{background:radial-gradient(900px 500px at 15% -10%,rgba(124,92,255,.28),transparent 60%),radial-gradient(700px 480px at 100% 10%,rgba(0,200,255,.16),transparent 60%),var(--page)}
+html[data-skin="glow"] .btn.primary{background:linear-gradient(135deg,#7c5cff,#00b8ff);box-shadow:0 0 18px rgba(124,92,255,.45)}
+html[data-skin="chatgpt"] .btn.primary{border-radius:999px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--page);color:var(--text)}
 body{font-weight:300;font:300 16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;min-height:100vh}
@@ -864,6 +874,7 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
     <button class="acc-h" type="button"><span>Einstellungen</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden>
       <div class="group">
+        <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Aufgeräumt (Telegram)</option><option value="chatgpt">ChatGPT</option><option value="macos">macOS</option><option value="glow">Glow (dunkel)</option></select></label>
         <label class="row"><span>Schwierigkeit</span><span class="val" data-show="schwierigkeit"></span><svg class="chev"><use href="#i-chev"/></svg><select id="schwierigkeit" aria-label="Schwierigkeit"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label>
         <label class="row"><span>Tagesziel</span><span class="val" data-show="tagesziel"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tagesziel" aria-label="Tagesziel"><option value="10">10 Aufgaben</option><option value="20" selected>20 Aufgaben</option><option value="30">30 Aufgaben</option><option value="50">50 Aufgaben</option></select></label>
         <label class="row" id="autoRow" hidden><span>Automatisch vorlesen</span><input type="checkbox" class="switch" id="autoSpeak"></label>
@@ -6847,7 +6858,8 @@ function updateRateLabels(k){document.querySelectorAll('[data-level]').forEach(b
 const STUFEN={4:{name:'Sehr sicher',tage:30},3:{name:'Gut',tage:7},2:{name:'Teilweise',tage:3},1:{name:'Nicht gewusst',tage:1}};
 
 /* ---------- UI settings ---------- */
-const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel'];
+const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design'];
+function applyDesign(){const v=($('design')&&$('design').value)||'standard',h=document.documentElement;if(v==='standard')delete h.dataset.skin;else h.dataset.skin=v;try{const c=getComputedStyle(h).getPropertyValue('--page').trim();const m=document.querySelector('meta[name=theme-color]');if(m&&c)m.setAttribute('content',c);if(inTg&&ver('6.1')&&/^#/.test(c)){tg.setHeaderColor(c);tg.setBackgroundColor(c)}}catch(e){}}
 let ui=load(UI,{})||{};
 const hiddenT=new Set(Array.isArray(ui.hiddenTopics)?ui.hiddenTopics:[]);
 const vis=k=>!hiddenT.has(k.topic);
@@ -6887,7 +6899,7 @@ function updateFilterInfo(){const items=filterKarten();const a=$('auswahl').valu
 SETTINGS.forEach(id=>{const s=$(id);if(ui[id]!=null&&[...s.options].some(o=>o.value===ui[id]))s.value=ui[id]});
 $('zufall').checked=!!ui.zufall;$('autoSpeak').checked=!!ui.autoSpeak;
 function persistUI(){SETTINGS.forEach(id=>ui[id]=$(id).value);ui.zufall=$('zufall').checked;ui.autoSpeak=$('autoSpeak').checked;store(UI,ui)}
-SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo()}));
+SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design')applyDesign()}));
 
 /* ---------- Tabs ---------- */
 let currentTab='lernen';
@@ -7350,7 +7362,7 @@ function openPlan(){
     wireClose();const topicsAll=all,cb=[...$('sheetBody').querySelectorAll('[data-t]')],gb=[...$('sheetBody').querySelectorAll('[data-g]')];
     const sync=()=>{cb.forEach(c=>c.checked=!hiddenT.has(c.dataset.t));gb.forEach(g=>{const ts=topicsAll.filter(t=>groupOf(t)===Number(g.dataset.g)),n=ts.filter(t=>!hiddenT.has(t)).length;g.checked=n===ts.length;g.indeterminate=n>0&&n<ts.length});
       const s=planSummary();$('planSum').innerHTML=`<b>${fmt(s.words)}</b> Wörter im Plan · <b>${fmt(s.due)}</b> heute fällig · ${s.on} von ${s.total} Themen aktiv`};
-    const apply=()=>{ui.hiddenTopics=[...hiddenT];store(UI,ui);clozeCount=null;buildFilterOptions();showValues();renderHome();cloudDirty();sync()};
+    const apply=()=>{ui.hiddenTopics=[...hiddenT];store(UI,ui);clozeCount=null;buildFilterOptions();showValues();applyDesign();renderHome();cloudDirty();sync()};
     $('sheetBody').addEventListener('change',e=>{const t=e.target.dataset.t,g=e.target.dataset.g;if(t!==undefined){if(e.target.checked)hiddenT.delete(t);else hiddenT.add(t)}else if(g!==undefined){topicsAll.filter(x=>groupOf(x)===Number(g)).forEach(x=>{if(e.target.checked)hiddenT.delete(x);else hiddenT.add(x)})}else return;haptic.tap();apply()});
     $('planPresets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;hiddenT.clear();
       if(p==='verben')topicsAll.forEach(t=>{if(groupOf(t)!==0)hiddenT.add(t)});else if(p==='nobau')topicsAll.forEach(t=>{if(groupOf(t)===1)hiddenT.add(t)});else if(p==='none')topicsAll.forEach(t=>hiddenT.add(t));haptic.tap();apply()});
