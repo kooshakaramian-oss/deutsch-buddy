@@ -7119,7 +7119,7 @@ function showValues(){document.querySelectorAll('[data-show]').forEach(el=>{cons
 function updateFilterInfo(){const items=filterKarten();const a=$('auswahl').value,now=Date.now();let pool=a==='neu'?items.filter(k=>!daten.levels[k.de]):a==='faellig'?items.filter(k=>daten.due[k.de]&&daten.due[k.de]<=now):items;$('filterAnzahl').textContent=`${fmt(pool.length)} von ${fmt(items.length)} passenden Wörtern verfügbar.`;$('start').disabled=!pool.length}
 SETTINGS.forEach(id=>{const s=$(id);if(ui[id]!=null&&[...s.options].some(o=>o.value===ui[id]))s.value=ui[id]});
 $('zufall').checked=!!ui.zufall;$('autoSpeak').checked=!!ui.autoSpeak;
-function persistUI(){SETTINGS.forEach(id=>ui[id]=$(id).value);ui.zufall=$('zufall').checked;ui.autoSpeak=$('autoSpeak').checked;store(UI,ui)}
+function persistUI(){SETTINGS.forEach(id=>ui[id]=$(id).value);ui.zufall=$('zufall').checked;ui.autoSpeak=$('autoSpeak').checked;store(UI,ui);try{cloudDirty()}catch(e){}}
 SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design'||id==='scheme'){applyScheme();applyDesign()}if(id==='fs')applyFs();if(id==='iconset')applyIcons();if(id==='fontde'||id==='fontfa'){applyFonts();updFontPrev()}}));
 
 /* ---------- Tabs ---------- */
@@ -8051,8 +8051,8 @@ function openTilesSheet(){const h=new Set((ui&&ui.hiddenTiles)||[]),hb=new Set((
   const boxes=`<p class="section-h" style="margin-top:14px">Kästen auf Heute und Üben</p><div class="group">${BOXES.map(([id,nm])=>`<label class="row"><span>${esc(nm)}</span><input type="checkbox" class="switch" data-box="${id}"${hb.has(id)?'':' checked'}></label>`).join('')}</div><p class="section-h" style="margin-top:20px">Übungen</p>`;
   const body=boxes+TILE_GROUPS.map(([g,ids])=>`<p class="section-h" style="margin-top:14px">${esc(g)}</p><div class="group">${ids.map(id=>`<label class="row"><span>${esc(tileName(id))}<br><span style="color:var(--hint);font-size:.8em">${esc(tileSub(id).replace(/\s+/g,' ')||'')}</span></span><input type="checkbox" class="switch" data-tile="${id}"${h.has(id)?'':' checked'}></label>`).join('')}</div>`).join('');
   openSheet(sheetHead('Anpassen')+'<p class="note" style="margin:0 4px 4px">Nur was eingeschaltet bleibt, erscheint auf den Seiten. Dein Lernfortschritt bleibt erhalten.</p>'+body,()=>{wireClose();
-    $('sheetBody').querySelectorAll('[data-box]').forEach(c=>c.addEventListener('change',()=>{const set=new Set(ui.hiddenBoxes||[]);if(c.checked)set.delete(c.dataset.box);else set.add(c.dataset.box);ui.hiddenBoxes=[...set];store(UI,ui);haptic.tap();applyTiles()}));
-    $('sheetBody').querySelectorAll('[data-tile]').forEach(c=>c.addEventListener('change',()=>{const set=new Set(ui.hiddenTiles||[]);if(c.checked)set.delete(c.dataset.tile);else set.add(c.dataset.tile);ui.hiddenTiles=[...set];store(UI,ui);haptic.tap();applyTiles()}))})}
+    $('sheetBody').querySelectorAll('[data-box]').forEach(c=>c.addEventListener('change',()=>{const set=new Set(ui.hiddenBoxes||[]);if(c.checked)set.delete(c.dataset.box);else set.add(c.dataset.box);ui.hiddenBoxes=[...set];store(UI,ui);try{cloudDirty()}catch(e){}haptic.tap();applyTiles()}));
+    $('sheetBody').querySelectorAll('[data-tile]').forEach(c=>c.addEventListener('change',()=>{const set=new Set(ui.hiddenTiles||[]);if(c.checked)set.delete(c.dataset.tile);else set.add(c.dataset.tile);ui.hiddenTiles=[...set];store(UI,ui);try{cloudDirty()}catch(e){}haptic.tap();applyTiles()}))})}
 ['customBtn','customBtn2','customBtn3'].forEach(id=>$(id).addEventListener('click',()=>{haptic.tap();openTilesSheet()}));
 $('tilesBtn').addEventListener('click',()=>{if(sheetOpen){const prev=onSheetClose;onSheetClose=()=>{if(prev)prev();setTimeout(openTilesSheet,60)};closeSheet()}else openTilesSheet()});
 (function(){const go=()=>{if(((ui&&ui.autotrans)||'aus')!=='an')return;['infoBox','sheetBody'].forEach(id=>{document.querySelectorAll('#'+id+' .reveal-link[data-fa]').forEach(b=>b.click())})};
@@ -8066,10 +8066,15 @@ const CS=(inTg&&ver('6.9')&&tg.CloudStorage)?tg.CloudStorage:null;
 const cloud={state:CS?'bereit':'aus',last:0,busy:false,err:''};
 const m60=x=>Math.round((x||0)/6e4);
 const asciiEsc=s=>s.replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+const UI_KEYS=['design','scheme','fs','iconset','autotrans','tempo','fontde','fontfa','tagesziel','schwierigkeit','hiddenTiles','hiddenBoxes'];
+function uiPack(){const o={};UI_KEYS.forEach(k=>{if(ui[k]!=null)o[k]=ui[k]});return o}
+function uiAdopt(r){if(!r||typeof r!=='object'||ui.design!=null||ui.fs!=null)return false;let c=false;UI_KEYS.forEach(k=>{if(r[k]!=null){ui[k]=r[k];c=true}});if(!c)return false;store(UI,ui);
+  try{SETTINGS.forEach(id=>{const e=$(id);if(ui[id]!=null&&[...e.options].some(o=>o.value===ui[id]))e.value=ui[id]});showValues();applyScheme();applyDesign();applyFs();applyFonts();applyIcons();applyTiles()}catch(e){}return true}
+window.__cloudUI={pack:()=>uiPack(),adopt:o=>uiAdopt(o)};
 function cloudPack(){const L={};Object.keys(daten.levels).forEach(de=>{const l=daten.levels[de];if(!l)return;const rv=daten.review[de];L[de]=[l,m60(daten.due[de]),m60(daten.lastSeen[de]),rv?(rv.wrong||0)+1:0,daten.learned[de]?1:0,daten.ivl[de]||0,Math.round((daten.ease[de]||2.5)*100),daten.lapses[de]||0]});
   const hm=new Map();daten.history.slice(-1500).forEach(h=>{const k=m60(h.ts)+':'+(h.kind==='answer'?(h.ok?1:0):(h.card?2:3));hm.set(k,(hm.get(k)||0)+1)});const H=[...hm].slice(-600).map(([k,c])=>{const [t,f]=k.split(':');return [+t,+f,c]});
   const Y={};Object.keys(daten.dayCount||{}).sort().slice(-130).forEach(d=>Y[d]=daten.dayCount[d]);
-  return JSON.stringify({v:1,L,H,S:daten.stats,A:daten.art,X:customEx,P:customP2,U:[...hiddenT],N:daten.notes,Y,F:Object.keys(daten.favs),FO:daten.folders,FF:daten.ffold})}
+  return JSON.stringify({v:1,L,H,S:daten.stats,A:daten.art,X:customEx,P:customP2,U:[...hiddenT],N:daten.notes,Y,F:Object.keys(daten.favs),FO:daten.folders,FF:daten.ffold,UI:uiPack()})}
 const cc=fn=>new Promise(res=>{try{fn((e,v)=>res(e?{err:e}:{v}))}catch(e){res({err:String(e)})}});
 async function cloudPush(){if(!CS||cloud.busy)return false;cloud.busy=true;renderCloudRow();
   try{const s=asciiEsc(cloudPack()),SZ=3800,n=Math.max(1,Math.ceil(s.length/SZ));
@@ -8108,7 +8113,7 @@ let cloudT=null;
 function cloudDirty(){if(!CS)return;clearTimeout(cloudT);cloudT=setTimeout(()=>cloudPush(),3000)}
 async function cloudSync(){if(!CS)return false;cloud.busy=true;renderCloudRow();let ch=false;
   try{const r=await cloudPull();if(r.err){cloud.busy=false;cloud.state='fehler';cloud.err=String(r.err);renderCloudRow();return false}
-    if(r.data){ch=mergeRemote(r.data);if(ch){ensure();store(KEY,daten)}}}
+    if(r.data){ch=mergeRemote(r.data);if(uiAdopt(r.data.UI))ch=true;if(ch){ensure();store(KEY,daten)}}}
   catch(e){cloud.busy=false;cloud.state='fehler';renderCloudRow();return false}
   cloud.busy=false;const ok=await cloudPush();if(ch){toast('Fortschritt aus der Cloud übernommen');renderCurrent()}return ok}
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:`vor ${Math.round(m/60)} Std.`}
