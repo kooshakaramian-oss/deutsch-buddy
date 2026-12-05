@@ -62,6 +62,8 @@
 }
 html[data-scheme="dark"]{--der:#6fa3ff;--die:#ff7a85;--das:#4fd18a;--good:#3ccf7c;--warn:#f0a83a;--bad:#ff6b72;--good-soft:rgba(60,207,124,.15);--warn-soft:rgba(240,168,58,.15);--bad-soft:rgba(255,107,114,.15);color-scheme:dark}
 html[data-scheme="light"]{color-scheme:light}
+html[data-forced="dark"]{--page:#101214;--section:#1c1f23;--text:#f2f4f7;--hint:#8b939d;--sub:#8b939d;--sep:rgba(255,255,255,.09);--link:#5eaef0;--accent:#5eaef0;--btn:#3a8fd9;--btn-text:#ffffff;--head:#5eaef0;--danger:#ff6b72;color-scheme:dark}
+html[data-forced="light"]{--page:#f0f1f5;--section:#ffffff;--text:#111418;--hint:#8a9099;--sub:#8a9099;--sep:rgba(120,130,145,.24);--link:#2481cc;--accent:#2481cc;--btn:#2481cc;--btn-text:#ffffff;--head:#2481cc;--danger:#e5484d;color-scheme:light}
 
 
 /* ---------- Design-Stile (wählbar in Einstellungen) ---------- */
@@ -7813,7 +7815,7 @@ $('auditBtn').addEventListener('click',()=>{openSheet(`${sheetHead('Beispielsät
 /* ---------- Telegram integration ---------- */
 function syncBack(){if(!inTg||!ver('6.1'))return;try{(sheetOpen||!$('session').hidden)?tg.BackButton.show():tg.BackButton.hide()}catch(e){}}
 function goBack(){if(sheetOpen)closeSheet();else if(!$('session').hidden)closeSession()}
-function applyScheme(){const pref=(ui&&ui.scheme)||'auto';let dark;if(pref==='dark')dark=true;else if(pref==='light')dark=false;else dark=inTg?tg.colorScheme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.scheme=dark?'dark':'light';const b=document.getElementById('schemeBtn');if(b){b.innerHTML='<svg><use href="#'+(dark?'i-sun':'i-moon')+'"/></svg>';b.setAttribute('aria-label',dark?'Hellen Modus einschalten':'Dunklen Modus einschalten')}try{applyDesign()}catch(e){}}
+function applyScheme(){const pref=(ui&&ui.scheme)||'auto';let dark;if(pref==='dark')dark=true;else if(pref==='light')dark=false;else dark=inTg?tg.colorScheme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.scheme=dark?'dark':'light';if(pref==='auto')document.documentElement.removeAttribute('data-forced');else document.documentElement.dataset.forced=pref;const b=document.getElementById('schemeBtn');if(b){b.innerHTML='<svg><use href="#'+(dark?'i-sun':'i-moon')+'"/></svg>';b.setAttribute('aria-label',dark?'Hellen Modus einschalten':'Dunklen Modus einschalten')}try{applyDesign()}catch(e){}}
 if(inTg){try{tg.ready();tg.expand()}catch(e){}
   try{if(ver('6.1')){tg.setHeaderColor('secondary_bg_color');tg.setBackgroundColor('secondary_bg_color')}}catch(e){}
   try{if(ver('7.10'))tg.setBottomBarColor('secondary_bg_color')}catch(e){}
