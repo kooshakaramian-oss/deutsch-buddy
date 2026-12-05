@@ -20,6 +20,7 @@
 <script src="wortschatz-glossar.js"></script>
 <script src="wortschatz-gegenstaende.js"></script>
 <script src="beispiele-challenge.js"></script>
+<script src="beispiele-besser.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400&display=swap" rel="stylesheet">
@@ -6008,7 +6009,7 @@ const editsOnly=()=>KARTEN.filter(k=>EK.has(nk(k.de)));
   KARTEN.forEach(k=>{if(!k.wortart)k.wortart=wortartBestimmen(k);if(!k.topic)k.topic='Alltag & Allgemeines'});
 })();
 let customEx=load(CEX,{})||{}, customP2=load(CP2,{})||{};
-function exampleFor(k){const c=customEx[k.de];if(c&&c.de)return c;if(k.ex)return k.ex;return beispielFuer(k)}
+function exampleFor(k){const c=customEx[k.de];if(c&&c.de)return c;if(window.EXB&&window.EXB[k.de])return window.EXB[k.de];if(k.ex)return k.ex;return beispielFuer(k)}
 const NO_EX=/noch kein passender Beispielsatz|kein Beispielsatz/i;
 const p2Cache=new Map();
 const P2KEY=s=>String(s||'').toLowerCase().normalize('NFC').replace(/\([^)]*\)/g,' ').replace(/\+\s?(a|d|g|akk|dat|gen)\b\.?/g,' ').replace(/[,;:]/g,' ').replace(/\s+/g,' ').trim();
