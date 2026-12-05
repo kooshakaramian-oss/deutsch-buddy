@@ -236,6 +236,14 @@ button.row:active,label.row:active{background:var(--soft)}
 .info-label{font-size:12.5px;color:var(--hint);margin-bottom:3px}
 .info-de{font-size:16px;line-height:1.5}
 .info-fa{font-family:var(--fa);direction:rtl;font-size:15px;line-height:1.8;color:var(--sub);margin-top:6px}
+.hello-r{display:flex;align-items:center;gap:8px}
+.schemebtn{width:38px;height:38px;border-radius:19px;border:0;background:var(--section);color:var(--text);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px -4px rgba(0,0,0,.15);cursor:pointer}
+.schemebtn svg{width:20px;height:20px}
+html[data-skin="glow"][data-scheme="light"]{--page:#f3f0ff;--section:#ffffff;--text:#1b1740;--hint:#6f6a9b;--sub:#6f6a9b;--link:#6a4cff;--accent:#6a4cff;--btn:#7c5cff;--btn-text:#ffffff;--head:#5a45d6;--sep:rgba(100,80,220,.16);color-scheme:light}
+html[data-skin="glow"][data-scheme="light"] body{background:radial-gradient(900px 500px at 15% -10%,rgba(124,92,255,.18),transparent 60%),radial-gradient(700px 480px at 100% 10%,rgba(0,200,255,.12),transparent 60%),var(--page)}
+.wl{display:inline;border:0;background:none;padding:0;margin:0;font:inherit;color:var(--link);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.wl.off{color:inherit;text-decoration:none;cursor:default}
+.backlink{display:inline-block;margin:0 0 8px;padding:0;border:0;background:none;color:var(--link);font-size:15px;cursor:pointer}
 .reveal-link{margin-top:6px;font-size:14px;color:var(--link);font-weight:300}
 
 .rating{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -709,14 +717,14 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 <symbol id="i-pair" viewBox="0 0 24 24"><path d="M2.8 18.5 7 6.5l4.2 12M4.3 14.3h5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.2" cy="15.2" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M20.3 12.2v6.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
 <symbol id="i-peak" viewBox="0 0 24 24"><path d="M2.8 19.5 9.5 8l4.2 6.2 2.3-3.2 5.2 8.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 8V3.8l3 1.1-3 1.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-prefix" viewBox="0 0 24 24"><path d="M2.8 12h6.2M6.8 9.2 9.6 12l-2.8 2.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="7.3" width="9.2" height="9.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
-<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.2 2.8c.6 3.3 4.6 5.3 4.6 10a4.8 4.8 0 0 1-9.6 0c0-1.9.9-3.3 2-4.4.3 1.3 1 2 2 2.3-.5-2.6-.3-5.2 1-7.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.2 2.8c.6 3.3 4.6 5.3 4.6 10a4.8 4.8 0 0 1-9.6 0c0-1.9.9-3.3 2-4.4.3 1.3 1 2 2 2.3-.5-2.6-.3-5.2 1-7.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.4l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.7l6-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
   <symbol id="i-star-on" viewBox="0 0 24 24"><path d="M12 3.4l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.7l6-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 </svg>
 
 <main id="view-lernen" class="view">
-  <header class="hello"><div><p id="greet">Hallo</p><h1>Deutsch Buddy</h1></div><div class="streak" id="streak" title="Lerntage in Folge"><svg class="flame"><use href="#i-flame"/></svg><b id="streakN" class="num">0</b></div></header>
+  <header class="hello"><div><p id="greet">Hallo</p><h1>Deutsch Buddy</h1></div><div class="hello-r"><button class="schemebtn" id="schemeBtn" type="button" aria-label="Dunkler Modus"><svg><use href="#i-moon"/></svg></button><div class="streak" id="streak" title="Lerntage in Folge"><svg class="flame"><use href="#i-flame"/></svg><b id="streakN" class="num">0</b></div></div></header>
 
   <section class="dcard" id="missionCard">
     <div class="dc-top">
@@ -876,7 +884,8 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
     <button class="acc-h" type="button"><span>Einstellungen</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden>
       <div class="group">
-        <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Aufgeräumt (Telegram)</option><option value="chatgpt">ChatGPT</option><option value="macos">macOS</option><option value="glow">Glow (dunkel)</option></select></label>
+        <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Aufgeräumt (Telegram)</option><option value="chatgpt">ChatGPT</option><option value="macos">macOS</option><option value="glow">Glow</option></select></label>
+        <label class="row"><span>Darstellung</span><span class="val" data-show="scheme"></span><svg class="chev"><use href="#i-chev"/></svg><select id="scheme" aria-label="Darstellung"><option value="auto" selected>Automatisch (wie Telegram)</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
         <label class="row"><span>Schwierigkeit</span><span class="val" data-show="schwierigkeit"></span><svg class="chev"><use href="#i-chev"/></svg><select id="schwierigkeit" aria-label="Schwierigkeit"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label>
         <label class="row"><span>Tagesziel</span><span class="val" data-show="tagesziel"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tagesziel" aria-label="Tagesziel"><option value="10">10 Aufgaben</option><option value="20" selected>20 Aufgaben</option><option value="30">30 Aufgaben</option><option value="50">50 Aufgaben</option></select></label>
         <label class="row" id="autoRow" hidden><span>Automatisch vorlesen</span><input type="checkbox" class="switch" id="autoSpeak"></label>
@@ -6860,7 +6869,7 @@ function updateRateLabels(k){document.querySelectorAll('[data-level]').forEach(b
 const STUFEN={4:{name:'Sehr sicher',tage:30},3:{name:'Gut',tage:7},2:{name:'Teilweise',tage:3},1:{name:'Nicht gewusst',tage:1}};
 
 /* ---------- UI settings ---------- */
-const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design'];
+const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','scheme'];
 function applyDesign(){const v=($('design')&&$('design').value)||'standard',h=document.documentElement;if(v==='standard')delete h.dataset.skin;else h.dataset.skin=v;try{const c=getComputedStyle(h).getPropertyValue('--page').trim();const m=document.querySelector('meta[name=theme-color]');if(m&&c)m.setAttribute('content',c);if(inTg&&ver('6.1')&&/^#/.test(c)){tg.setHeaderColor(c);tg.setBackgroundColor(c)}}catch(e){}}
 let ui=load(UI,{})||{};
 const hiddenT=new Set(Array.isArray(ui.hiddenTopics)?ui.hiddenTopics:[]);
@@ -6901,7 +6910,7 @@ function updateFilterInfo(){const items=filterKarten();const a=$('auswahl').valu
 SETTINGS.forEach(id=>{const s=$(id);if(ui[id]!=null&&[...s.options].some(o=>o.value===ui[id]))s.value=ui[id]});
 $('zufall').checked=!!ui.zufall;$('autoSpeak').checked=!!ui.autoSpeak;
 function persistUI(){SETTINGS.forEach(id=>ui[id]=$(id).value);ui.zufall=$('zufall').checked;ui.autoSpeak=$('autoSpeak').checked;store(UI,ui)}
-SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design')applyDesign()}));
+SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design'||id==='scheme'){applyScheme();applyDesign()}}));
 
 /* ---------- Tabs ---------- */
 let currentTab='lernen';
@@ -7150,7 +7159,7 @@ function reveal(state){const k=aktuell,pp=P(k),deShown=runMode==='luecke'||runMo
   if(pp.plural)html+=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`;
   if(k.pr)html+=`<div class="info-block"><div class="info-label">Präteritum</div><div class="info-de">${esc(k.pr)}</div></div>`;
   if(pp.alts.length)html+=`<div class="info-block"><div class="info-label">Auch</div><div class="info-de">${esc(pp.alts.join(' · '))}</div></div>`;
-  {const sa=synOf(k);if(sa&&sa.syn&&sa.syn.length)html+=`<div class="info-block"><div class="info-label">Synonyme</div><div class="info-de">${esc(sa.syn.join(' · '))}</div></div>`;if(sa&&sa.ant&&sa.ant.length)html+=`<div class="info-block"><div class="info-label">Gegenteil</div><div class="info-de">${esc(sa.ant.join(' · '))}</div></div>`}
+  {const sa=synOf(k);if(sa&&sa.syn&&sa.syn.length)html+=`<div class="info-block"><div class="info-label">Synonyme</div><div class="info-de">${wordLinks(sa.syn,' · ')}</div></div>`;if(sa&&sa.ant&&sa.ant.length)html+=`<div class="info-block"><div class="info-label">Gegenteil</div><div class="info-de">${wordLinks(sa.ant,' · ')}</div></div>`}
   if(pp.note)html+=`<div class="info-block"><div class="info-label">Hinweis</div><div class="info-de">${esc(pp.note)}</div></div>`;
   if(p2)html+=`<div class="info-block"><div class="info-label">Perfekt</div><div class="info-de">${esc(p2)}</div></div>`;
   html+=famInfo(k);
@@ -7291,18 +7300,21 @@ $('sheetRoot').addEventListener('click',e=>{if(e.target===$('sheetRoot'))closeSh
 const sheetHead=(title,cls)=>`<div class="sheet-h"><h2 class="${cls||''}">${title}</h2><button class="icon-btn" data-close aria-label="Schließen"><svg><use href="#i-close"/></svg></button></div>`;
 function wireClose(){$('sheetBody').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet)}
 
-function openDetail(k){const ex=exampleFor(k),p2=p2For(k),l=levelOf(k),sa=synOf(k),onList=!!daten.review[k.de];
+let dTrail=[],dCur=null;
+function cardLink(x){return `<button class="wl" type="button" data-open="${esc(x.de)}">${esc(P(x).main)}</button>`}
+function wordLinks(arr,sep){return arr.map(w=>{let f=null;try{f=twFind(w)[0]||null}catch(e){}return f?`<button class="wl" type="button" data-open="${esc(f.de)}">${esc(w)}</button>`:`<span class="wl off">${esc(w)}</span>`}).join(sep||', ')}
+function openDetail(k,keepTrail){if(!keepTrail)dTrail=[];dCur=k;const ex=exampleFor(k),p2=p2For(k),l=levelOf(k),sa=synOf(k),onList=!!daten.review[k.de];
   let info='';
   if(p2)info+=`<div class="info-block"><div class="info-label">Perfekt</div><div class="info-de">${esc(p2)}</div></div>`;
   info+=famInfo(k);info+=noteBlock(k);
   if(ex&&ex.de&&!NO_EX.test(ex.de))info+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
-  if(sa&&sa.syn&&sa.syn.length)info+=`<div class="info-block"><div class="info-label">Synonyme</div><div class="info-de">${esc(sa.syn.join(', '))}</div></div>`;
-  if(sa&&sa.ant&&sa.ant.length)info+=`<div class="info-block"><div class="info-label">Gegenteil</div><div class="info-de">${esc(sa.ant.join(', '))}</div></div>`;
+  if(sa&&sa.syn&&sa.syn.length)info+=`<div class="info-block"><div class="info-label">Synonyme</div><div class="info-de">${wordLinks(sa.syn)}</div></div>`;
+  if(sa&&sa.ant&&sa.ant.length)info+=`<div class="info-block"><div class="info-label">Gegenteil</div><div class="info-de">${wordLinks(sa.ant)}</div></div>`;
   const tags=[k.level,k.wortart,k.topic,statusName(l)+(l&&daten.due[k.de]?' · '+relDue(daten.due[k.de]):'')].filter(Boolean);
   const pp=P(k);if(pp.plural)info=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`+info;if(k.pr)info=`<div class="info-block"><div class="info-label">Präteritum</div><div class="info-de">${esc(k.pr)}</div></div>`+info;if(pp.alts.length)info=`<div class="info-block"><div class="info-label">Auch</div><div class="info-de">${esc(pp.alts.join(' · '))}</div></div>`+info;if(pp.note)info+=`<div class="info-block"><div class="info-label">Hinweis</div><div class="info-de">${esc(pp.note)}</div></div>`;
-  openSheet(`${sheetHead(artHTML(pp.main)+spkBtn(pp.main))}<div class="sheet-fa">${esc(pp.faFull)}</div><div class="tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${info?`<div class="info" style="margin-top:0">${info}</div>`:''}
+  openSheet(`${sheetHead(artHTML(pp.main)+spkBtn(pp.main))}${dTrail.length?`<button class="backlink" type="button" data-back>‹ ${esc(P(dTrail[dTrail.length-1]).main)}</button>`:''}<div class="sheet-fa">${esc(pp.faFull)}</div><div class="tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${info?`<div class="info" style="margin-top:0">${info}</div>`:''}
   <div class="stack"><button class="btn primary" id="dPractice">Jetzt üben</button><button class="btn tinted" id="dFav" style="margin-top:8px">${isFav(k)?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}</button><button class="btn tinted" id="dFolder" style="margin-top:8px">${esc(folderLabel(k))}</button><div class="btn-row" style="margin-top:8px"><button class="btn tinted" id="dList">${onList?'Von Liste nehmen':'Auf die Liste'}</button><button class="btn tinted" id="dEdit">Bearbeiten</button></div><button class="btn tinted" id="dFlag" style="margin-top:8px">${daten.flags[k.de]?'Markierung entfernen':'Als fehlerhaft markieren'}</button></div>`,()=>{
-    $('sheetBody').addEventListener('click',e=>{if(e.target.closest('[data-note]'))openNote(k)});
+    $('sheetBody').__noteK=k;
     $('dFav').onclick=()=>{const on=toggleFav(k.de);$('dFav').textContent=on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen';$('dFolder').textContent=folderLabel(k)};
     $('dFolder').onclick=()=>openFolderPicker(k);
     $('dFlag').onclick=()=>{if(daten.flags[k.de])delete daten.flags[k.de];else daten.flags[k.de]=Date.now();save();haptic.soft();closeSheet();toast(daten.flags[k.de]?'Markiert':'Markierung entfernt');renderCurrent()};
@@ -7310,6 +7322,12 @@ function openDetail(k){const ex=exampleFor(k),p2=p2For(k),l=levelOf(k),sa=synOf(
     $('dPractice').onclick=()=>{closeSheet();start({src:'single',card:k})};
     $('dList').onclick=()=>{if(daten.review[k.de]){delete daten.review[k.de];toast('Von der Liste entfernt')}else{daten.review[k.de]={de:k.de,fa:k.fa,wrong:0,level:1,due:Date.now()+864e5};daten.levels[k.de]=daten.levels[k.de]||1;daten.due[k.de]=daten.due[k.de]||Date.now()+864e5;toast('Zur Wiederholungsliste hinzugefügt')}save();haptic.tap();closeSheet();renderCurrent()};
     $('dEdit').onclick=()=>openEditor(k)})}
+
+(function(){const sb=$('sheetBody');sb.addEventListener('click',e=>{
+  const n=e.target.closest('[data-note]');if(n&&sb.__noteK){openNote(sb.__noteK);return}
+  const o=e.target.closest('[data-open]');if(o){e.stopPropagation();const c=KARTEN.find(x=>x.de===o.dataset.open);if(c){if(dCur&&dCur!==c)dTrail.push(dCur);haptic.tap();openDetail(c,true)}return}
+  if(e.target.closest('[data-back]')){e.stopPropagation();const p=dTrail.pop();if(p){haptic.tap();openDetail(p,true)}}})})();
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(!o||o.closest('#sheetBody'))return;const c=KARTEN.find(x=>x.de===o.dataset.open);if(c){haptic.tap();openDetail(c)}});
 
 /* ---------- Editor ---------- */
 const LEVELS=['A1/A2','B1','B2','C1/C2','Unbekannt'],TYPES=['Nomen','Verb','Adjektiv','Adverb','Ausdruck','Präposition','Pronomen','Konjunktion','Partikel'];
@@ -7755,15 +7773,16 @@ $('auditBtn').addEventListener('click',()=>{openSheet(`${sheetHead('Beispielsät
 /* ---------- Telegram integration ---------- */
 function syncBack(){if(!inTg||!ver('6.1'))return;try{(sheetOpen||!$('session').hidden)?tg.BackButton.show():tg.BackButton.hide()}catch(e){}}
 function goBack(){if(sheetOpen)closeSheet();else if(!$('session').hidden)closeSession()}
-function applyScheme(){const dark=inTg?tg.colorScheme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.scheme=dark?'dark':'light'}
+function applyScheme(){const pref=(ui&&ui.scheme)||'auto';let dark;if(pref==='dark')dark=true;else if(pref==='light')dark=false;else dark=inTg?tg.colorScheme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.scheme=dark?'dark':'light';const b=document.getElementById('schemeBtn');if(b){b.innerHTML='<svg><use href="#'+(dark?'i-sun':'i-moon')+'"/></svg>';b.setAttribute('aria-label',dark?'Hellen Modus einschalten':'Dunklen Modus einschalten')}try{applyDesign()}catch(e){}}
 if(inTg){try{tg.ready();tg.expand()}catch(e){}
   try{if(ver('6.1')){tg.setHeaderColor('secondary_bg_color');tg.setBackgroundColor('secondary_bg_color')}}catch(e){}
   try{if(ver('7.10'))tg.setBottomBarColor('secondary_bg_color')}catch(e){}
   try{if(ver('7.7'))tg.disableVerticalSwipes()}catch(e){}
   try{if(ver('6.1'))tg.BackButton.onClick(goBack)}catch(e){}
-  try{tg.onEvent('themeChanged',applyScheme)}catch(e){}
-}else{try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyScheme)}catch(e){}}
+  try{tg.onEvent('themeChanged',()=>{if(((ui&&ui.scheme)||'auto')==='auto')applyScheme()})}catch(e){}
+}else{try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(((ui&&ui.scheme)||'auto')==='auto')applyScheme()})}catch(e){}}
 applyScheme();
+(function(){const b=document.getElementById('schemeBtn');if(!b)return;b.addEventListener('click',()=>{const dark=document.documentElement.dataset.scheme==='dark';const v=dark?'light':'dark';ui.scheme=v;const sel=$('scheme');if(sel)sel.value=v;store(UI,ui);haptic.tap();applyScheme();showValues()})})();
 
 
 /* ---------- Cloud-Sicherung (Telegram CloudStorage) ---------- */
@@ -7870,9 +7889,9 @@ $('ankiBtn').addEventListener('click',openAnki);
 /* ---------- Wortfamilien, Nomen ↔ Verb, Vorsilben ---------- */
 function famDistractors(k,n){const sib=mischen(KARTEN.filter(x=>x.fam===k.fam&&x!==k&&x.wortart==='Verb'&&nA(back(x))!==nA(back(k))&&!shareP(fparts(back(x)),fparts(back(k))))),out=sib.slice(0,n);
   if(out.length<n){const extra=pickDistractors(k,n+2).filter(x=>!out.includes(x)).slice(0,n-out.length);out.push(...extra)}return out}
-function famInfo(k){if(!k.fam)return '';const sibs=KARTEN.filter(x=>x.fam===k.fam&&x!==k).map(x=>P(x).main),isRoot=nk(P(k).main.replace(/^sich\s+/,''))===nk(k.fam);
+function famInfo(k){if(!k.fam)return '';const sibsK=KARTEN.filter(x=>x.fam===k.fam&&x!==k).slice(0,12),isRoot=nk(P(k).main.replace(/^sich\s+/,''))===nk(k.fam);
   const t=isRoot?'':k.trenn==='T'?'Trennbar – im Perfekt steht „ge“ in der Mitte (z. B. auf·ge·standen)':k.trenn==='U'?'Untrennbar – im Perfekt ohne „ge-“ (z. B. verstanden)':'';
-  return `<div class="info-block"><div class="info-label">Wortfamilie „${esc(k.fam)}“</div><div class="info-de">${esc(sibs.slice(0,12).join(' · '))}</div>${t?`<div class="info-de" style="margin-top:6px;color:var(--hint);font-size:14px">${esc(t)}</div>`:''}</div>`}
+  return `<div class="info-block"><div class="info-label">Wortfamilie „${esc(k.fam)}“</div><div class="info-de">${sibsK.map(x=>cardLink(x)).join(' · ')}</div>${t?`<div class="info-de" style="margin-top:6px;color:var(--hint);font-size:14px">${esc(t)}</div>`:''}</div>`}
 function artikelRegel(main,verb){const m=String(main).match(/^(der|die|das)\s+(.+)$/i);if(!m)return '';const a=m[1].toLowerCase(),w=m[2].toLowerCase();
   const S={die:['ung','heit','keit','schaft','ion','tät','ik','ur'],das:['ment','um','chen','lein','nis'],der:['ling','ismus','or']},hit=(S[a]||[]).find(s=>w.endsWith(s));
   if(hit)return `Endung -${hit} → fast immer ${a}`;
