@@ -277,6 +277,7 @@ html[data-skin="glow"][data-scheme="light"] body{background:radial-gradient(900p
 .wkchip{display:inline-block;padding:7px 12px;border-radius:999px;border:0.5px solid var(--sep);background:transparent;color:var(--text);font-size:14px;margin:0 6px 6px 0;cursor:pointer}
 .wkchip.on{background:var(--bad-soft,rgba(255,80,80,.15));border-color:var(--bad);color:var(--bad)}
 .wkn{min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--bad-soft,rgba(255,80,80,.15));color:var(--bad);font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+.tile[hidden],.acc.cat[hidden]{display:none!important}
 .reveal-link{margin-top:6px;font-size:14px;color:var(--link);font-weight:300}
 
 .rating{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -1092,6 +1093,8 @@ html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--se
       <div class="group">
         <label class="row"><span>Schwierigkeit</span><span class="val" data-show="schwierigkeit"></span><svg class="chev"><use href="#i-chev"/></svg><select id="schwierigkeit" aria-label="Schwierigkeit"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label>
         <label class="row"><span>Tagesziel</span><span class="val" data-show="tagesziel"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tagesziel" aria-label="Tagesziel"><option value="10">10 Aufgaben</option><option value="20" selected>20 Aufgaben</option><option value="30">30 Aufgaben</option><option value="50">50 Aufgaben</option></select></label>
+        <label class="row"><span>Übersetzung der Sätze</span><span class="val" data-show="autotrans"></span><svg class="chev"><use href="#i-chev"/></svg><select id="autotrans" aria-label="Übersetzung der Sätze"><option value="aus" selected>Erst auf Tippen</option><option value="an">Sofort zeigen</option></select></label>
+        <button class="row" id="tilesBtn" type="button"><span>Übungen anpassen</span><span class="val" id="tilesVal"></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <label class="row"><span>Sprechtempo</span><span class="val" data-show="tempo"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tempo" aria-label="Sprechtempo"><option value="0.7">Langsam</option><option value="0.9" selected>Normal</option><option value="1.05">Schnell</option></select></label>
         <label class="row" id="autoRow" hidden><span>Automatisch vorlesen</span><input type="checkbox" class="switch" id="autoSpeak"></label>
       </div>
@@ -7074,7 +7077,7 @@ function updateRateLabels(k){document.querySelectorAll('[data-level]').forEach(b
 const STUFEN={4:{name:'Sehr sicher',tage:30},3:{name:'Gut',tage:7},2:{name:'Teilweise',tage:3},1:{name:'Nicht gewusst',tage:1}};
 
 /* ---------- UI settings ---------- */
-const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','scheme','fs','iconset','tempo','fontde','fontfa'];
+const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','scheme','fs','iconset','autotrans','tempo','fontde','fontfa'];
 function applyDesign(){const v=($('design')&&$('design').value)||'standard',h=document.documentElement;if(v==='standard')delete h.dataset.skin;else h.dataset.skin=v;try{const c=getComputedStyle(h).getPropertyValue('--page').trim();const m=document.querySelector('meta[name=theme-color]');if(m&&c)m.setAttribute('content',c);if(inTg&&ver('6.1')&&/^#/.test(c)){tg.setHeaderColor(c);tg.setBackgroundColor(c)}}catch(e){}}
 let ui=load(UI,{})||{};
 const hiddenT=new Set(Array.isArray(ui.hiddenTopics)?ui.hiddenTopics:[]);
@@ -8032,6 +8035,22 @@ applyScheme();applyFs();applyFonts();applyIcons();
 (function(){const g=document.getElementById('gearBtn');if(!g)return;g.addEventListener('click',()=>{haptic.tap();const body=document.querySelector('#view-statistik .acc:last-of-type .acc-b')||document.querySelector('#view-statistik .acc .acc-b');if(!body)return;const nodes=[...body.children];
   openSheet(sheetHead('Einstellungen')+'<div class="card" id="fontPrev" style="padding:14px;margin:0 0 12px"></div><div id="setHost"></div><p class="section-f" style="margin-top:10px">Änderungen werden sofort gespeichert.</p>',()=>{nodes.forEach(n=>$('setHost').appendChild(n));updFontPrev();wireClose()});
   onSheetClose=()=>{nodes.forEach(n=>body.appendChild(n));showValues()}})})();
+
+/* ---------- Übungen anpassen + Übersetzung sofort ---------- */
+const TILE_GROUPS=[['Wörter',['openSort','openArt','openFam','openWort','openPrefix','openMinimal']],['Sätze & Grammatik',['openLuecke','openPrep','openKonj','openKoll','openSatz','openFach']],['Hören & Lesen',['openDiktat','openHoer','openScene','openLek']],['Mehr',['openFav','openHard','openFehler','openSyn','openText','openWeak','openQuick']]];
+function tileName(id){const t=document.getElementById(id);return t?t.querySelector('b').textContent.replace(/­/g,''):id}
+function tileSub(id){const t=document.getElementById(id);const sm=t&&t.querySelector('small');return sm?sm.textContent.trim():''}
+function applyTiles(){const h=new Set((ui&&ui.hiddenTiles)||[]);TILE_GROUPS.forEach(g=>g[1].forEach(id=>{const t=document.getElementById(id);if(t)t.hidden=h.has(id)}));
+  document.querySelectorAll('#view-ueben .acc.cat').forEach(a=>{const ts=[...a.querySelectorAll('.tile')];a.hidden=ts.length>0&&ts.every(t=>t.hidden)});
+  const n=h.size,v=document.getElementById('tilesVal');if(v)v.textContent=n?n+' ausgeblendet':'Alle sichtbar'}
+function openTilesSheet(){const h=new Set((ui&&ui.hiddenTiles)||[]);
+  const body=TILE_GROUPS.map(([g,ids])=>`<p class="section-h" style="margin-top:14px">${esc(g)}</p><div class="group">${ids.map(id=>`<label class="row"><span>${esc(tileName(id))}<br><span style="color:var(--hint);font-size:.8em">${esc(tileSub(id).replace(/\s+/g,' ')||'')}</span></span><input type="checkbox" class="switch" data-tile="${id}"${h.has(id)?'':' checked'}></label>`).join('')}</div>`).join('');
+  openSheet(sheetHead('Übungen anpassen')+'<p class="note" style="margin:0 4px 4px">Nur die Übungen, die du eingeschaltet lässt, erscheinen unter „Üben“. Dein Lernfortschritt bleibt erhalten.</p>'+body,()=>{wireClose();
+    $('sheetBody').querySelectorAll('[data-tile]').forEach(c=>c.addEventListener('change',()=>{const set=new Set(ui.hiddenTiles||[]);if(c.checked)set.delete(c.dataset.tile);else set.add(c.dataset.tile);ui.hiddenTiles=[...set];store(UI,ui);haptic.tap();applyTiles()}))})}
+$('tilesBtn').addEventListener('click',()=>{if(sheetOpen){const prev=onSheetClose;onSheetClose=()=>{if(prev)prev();setTimeout(openTilesSheet,60)};closeSheet()}else openTilesSheet()});
+(function(){const go=()=>{if(((ui&&ui.autotrans)||'aus')!=='an')return;['infoBox','sheetBody'].forEach(id=>{document.querySelectorAll('#'+id+' .reveal-link[data-fa]').forEach(b=>b.click())})};
+  const ob=new MutationObserver(()=>go());['infoBox','sheetBody'].forEach(id=>{const e=document.getElementById(id);if(e)ob.observe(e,{childList:true,subtree:true})})})();
+applyTiles();
 (function(){const b=document.getElementById('schemeBtn');if(!b)return;b.addEventListener('click',()=>{const dark=document.documentElement.dataset.scheme==='dark';const v=dark?'light':'dark';ui.scheme=v;const sel=$('scheme');if(sel)sel.value=v;store(UI,ui);haptic.tap();applyScheme();showValues()})})();
 
 
@@ -8166,7 +8185,7 @@ function openFamList(q){q=(q||'').trim().toLowerCase();const G=famGroups().filte
   openSheet(sheetHead('Wortfamilien ('+famGroups().length+')')+body,()=>{wireClose();$('famQuiz').onclick=()=>{closeSheet();start({src:'familie'})};$('famQ').addEventListener('input',e=>openFamList(e.target.value));famBind()})}
 function famBind(){document.querySelectorAll('#famRows [data-fam]').forEach(b=>b.onclick=()=>{haptic.tap();openFamily(b.dataset.fam)})}
 function openFamily(f){const ks=KARTEN.filter(k=>k.fam===f&&vis(k));
-  const rows=ks.map(k=>{const p=P(k);return `<button class="row" data-open="${esc(k.de)}"><span>${esc(p.main)}<br><span class="fa" dir="rtl" style="font-family:var(--fa);color:var(--hint);font-size:.85em">${esc(k.fa||p.faFull||'')}</span></span>${k.trenn?`<span class="val">${k.trenn==='T'?'trennbar':'untrennbar'}</span>`:''}<svg class="chev"><use href="#i-chev"/></svg></button>`}).join('');
+  const rows=ks.map(k=>{const p=P(k);return `<button class="row" data-open="${esc(k.de)}"><span>${esc(p.main)}<br><span class="fa" dir="rtl" style="font-family:var(--fa);color:var(--hint);font-size:.85em">${esc(k.fa||p.faFull||'')}</span></span>${k.trenn&&p.main.replace(/^sich\s+/,'').toLowerCase()!==f.toLowerCase()?`<span class="val">${k.trenn==='T'?'trennbar':'untrennbar'}</span>`:''}<svg class="chev"><use href="#i-chev"/></svg></button>`}).join('');
   openSheet(sheetHead(esc(f)+(FAMFA[f]?` <span class="fa" dir="rtl" style="font-family:var(--fa);color:var(--hint);font-size:.7em">${esc(FAMFA[f])}</span>`:''))+`<p class="note" style="margin:0 4px 10px">Tippe auf ein Wort, um alle Details zu sehen.</p><div class="group">${rows}</div><div class="stack" style="margin-top:12px"><button class="btn tinted" id="famBack">Alle Wortfamilien</button></div>`,()=>{wireClose();$('famBack').onclick=()=>openFamList('')})}
 $('openFam').addEventListener('click',()=>{haptic.tap();openFamList('')});
 $('openWort').addEventListener('click',()=>start({src:'wortbildung'}));
