@@ -21,6 +21,7 @@
 <script src="wortschatz-gegenstaende.js"></script>
 <script src="beispiele-challenge.js"></script>
 <script src="beispiele-besser.js"></script>
+<script src="icon-sets.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400&display=swap" rel="stylesheet">
@@ -1085,6 +1086,7 @@ html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--se
         <label class="row"><span>Tagesziel</span><span class="val" data-show="tagesziel"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tagesziel" aria-label="Tagesziel"><option value="10">10 Aufgaben</option><option value="20" selected>20 Aufgaben</option><option value="30">30 Aufgaben</option><option value="50">50 Aufgaben</option></select></label>
         <label class="row"><span>Schrift Deutsch</span><span class="val" data-show="fontde"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontde" aria-label="Schrift Deutsch"><option value="system" selected>System</option><option value="inter">Inter (klar)</option><option value="lora">Lora (Serif)</option><option value="nunito">Nunito (rund)</option><option value="atkinson">Atkinson (gut lesbar)</option></select></label>
         <label class="row"><span>Schrift Persisch</span><span class="val" data-show="fontfa"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontfa" aria-label="Schrift Persisch"><option value="vazir" selected>Vazirmatn</option><option value="sans">Noto Sans Arabic</option><option value="naskh">Noto Naskh (Buchschrift)</option><option value="system">System (Tahoma)</option></select></label>
+        <label class="row"><span>Icon-Stil</span><span class="val" data-show="iconset"></span><svg class="chev"><use href="#i-chev"/></svg><select id="iconset" aria-label="Icon-Stil"><option value="standard" selected>Standard (je Design)</option><option value="lucide">Rund · Linie</option><option value="bootstrap">Geometrisch</option><option value="remix">Kantig</option></select></label>
         <label class="row"><span>Schriftgröße</span><span class="val" data-show="fs"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fs" aria-label="Schriftgröße"><option value="1" selected>Normal</option><option value="1.08">Groß</option><option value="1.16">Sehr groß</option></select></label>
         <label class="row"><span>Sprechtempo</span><span class="val" data-show="tempo"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tempo" aria-label="Sprechtempo"><option value="0.7">Langsam</option><option value="0.9" selected>Normal</option><option value="1.05">Schnell</option></select></label>
         <label class="row" id="autoRow" hidden><span>Automatisch vorlesen</span><input type="checkbox" class="switch" id="autoSpeak"></label>
@@ -7068,7 +7070,7 @@ function updateRateLabels(k){document.querySelectorAll('[data-level]').forEach(b
 const STUFEN={4:{name:'Sehr sicher',tage:30},3:{name:'Gut',tage:7},2:{name:'Teilweise',tage:3},1:{name:'Nicht gewusst',tage:1}};
 
 /* ---------- UI settings ---------- */
-const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','scheme','fs','tempo','fontde','fontfa'];
+const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','scheme','fs','iconset','tempo','fontde','fontfa'];
 function applyDesign(){const v=($('design')&&$('design').value)||'standard',h=document.documentElement;if(v==='standard')delete h.dataset.skin;else h.dataset.skin=v;try{const c=getComputedStyle(h).getPropertyValue('--page').trim();const m=document.querySelector('meta[name=theme-color]');if(m&&c)m.setAttribute('content',c);if(inTg&&ver('6.1')&&/^#/.test(c)){tg.setHeaderColor(c);tg.setBackgroundColor(c)}}catch(e){}}
 let ui=load(UI,{})||{};
 const hiddenT=new Set(Array.isArray(ui.hiddenTopics)?ui.hiddenTopics:[]);
@@ -7109,7 +7111,7 @@ function updateFilterInfo(){const items=filterKarten();const a=$('auswahl').valu
 SETTINGS.forEach(id=>{const s=$(id);if(ui[id]!=null&&[...s.options].some(o=>o.value===ui[id]))s.value=ui[id]});
 $('zufall').checked=!!ui.zufall;$('autoSpeak').checked=!!ui.autoSpeak;
 function persistUI(){SETTINGS.forEach(id=>ui[id]=$(id).value);ui.zufall=$('zufall').checked;ui.autoSpeak=$('autoSpeak').checked;store(UI,ui)}
-SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design'||id==='scheme'){applyScheme();applyDesign()}if(id==='fs')applyFs();if(id==='fontde'||id==='fontfa'){applyFonts();updFontPrev()}}));
+SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design'||id==='scheme'){applyScheme();applyDesign()}if(id==='fs')applyFs();if(id==='iconset')applyIcons();if(id==='fontde'||id==='fontfa'){applyFonts();updFontPrev()}}));
 
 /* ---------- Tabs ---------- */
 let currentTab='lernen';
@@ -8011,6 +8013,7 @@ const FONT_DE={system:'-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Se
 const FONT_FA={vazir:'"DB Vazirmatn","Vazirmatn",Tahoma,"Segoe UI",sans-serif',sans:'"DB Noto Sans Arabic",Tahoma,"Segoe UI",sans-serif',naskh:'"DB Noto Naskh Arabic",Tahoma,"Segoe UI",serif',system:'Tahoma,"Segoe UI",system-ui,sans-serif'};
 function applyFonts(){const h=document.documentElement.style,d=(ui&&ui.fontde)||'system',f=(ui&&ui.fontfa)||'vazir';h.setProperty('--de',FONT_DE[d]||FONT_DE.system);h.setProperty('--fa',FONT_FA[f]||FONT_FA.vazir)}
 function updFontPrev(){const p=document.getElementById('fontPrev');if(p)p.innerHTML='<div style="font-size:19px;line-height:1.4">Der Bagger gräbt eine Grube.</div><div class="fa" style="font-size:17px;line-height:1.9;margin-top:4px;color:var(--sub)">بیل مکانیکی یک گودال می‌کند.</div>'}
+function applyIcons(){const v=(ui&&ui.iconset)||($('iconset')&&$('iconset').value)||'standard';const set=(window.ICONSETS||{})[v];window._icoOrig=window._icoOrig||{};document.querySelectorAll('symbol[id^="i-"]').forEach(sy=>{const id=sy.id.slice(2);if(id==='chev')return;if(!(id in window._icoOrig))window._icoOrig[id]=sy.innerHTML;sy.innerHTML=(set&&set[id])?set[id]:window._icoOrig[id]})}
 function applyFs(){const v=parseFloat((ui&&ui.fs)||($('fs')&&$('fs').value)||1)||1;try{document.documentElement.style.zoom=v===1?'':String(v)}catch(e){}}
 function ttsRate(){const v=parseFloat((ui&&ui.tempo)||($('tempo')&&$('tempo').value)||.9);return v>0?v:.9}
 function applyScheme(){const pref=(ui&&ui.scheme)||'auto';let dark;if(pref==='dark')dark=true;else if(pref==='light')dark=false;else dark=inTg?tg.colorScheme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.scheme=dark?'dark':'light';if(pref==='auto')document.documentElement.removeAttribute('data-forced');else document.documentElement.dataset.forced=pref;const b=document.getElementById('schemeBtn');if(b){b.innerHTML='<svg><use href="#'+(dark?'i-sun':'i-moon')+'"/></svg>';b.setAttribute('aria-label',dark?'Hellen Modus einschalten':'Dunklen Modus einschalten')}try{applyDesign()}catch(e){}}
@@ -8021,7 +8024,7 @@ if(inTg){try{tg.ready();tg.expand()}catch(e){}
   try{if(ver('6.1'))tg.BackButton.onClick(goBack)}catch(e){}
   try{tg.onEvent('themeChanged',()=>{if(((ui&&ui.scheme)||'auto')==='auto')applyScheme()})}catch(e){}
 }else{try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(((ui&&ui.scheme)||'auto')==='auto')applyScheme()})}catch(e){}}
-applyScheme();applyFs();applyFonts();
+applyScheme();applyFs();applyFonts();applyIcons();
 (function(){const g=document.getElementById('gearBtn');if(!g)return;g.addEventListener('click',()=>{haptic.tap();const grp=document.querySelector('#view-statistik .acc:last-of-type .acc-b .group')||document.querySelector('#view-statistik .acc .acc-b .group');if(!grp)return;const home=grp.parentNode;
   openSheet(sheetHead('Einstellungen')+'<div class="card" id="fontPrev" style="padding:14px;margin:0 0 12px"></div><div id="setHost"></div><p class="section-f" style="margin-top:10px">Änderungen werden sofort gespeichert.</p>',()=>{$('setHost').appendChild(grp);updFontPrev();wireClose()});
   onSheetClose=()=>{home.appendChild(grp);showValues()}})})();
