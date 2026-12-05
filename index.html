@@ -244,6 +244,9 @@ html[data-skin="glow"][data-scheme="light"] body{background:radial-gradient(900p
 .wl{display:inline;border:0;background:none;padding:0;margin:0;font:inherit;color:var(--link);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 .wl.off{color:inherit;text-decoration:none;cursor:default}
 .backlink{display:inline-block;margin:0 0 8px;padding:0;border:0;background:none;color:var(--link);font-size:15px;cursor:pointer}
+.wkchip{display:inline-block;padding:7px 12px;border-radius:999px;border:0.5px solid var(--sep);background:transparent;color:var(--text);font-size:14px;margin:0 6px 6px 0;cursor:pointer}
+.wkchip.on{background:var(--bad-soft,rgba(255,80,80,.15));border-color:var(--bad);color:var(--bad)}
+.wkn{min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--bad-soft,rgba(255,80,80,.15));color:var(--bad);font-size:14px;display:inline-flex;align-items:center;justify-content:center}
 .reveal-link{margin-top:6px;font-size:14px;color:var(--link);font-weight:300}
 
 .rating{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -840,6 +843,7 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
       <button class="tile" id="openFehler"><span class="t-i" style="--c1:#ef5b5b;--c2:#ff9d8a"><svg><use href="#i-c-fehl"/></svg></span><b>Meine Fehler</b><small>Schwächen finden</small></button>
       <button class="tile" id="openSyn"><span class="t-i" style="--c1:#3b82f6;--c2:#7cb4ff"><svg><use href="#i-words"/></svg></span><b>Synonyme &amp; Gegenteile</b><small id="synVal"></small></button>
       <button class="tile" id="openText"><span class="t-i" style="--c1:#10b981;--c2:#6ee7b7"><svg><use href="#i-words"/></svg></span><b>Text &rarr; Karten</b><small>Unbekannte Wörter finden</small></button>
+      <button class="tile" id="openWeak"><span class="t-i" style="--c1:#f97316;--c2:#fdba74"><svg><use href="#i-c-fehl"/></svg></span><b>Meine Lücken</b><small id="wkVal">Was ich noch nicht kann</small></button>
       <button class="tile" id="openQuick"><span class="t-i" style="--c1:#e0457b;--c2:#ff8fb3"><svg><use href="#i-c-quick"/></svg></span><b>Gehört</b><small>Wort schnell speichern</small></button>
     </div></div>
   </div>
@@ -6791,7 +6795,7 @@ function synOf(k){const raw=P(k).main.toLocaleLowerCase('de').replace(/^(der|die
 
 /* ---------- Progress data (same structure as before) ---------- */
 let daten=load(KEY,{})||{};
-function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.favs||={};daten.folders||=[];daten.ffold||={};daten.gram||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
+function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.weak||={};daten.favs||={};daten.folders||=[];daten.ffold||={};daten.gram||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
   Object.keys(daten.learned).forEach(k=>{if(daten.learned[k]&&!daten.levels[k]){daten.levels[k]=3;daten.due[k]=Date.now()+7*864e5}});
   Object.keys(daten.review).forEach(k=>{if(!daten.levels[k])daten.levels[k]=1;if(!daten.due[k])daten.due[k]=Date.now()+864e5})}
 ensure();
@@ -7100,7 +7104,7 @@ function answerArt(btn){if(antwort!==null)return;const k=aktuell,main=P(k).main,
   if(pp.plural)html+=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`;
   {const rg=artikelRegel(main,k.verbOf);if(rg)html+=`<div class="info-block"><div class="info-label">Artikel-Regel</div><div class="info-de">${esc(rg)}</div></div>`}
   if(ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div></div>`;
-  html+=noteBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;$('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
+  html+=noteBlock(k);html+=wkBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;$('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
 $('artikelBox').addEventListener('click',e=>{const b=e.target.closest('.art-btn');if(b)answerArt(b)});
 function showLuecke(){frameTop();const c=clozeOf(aktuell);$('modusTag').textContent='Lückentext';$('frage').textContent=c.pre+'_____'+c.post;$('frage').classList.add('sent');
   $('hinweis').textContent=c.hit.toLowerCase()===c.word.toLowerCase()?'Welches Wort passt in die Lücke?':'Welches Wort passt in die Lücke? (Wähle die Grundform)';
@@ -7166,7 +7170,7 @@ function reveal(state){const k=aktuell,pp=P(k),deShown=runMode==='luecke'||runMo
   if(runMode==='wort'){const rg=artikelRegel(pp.main,k.verbOf);html+=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(pp.faShort)}</div></div>`+(rg?`<div class="info-block"><div class="info-label">Artikel-Regel</div><div class="info-de">${esc(rg)}</div></div>`:'')}
   if(runMode==='luecke'){html+=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(pp.faShort)}</div></div>`;if(ex&&ex.fa)html+=`<div class="info-block"><div class="info-label">Satz</div><button class="reveal-link" type="button" style="margin:0" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button></div>`}
   else if(runMode!=='satz'&&ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
-  html+=noteBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;
+  html+=noteBlock(k);html+=wkBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;
   const rl=$('infoBox').querySelector('.reveal-link');if(rl)rl.addEventListener('click',()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)});
   $('reveal').hidden=false;$('tippenBox').hidden=true;$('pruefen').hidden=true;$('antwortZeigen').hidden=true;$('bewertung').hidden=runMode!=='std';$('weiter').hidden=runMode==='std';if(runMode==='std')updateRateLabels(k);speakSetup(true);
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
@@ -7306,7 +7310,7 @@ function wordLinks(arr,sep){return arr.map(w=>{let f=null;try{f=twFind(w)[0]||nu
 function openDetail(k,keepTrail){if(!keepTrail)dTrail=[];dCur=k;const ex=exampleFor(k),p2=p2For(k),l=levelOf(k),sa=synOf(k),onList=!!daten.review[k.de];
   let info='';
   if(p2)info+=`<div class="info-block"><div class="info-label">Perfekt</div><div class="info-de">${esc(p2)}</div></div>`;
-  info+=famInfo(k);info+=noteBlock(k);
+  info+=famInfo(k);info+=noteBlock(k);info+=wkBlock(k);
   if(ex&&ex.de&&!NO_EX.test(ex.de))info+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
   if(sa&&sa.syn&&sa.syn.length)info+=`<div class="info-block"><div class="info-label">Synonyme</div><div class="info-de">${wordLinks(sa.syn)}</div></div>`;
   if(sa&&sa.ant&&sa.ant.length)info+=`<div class="info-block"><div class="info-label">Gegenteil</div><div class="info-de">${wordLinks(sa.ant)}</div></div>`;
@@ -7328,6 +7332,38 @@ function openDetail(k,keepTrail){if(!keepTrail)dTrail=[];dCur=k;const ex=example
   const o=e.target.closest('[data-open]');if(o){e.stopPropagation();const c=KARTEN.find(x=>x.de===o.dataset.open);if(c){if(dCur&&dCur!==c)dTrail.push(dCur);haptic.tap();openDetail(c,true)}return}
   if(e.target.closest('[data-back]')){e.stopPropagation();const p=dTrail.pop();if(p){haptic.tap();openDetail(p,true)}}})})();
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(!o||o.closest('#sheetBody'))return;const c=KARTEN.find(x=>x.de===o.dataset.open);if(c){haptic.tap();openDetail(c)}});
+
+/* ---------- Lücken: Schwächen pro Aspekt ---------- */
+const WK_L={praet:'Präteritum',pp:'Partizip II',aux:'haben / sein',trenn:'Trennbarkeit',rekt:'Präposition / Fall',art:'Artikel',pl:'Mehrzahl',bed:'Bedeutung',schr:'Schreibweise',bsp:'Verwendung im Satz'};
+function wkAspects(k){const w=k.wortart||wortartBestimmen(k);if(w==='Verb'){const a=['praet','pp','aux','rekt'];if(k.trenn)a.splice(3,0,'trenn');return a.concat(['bed','bsp'])}if(w==='Nomen')return['art','pl','bed','schr','bsp'];return['bed','schr','bsp']}
+function wkBlock(k){const cur=daten.weak[k.de]||{};return `<div class="info-block" data-wk="${esc(k.de)}"><div class="info-label">Das kann ich noch nicht</div><div>${wkAspects(k).map(a=>`<button class="wkchip${cur[a]?' on':''}" type="button" data-weak="${a}">${WK_L[a]}</button>`).join('')}</div></div>`}
+function wkCards(a){return KARTEN.filter(k=>daten.weak[k.de]&&daten.weak[k.de][a])}
+function wkTotal(){return Object.keys(daten.weak).filter(de=>Object.keys(daten.weak[de]||{}).length).length}
+function wkUpdate(){const n=wkTotal(),el=document.getElementById('wkVal');if(el)el.textContent=n?`${n} ${n===1?'Wort':'Wörter'} markiert`:'Was ich noch nicht kann'}
+function wkSet(k,a,on){const m=daten.weak[k.de]||(daten.weak[k.de]={});if(on)m[a]=Date.now();else delete m[a];if(!Object.keys(m).length)delete daten.weak[k.de];save();wkUpdate()}
+function wkQA(k,a){const p=P(k),main=p.main,bare=main.replace(/^(der|die|das)\s+/i,'');
+  if(a==='praet')return k.pr?{q:`Präteritum von „${main}“?`,a:k.pr}:null;
+  if(a==='pp'){const v=p2For(k);return v?{q:`Partizip II / Perfekt von „${main}“?`,a:v}:null}
+  if(a==='aux'){const v=p2For(k);return v?{q:`haben oder sein bei „${main}“?`,a:(/^(ist|sind)\b/.test(v)?'sein':'haben')+'  ('+v+')'}:null}
+  if(a==='trenn')return k.trenn?{q:`Ist „${main}“ trennbar?`,a:k.trenn==='T'?'trennbar (auf·ge·standen)':'untrennbar (ohne ge-)'}:null;
+  if(a==='art'){const m=main.match(/^(der|die|das)\s/i);return m?{q:`Welcher Artikel? ${bare}`,a:m[1].toLowerCase()+' '+bare}:null}
+  if(a==='pl')return p.plural?{q:`Mehrzahl von „${main}“?`,a:p.plural==='gleich'?'unverändert':p.plural}:null;
+  if(a==='bed')return {q:`Bedeutung von „${main}“?`,a:p.faFull};
+  if(a==='schr')return {q:`Wie schreibt man: ${p.faShort||p.faFull}?`,a:main};
+  if(a==='bsp'||a==='rekt'){const ex=exampleFor(k);return ex&&ex.de&&!NO_EX.test(ex.de)?{q:a==='rekt'?`Welche Präposition / welcher Fall bei „${main}“?`:`Bilde einen Satz mit „${main}“`,a:ex.de+(ex.fa?'\n'+ex.fa:'')}:null}
+  return null}
+function openWeak(){const rows=Object.keys(WK_L).map(a=>({a,n:wkCards(a).length})).filter(x=>x.n);
+  openSheet(`${sheetHead('Meine Lücken')}<p class="note" style="margin:0 4px 12px">Markiere in einer Karte, was du noch nicht kannst. Hier siehst du alles nach Art sortiert.</p>${rows.length?`<div class="group">${rows.map(x=>`<button class="row" data-wka="${x.a}"><span>${WK_L[x.a]}</span><span class="wkn" style="margin-left:auto">${x.n}</span><svg class="chev"><use href="#i-chev"/></svg></button>`).join('')}</div>`:'<p class="note" style="margin:8px 4px">Noch nichts markiert. Öffne ein Wort und tippe unter „Das kann ich noch nicht“ auf die passende Art.</p>'}`,()=>{wireClose();$('sheetBody').querySelectorAll('[data-wka]').forEach(b=>b.onclick=()=>openWeakAspect(b.dataset.wka))})}
+function openWeakAspect(a){const ks=wkCards(a),dr=ks.filter(k=>wkQA(k,a));
+  openSheet(`${sheetHead(WK_L[a]+' ('+ks.length+')')}${dr.length?`<div class="stack" style="margin-bottom:12px"><button class="btn primary" id="wkGo">${esc(WK_L[a])} üben (${dr.length})</button></div>`:'<p class="note" style="margin:0 4px 12px">Für diese Art gibt es bei diesen Wörtern keine gespeicherten Daten zum Üben. Du kannst sie trotzdem unten öffnen.</p>'}<div class="group">${ks.map(k=>`<button class="row" data-open="${esc(k.de)}"><span>${esc(P(k).main)}</span><svg class="chev"><use href="#i-chev"/></svg></button>`).join('')}</div><div class="stack" style="margin-top:12px"><button class="btn tinted" id="wkBack">Zurück</button></div>`,()=>{wireClose();$('wkBack').onclick=openWeak;if($('wkGo'))$('wkGo').onclick=()=>wkDrill(a,mischen(dr.slice()))})}
+function wkDrill(a,q){let i=0,ok=0;const step=()=>{if(i>=q.length){openSheet(`${sheetHead('Fertig')}<p class="note" style="margin:0 4px 12px">${ok} von ${q.length} geschafft. Geschaffte Wörter wurden aus „${esc(WK_L[a])}“ entfernt.</p><div class="stack"><button class="btn primary" id="wkDone">Zurück zu den Lücken</button></div>`,()=>{wireClose();$('wkDone').onclick=openWeak});return}
+    const k=q[i],qa=wkQA(k,a);if(!qa){i++;step();return}
+    openSheet(`${sheetHead(WK_L[a]+' · '+(i+1)+'/'+q.length)}<div class="info"><div class="info-block"><div class="info-de" style="font-size:19px">${esc(qa.q)}</div></div><div class="info-block" id="wkAns" hidden><div class="info-de" style="white-space:pre-line">${esc(qa.a)}</div></div></div><div class="stack"><button class="btn primary" id="wkShow">Antwort zeigen</button><div class="btn-row" id="wkRate" hidden style="margin-top:8px"><button class="btn tinted" id="wkNo">Noch nicht</button><button class="btn primary" id="wkYes">Konnte ich</button></div></div>`,()=>{wireClose();
+      $('wkShow').onclick=()=>{$('wkAns').hidden=false;$('wkShow').hidden=true;$('wkRate').hidden=false};
+      $('wkYes').onclick=()=>{wkSet(k,a,false);ok++;i++;haptic.ok();step()};
+      $('wkNo').onclick=()=>{i++;step()}})};step()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-weak]');if(!b)return;const box=b.closest('[data-wk]');if(!box)return;const k=KARTEN.find(x=>x.de===box.dataset.wk);if(!k)return;const on=!b.classList.contains('on');wkSet(k,b.dataset.weak,on);b.classList.toggle('on',on);haptic.tap()});
+(function(){const b=$('openWeak');if(b)b.addEventListener('click',openWeak);wkUpdate()})();
 
 /* ---------- Editor ---------- */
 const LEVELS=['A1/A2','B1','B2','C1/C2','Unbekannt'],TYPES=['Nomen','Verb','Adjektiv','Adverb','Ausdruck','Präposition','Pronomen','Konjunktion','Partikel'];
