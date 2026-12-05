@@ -526,6 +526,15 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .tile .t-i[style]{background:linear-gradient(145deg,var(--c2),var(--c1));color:#fff;width:40px;height:40px;border-radius:13px;box-shadow:0 4px 10px -3px var(--c1),inset 0 1px 0 rgba(255,255,255,.35)}
 .tile .t-i[style] svg{color:#fff !important;stroke:none;width:26px;height:26px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
 .tile:active .t-i[style]{filter:brightness(.95)}
+/* Kachel-Icons je Design */
+html[data-skin="chatgpt"] .tile .t-i[style]{background:transparent;box-shadow:none;border:1px solid var(--sep);border-radius:10px;color:var(--text)}
+html[data-skin="chatgpt"] .tile .t-i[style] svg{color:var(--text) !important;filter:none;width:22px;height:22px}
+html[data-skin="macos"] .tile .t-i[style]{background:color-mix(in srgb,var(--c1) 15%,transparent);box-shadow:none;border-radius:12px}
+html[data-skin="macos"] .tile .t-i[style] svg{color:var(--c1) !important;filter:none}
+html[data-skin="glow"] .tile .t-i[style]{background:color-mix(in srgb,var(--c1) 18%,#0b0b1a);border:1px solid color-mix(in srgb,var(--c2) 55%,transparent);box-shadow:0 0 16px -3px var(--c1),inset 0 0 10px -4px var(--c2)}
+html[data-skin="glow"] .tile .t-i[style] svg{color:var(--c2) !important;filter:drop-shadow(0 0 4px var(--c1))}
+html[data-skin="glow"][data-scheme="light"] .tile .t-i[style]{background:color-mix(in srgb,var(--c1) 12%,#ffffff)}
+
 
 .sb-wrap{display:grid;gap:14px}
 .sb-line,.sb-bank{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
