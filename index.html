@@ -1072,6 +1072,7 @@ html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--se
     <button class="row" id="cloudBtn"><span>Cloud-Sicherung</span><span class="val" id="cloudVal"></span><svg class="chev"><use href="#i-chev"/></svg></button>
     <button class="row" id="flagBtn"><span>Markierte Wörter</span><span class="val" id="flagVal"></span><svg class="chev"><use href="#i-chev"/></svg></button>
     <button class="row" id="ankiBtn"><span>Anki-Export</span><svg class="chev" style="margin-left:auto"><use href="#i-chev"/></svg></button>
+    <button class="row" id="codeBtn"><span>Transfer-Code (klein)</span><svg class="chev" style="margin-left:auto"><use href="#i-chev"/></svg></button>
     <button class="row" id="exportBtn"><span>Sicherung exportieren</span><svg class="chev" style="margin-left:auto"><use href="#i-chev"/></svg></button>
     <button class="row" id="importBtn"><span>Sicherung importieren</span><svg class="chev" style="margin-left:auto"><use href="#i-chev"/></svg></button>
     <button class="row" id="snapBtn"><span>Auto-Sicherungen</span><span class="val" id="snapVal"></span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -8118,6 +8119,18 @@ async function cloudSync(){if(!CS||cloud.busy)return false;cloud.busy=true;rende
   cloud.busy=false;const ok=(cloud.dirty||ch||!cloud.last)?await cloudPush():true;if(ok)cloud.dirty=false;if(ch){toast('Fortschritt aus der Cloud übernommen');renderCurrent()}return ok}
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:`vor ${Math.round(m/60)} Std.`}
 function renderCloudRow(){const el=$('cloudVal');if(!el)return;el.textContent=!CS?(inTg?'Nicht verfügbar':'Nur in Telegram'):cloud.busy?'Synchronisiert …':cloud.state==='fehler'?'Fehler':cloud.last?'Gesichert '+ago(cloud.last):'Aktiv'}
+
+/* ---------- Transfer-Code (klein, ohne Datei) ---------- */
+async function gz(str){const b=new TextEncoder().encode(str);let out=b,pre='0';if(typeof CompressionStream==='function'){try{const cs=new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'));out=new Uint8Array(await new Response(cs).arrayBuffer());pre='1'}catch(e){}}
+  let bin='';for(let i=0;i<out.length;i+=8192)bin+=String.fromCharCode.apply(null,out.subarray(i,i+8192));return 'DB'+pre+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function ungz(code){code=code.replace(/\s+/g,'');if(!/^DB[01]/.test(code))throw 'format';const pre=code[2];let b64=code.slice(3).replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  let txt;if(pre==='1'){if(typeof DecompressionStream!=='function')throw 'gz';txt=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}else txt=new TextDecoder().decode(u);return JSON.parse(txt)}
+$('codeBtn').addEventListener('click',async()=>{const run=async()=>{let code='';try{code=await gz(cloudPack())}catch(e){toast('Code konnte nicht erstellt werden');return}
+  openSheet(`${sheetHead('Transfer-Code')}<p class="note" style="margin:0 4px 12px">Kleiner Text mit deinem Fortschritt und deinen Einstellungen (${Math.round(code.length/1024*10)/10} KB). Kopieren, auf dem anderen Gerät hier einfügen. Praktisch: in „Gespeicherte Nachrichten“ von Telegram einfügen.</p><textarea class="paste" id="cdOut" readonly style="min-height:90px">${esc(code)}</textarea><div class="stack"><button class="btn primary" id="cdCopy">Code kopieren</button></div><p class="section-h" style="margin-top:18px">Code vom anderen Gerät einfügen</p><textarea class="paste" id="cdIn" placeholder="DB1…" style="min-height:90px"></textarea><div class="stack"><button class="btn tinted" id="cdGo" disabled>Zusammenführen</button></div>`,()=>{wireClose();
+    $('cdCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Code kopiert');haptic.ok()}catch(e){$('cdOut').select();try{document.execCommand('copy');toast('Code kopiert')}catch(e2){toast('Bitte Text markieren und kopieren')}}};
+    $('cdIn').addEventListener('input',()=>{$('cdGo').disabled=!/^\s*DB[01]/.test($('cdIn').value)});
+    $('cdGo').onclick=async()=>{try{const r=await ungz($('cdIn').value);let ch=mergeRemote(r);if(uiAdopt(r.UI))ch=true;ensure();store(KEY,daten);cloudDirty();closeSheet();toast(ch?'Daten zusammengeführt':'Nichts Neues im Code');renderCurrent();haptic.ok()}catch(e){toast('Code ungültig oder unvollständig');haptic.no()}}})};
+  if(sheetOpen){closeSheet();setTimeout(run,60)}else run()});
 $('cloudBtn').addEventListener('click',async()=>{if(!CS){toast(inTg?'Die Cloud-Sicherung wird von dieser Telegram-Version nicht unterstützt.':'Die Cloud-Sicherung funktioniert nur innerhalb von Telegram. Nutze bis dahin den Export.');return}
   const ok=await cloudSync();toast(ok?'Cloud-Sicherung ist aktuell':'Cloud-Sicherung fehlgeschlagen');haptic[ok?'ok':'no']()});
 document.addEventListener('visibilitychange',()=>{if(!CS)return;if(document.visibilityState==='hidden'){if(!cloud.busy){clearTimeout(cloudT);cloudPush()}}else{clearTimeout(cloudT);cloudSync()}});
