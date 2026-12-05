@@ -8110,17 +8110,19 @@ function mergeRemote(r){let ch=false;const L=r.L||{},byDe=new Map(KARTEN.map(k=>
   if(Array.isArray(r.U)&&!Array.isArray(ui.hiddenTopics)){r.U.forEach(t=>hiddenT.add(t));ui.hiddenTopics=[...hiddenT];store(UI,ui);clozeCount=null;ch=true}
   return ch}
 let cloudT=null;
-function cloudDirty(){if(!CS)return;clearTimeout(cloudT);cloudT=setTimeout(()=>cloudPush(),3000)}
-async function cloudSync(){if(!CS)return false;cloud.busy=true;renderCloudRow();let ch=false;
+function cloudDirty(){if(!CS)return;cloud.dirty=true;clearTimeout(cloudT);cloudT=setTimeout(()=>cloudSync(),3000)}
+async function cloudSync(){if(!CS||cloud.busy)return false;cloud.busy=true;renderCloudRow();let ch=false;
   try{const r=await cloudPull();if(r.err){cloud.busy=false;cloud.state='fehler';cloud.err=String(r.err);renderCloudRow();return false}
     if(r.data){ch=mergeRemote(r.data);if(uiAdopt(r.data.UI))ch=true;if(ch){ensure();store(KEY,daten)}}}
   catch(e){cloud.busy=false;cloud.state='fehler';renderCloudRow();return false}
-  cloud.busy=false;const ok=await cloudPush();if(ch){toast('Fortschritt aus der Cloud übernommen');renderCurrent()}return ok}
+  cloud.busy=false;const ok=(cloud.dirty||ch||!cloud.last)?await cloudPush():true;if(ok)cloud.dirty=false;if(ch){toast('Fortschritt aus der Cloud übernommen');renderCurrent()}return ok}
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:`vor ${Math.round(m/60)} Std.`}
 function renderCloudRow(){const el=$('cloudVal');if(!el)return;el.textContent=!CS?(inTg?'Nicht verfügbar':'Nur in Telegram'):cloud.busy?'Synchronisiert …':cloud.state==='fehler'?'Fehler':cloud.last?'Gesichert '+ago(cloud.last):'Aktiv'}
 $('cloudBtn').addEventListener('click',async()=>{if(!CS){toast(inTg?'Die Cloud-Sicherung wird von dieser Telegram-Version nicht unterstützt.':'Die Cloud-Sicherung funktioniert nur innerhalb von Telegram. Nutze bis dahin den Export.');return}
   const ok=await cloudSync();toast(ok?'Cloud-Sicherung ist aktuell':'Cloud-Sicherung fehlgeschlagen');haptic[ok?'ok':'no']()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CS&&!cloud.busy){clearTimeout(cloudT);cloudPush()}});
+document.addEventListener('visibilitychange',()=>{if(!CS)return;if(document.visibilityState==='hidden'){if(!cloud.busy){clearTimeout(cloudT);cloudPush()}}else{clearTimeout(cloudT);cloudSync()}});
+window.addEventListener('focus',()=>{if(CS&&Date.now()-(cloud.last||0)>3e4)cloudSync()});
+if(CS)setInterval(()=>{if(document.visibilityState==='visible')cloudSync()},60000);
 
 
 /* ---------- Tages-Mission ---------- */
