@@ -956,7 +956,7 @@ html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--se
 </main>
 
 <main id="view-ueben" class="view" hidden>
-  <header class="title"><div><h1>Üben</h1><p>Wähle eine Übung oder starte eine eigene Runde</p></div></header>
+  <header class="title" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><h1>Üben</h1><p>Wähle eine Übung oder starte eine eigene Runde</p></div><button class="reveal-link" type="button" id="customBtn2" style="margin:6px 0 0;flex:none">Anpassen</button></header>
   <div class="group" style="margin:0 0 4px"><button class="row" id="openGram"><span>Grammatik-Pfad</span><span class="val" id="gramVal">A1 bis B2</span><svg class="chev"><use href="#i-chev"/></svg></button></div>
   <div class="acc" style="margin-top:4px">
     <button class="acc-h" type="button"><span>Eigene Runde</span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -1009,6 +1009,7 @@ html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--se
       <button class="tile" id="openLek"><span class="t-i" style="--c1:#8e6bff;--c2:#bba3ff"><svg><use href="#i-c-lek"/></svg></span><b>Lektüre</b><small>Kurze Texte für dich</small></button>
     </div></div>
   </div>
+  <div style="text-align:center;margin:18px 0 6px"><button class="reveal-link" type="button" id="customBtn3" style="margin:0">Seite anpassen</button></div>
 </main>
 
 <main id="view-grammatik" class="view" hidden>
@@ -8052,7 +8053,7 @@ function openTilesSheet(){const h=new Set((ui&&ui.hiddenTiles)||[]),hb=new Set((
   openSheet(sheetHead('Anpassen')+'<p class="note" style="margin:0 4px 4px">Nur was eingeschaltet bleibt, erscheint auf den Seiten. Dein Lernfortschritt bleibt erhalten.</p>'+body,()=>{wireClose();
     $('sheetBody').querySelectorAll('[data-box]').forEach(c=>c.addEventListener('change',()=>{const set=new Set(ui.hiddenBoxes||[]);if(c.checked)set.delete(c.dataset.box);else set.add(c.dataset.box);ui.hiddenBoxes=[...set];store(UI,ui);haptic.tap();applyTiles()}));
     $('sheetBody').querySelectorAll('[data-tile]').forEach(c=>c.addEventListener('change',()=>{const set=new Set(ui.hiddenTiles||[]);if(c.checked)set.delete(c.dataset.tile);else set.add(c.dataset.tile);ui.hiddenTiles=[...set];store(UI,ui);haptic.tap();applyTiles()}))})}
-$('customBtn').addEventListener('click',()=>{haptic.tap();openTilesSheet()});
+['customBtn','customBtn2','customBtn3'].forEach(id=>$(id).addEventListener('click',()=>{haptic.tap();openTilesSheet()}));
 $('tilesBtn').addEventListener('click',()=>{if(sheetOpen){const prev=onSheetClose;onSheetClose=()=>{if(prev)prev();setTimeout(openTilesSheet,60)};closeSheet()}else openTilesSheet()});
 (function(){const go=()=>{if(((ui&&ui.autotrans)||'aus')!=='an')return;['infoBox','sheetBody'].forEach(id=>{document.querySelectorAll('#'+id+' .reveal-link[data-fa]').forEach(b=>b.click())})};
   const ob=new MutationObserver(()=>go());['infoBox','sheetBody'].forEach(id=>{const e=document.getElementById(id);if(e)ob.observe(e,{childList:true,subtree:true})})})();
