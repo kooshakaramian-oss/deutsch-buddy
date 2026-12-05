@@ -1079,15 +1079,19 @@ html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--se
   <div class="acc">
     <button class="acc-h" type="button"><span>Einstellungen</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden>
+      <p class="section-h" style="margin-top:6px">Aussehen</p>
       <div class="group">
         <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Klar (Telegram)</option><option value="chatgpt">Tinte</option><option value="macos">Himmel</option><option value="glow">Aurora</option><option value="wald">Wald</option><option value="wueste">Wüste</option><option value="ozean">Ozean</option><option value="sakura">Sakura</option><option value="mitternacht">Mitternacht</option><option value="terminal">Terminal</option><option value="kaffee">Kaffee</option><option value="schiefer">Schiefer</option></select></label>
         <label class="row"><span>Darstellung</span><span class="val" data-show="scheme"></span><svg class="chev"><use href="#i-chev"/></svg><select id="scheme" aria-label="Darstellung"><option value="auto" selected>Automatisch (wie Telegram)</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
-        <label class="row"><span>Schwierigkeit</span><span class="val" data-show="schwierigkeit"></span><svg class="chev"><use href="#i-chev"/></svg><select id="schwierigkeit" aria-label="Schwierigkeit"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label>
-        <label class="row"><span>Tagesziel</span><span class="val" data-show="tagesziel"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tagesziel" aria-label="Tagesziel"><option value="10">10 Aufgaben</option><option value="20" selected>20 Aufgaben</option><option value="30">30 Aufgaben</option><option value="50">50 Aufgaben</option></select></label>
         <label class="row"><span>Schrift Deutsch</span><span class="val" data-show="fontde"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontde" aria-label="Schrift Deutsch"><option value="system" selected>System</option><option value="inter">Inter (klar)</option><option value="lora">Lora (Serif)</option><option value="nunito">Nunito (rund)</option><option value="atkinson">Atkinson (gut lesbar)</option></select></label>
         <label class="row"><span>Schrift Persisch</span><span class="val" data-show="fontfa"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontfa" aria-label="Schrift Persisch"><option value="vazir" selected>Vazirmatn</option><option value="sans">Noto Sans Arabic</option><option value="naskh">Noto Naskh (Buchschrift)</option><option value="system">System (Tahoma)</option></select></label>
         <label class="row"><span>Icon-Stil</span><span class="val" data-show="iconset"></span><svg class="chev"><use href="#i-chev"/></svg><select id="iconset" aria-label="Icon-Stil"><option value="standard" selected>Standard (je Design)</option><option value="lucide">Rund · Linie</option><option value="bootstrap">Geometrisch</option><option value="remix">Kantig</option></select></label>
         <label class="row"><span>Schriftgröße</span><span class="val" data-show="fs"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fs" aria-label="Schriftgröße"><option value="1" selected>Normal</option><option value="1.08">Groß</option><option value="1.16">Sehr groß</option></select></label>
+      </div>
+      <p class="section-h">Lernen</p>
+      <div class="group">
+        <label class="row"><span>Schwierigkeit</span><span class="val" data-show="schwierigkeit"></span><svg class="chev"><use href="#i-chev"/></svg><select id="schwierigkeit" aria-label="Schwierigkeit"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label>
+        <label class="row"><span>Tagesziel</span><span class="val" data-show="tagesziel"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tagesziel" aria-label="Tagesziel"><option value="10">10 Aufgaben</option><option value="20" selected>20 Aufgaben</option><option value="30">30 Aufgaben</option><option value="50">50 Aufgaben</option></select></label>
         <label class="row"><span>Sprechtempo</span><span class="val" data-show="tempo"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tempo" aria-label="Sprechtempo"><option value="0.7">Langsam</option><option value="0.9" selected>Normal</option><option value="1.05">Schnell</option></select></label>
         <label class="row" id="autoRow" hidden><span>Automatisch vorlesen</span><input type="checkbox" class="switch" id="autoSpeak"></label>
       </div>
@@ -8025,9 +8029,9 @@ if(inTg){try{tg.ready();tg.expand()}catch(e){}
   try{tg.onEvent('themeChanged',()=>{if(((ui&&ui.scheme)||'auto')==='auto')applyScheme()})}catch(e){}
 }else{try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(((ui&&ui.scheme)||'auto')==='auto')applyScheme()})}catch(e){}}
 applyScheme();applyFs();applyFonts();applyIcons();
-(function(){const g=document.getElementById('gearBtn');if(!g)return;g.addEventListener('click',()=>{haptic.tap();const grp=document.querySelector('#view-statistik .acc:last-of-type .acc-b .group')||document.querySelector('#view-statistik .acc .acc-b .group');if(!grp)return;const home=grp.parentNode;
-  openSheet(sheetHead('Einstellungen')+'<div class="card" id="fontPrev" style="padding:14px;margin:0 0 12px"></div><div id="setHost"></div><p class="section-f" style="margin-top:10px">Änderungen werden sofort gespeichert.</p>',()=>{$('setHost').appendChild(grp);updFontPrev();wireClose()});
-  onSheetClose=()=>{home.appendChild(grp);showValues()}})})();
+(function(){const g=document.getElementById('gearBtn');if(!g)return;g.addEventListener('click',()=>{haptic.tap();const body=document.querySelector('#view-statistik .acc:last-of-type .acc-b')||document.querySelector('#view-statistik .acc .acc-b');if(!body)return;const nodes=[...body.children];
+  openSheet(sheetHead('Einstellungen')+'<div class="card" id="fontPrev" style="padding:14px;margin:0 0 12px"></div><div id="setHost"></div><p class="section-f" style="margin-top:10px">Änderungen werden sofort gespeichert.</p>',()=>{nodes.forEach(n=>$('setHost').appendChild(n));updFontPrev();wireClose()});
+  onSheetClose=()=>{nodes.forEach(n=>body.appendChild(n));showValues()}})})();
 (function(){const b=document.getElementById('schemeBtn');if(!b)return;b.addEventListener('click',()=>{const dark=document.documentElement.dataset.scheme==='dark';const v=dark?'light':'dark';ui.scheme=v;const sel=$('scheme');if(sel)sel.value=v;store(UI,ui);haptic.tap();applyScheme();showValues()})})();
 
 
