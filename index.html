@@ -243,6 +243,7 @@ button.row:active,label.row:active{background:var(--soft)}
 .hello-r{display:flex;align-items:center;gap:8px}
 .schemebtn{width:38px;height:38px;border-radius:19px;border:0;background:var(--section);color:var(--text);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px -4px rgba(0,0,0,.15);cursor:pointer}
 .schemebtn svg{width:20px;height:20px}
+.hello-r .schemebtn+.schemebtn{margin-left:2px}
 html[data-skin="glow"][data-scheme="light"]{--page:#f3f0ff;--section:#ffffff;--text:#1b1740;--hint:#6f6a9b;--sub:#6f6a9b;--link:#6a4cff;--accent:#6a4cff;--btn:#7c5cff;--btn-text:#ffffff;--head:#5a45d6;--sep:rgba(100,80,220,.16);color-scheme:light}
 html[data-skin="glow"][data-scheme="light"] body{background:radial-gradient(900px 500px at 15% -10%,rgba(124,92,255,.18),transparent 60%),radial-gradient(700px 480px at 100% 10%,rgba(0,200,255,.12),transparent 60%),var(--page)}
 .wl{display:inline;border:0;background:none;padding:0;margin:0;font:inherit;color:var(--link);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
@@ -731,7 +732,7 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 </svg>
 
 <main id="view-lernen" class="view">
-  <header class="hello"><div><p id="greet">Hallo</p><h1>Deutsch Buddy</h1></div><div class="hello-r"><button class="schemebtn" id="schemeBtn" type="button" aria-label="Dunkler Modus"><svg><use href="#i-moon"/></svg></button><div class="streak" id="streak" title="Lerntage in Folge"><svg class="flame"><use href="#i-flame"/></svg><b id="streakN" class="num">0</b></div></div></header>
+  <header class="hello"><div><p id="greet">Hallo</p><h1>Deutsch Buddy</h1></div><div class="hello-r"><button class="schemebtn" id="gearBtn" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm7.4-2.6 1.6 1.2-1.6 2.8-1.9-.7a7 7 0 0 1-1.5.9l-.3 2h-3.2l-.3-2a7 7 0 0 1-1.5-.9l-1.9.7-1.6-2.8 1.6-1.2a7 7 0 0 1 0-1.8L5.2 9.6l1.6-2.8 1.9.7a7 7 0 0 1 1.5-.9l.3-2h3.2l.3 2c.5.2 1 .5 1.5.9l1.9-.7 1.6 2.8-1.6 1.2c.1.6.1 1.2 0 1.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button class="schemebtn" id="schemeBtn" type="button" aria-label="Dunkler Modus"><svg><use href="#i-moon"/></svg></button><div class="streak" id="streak" title="Lerntage in Folge"><svg class="flame"><use href="#i-flame"/></svg><b id="streakN" class="num">0</b></div></div></header>
 
   <section class="dcard" id="missionCard">
     <div class="dc-top">
@@ -892,10 +893,12 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
     <button class="acc-h" type="button"><span>Einstellungen</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden>
       <div class="group">
-        <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Aufgeräumt (Telegram)</option><option value="chatgpt">ChatGPT</option><option value="macos">macOS</option><option value="glow">Glow</option></select></label>
+        <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Klar (Telegram)</option><option value="chatgpt">Tinte</option><option value="macos">Himmel</option><option value="glow">Aurora</option></select></label>
         <label class="row"><span>Darstellung</span><span class="val" data-show="scheme"></span><svg class="chev"><use href="#i-chev"/></svg><select id="scheme" aria-label="Darstellung"><option value="auto" selected>Automatisch (wie Telegram)</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
         <label class="row"><span>Schwierigkeit</span><span class="val" data-show="schwierigkeit"></span><svg class="chev"><use href="#i-chev"/></svg><select id="schwierigkeit" aria-label="Schwierigkeit"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label>
         <label class="row"><span>Tagesziel</span><span class="val" data-show="tagesziel"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tagesziel" aria-label="Tagesziel"><option value="10">10 Aufgaben</option><option value="20" selected>20 Aufgaben</option><option value="30">30 Aufgaben</option><option value="50">50 Aufgaben</option></select></label>
+        <label class="row"><span>Schriftgröße</span><span class="val" data-show="fs"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fs" aria-label="Schriftgröße"><option value="1" selected>Normal</option><option value="1.08">Groß</option><option value="1.16">Sehr groß</option></select></label>
+        <label class="row"><span>Sprechtempo</span><span class="val" data-show="tempo"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tempo" aria-label="Sprechtempo"><option value="0.7">Langsam</option><option value="0.9" selected>Normal</option><option value="1.05">Schnell</option></select></label>
         <label class="row" id="autoRow" hidden><span>Automatisch vorlesen</span><input type="checkbox" class="switch" id="autoSpeak"></label>
       </div>
     </div>
@@ -6877,7 +6880,7 @@ function updateRateLabels(k){document.querySelectorAll('[data-level]').forEach(b
 const STUFEN={4:{name:'Sehr sicher',tage:30},3:{name:'Gut',tage:7},2:{name:'Teilweise',tage:3},1:{name:'Nicht gewusst',tage:1}};
 
 /* ---------- UI settings ---------- */
-const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','scheme'];
+const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','scheme','fs','tempo'];
 function applyDesign(){const v=($('design')&&$('design').value)||'standard',h=document.documentElement;if(v==='standard')delete h.dataset.skin;else h.dataset.skin=v;try{const c=getComputedStyle(h).getPropertyValue('--page').trim();const m=document.querySelector('meta[name=theme-color]');if(m&&c)m.setAttribute('content',c);if(inTg&&ver('6.1')&&/^#/.test(c)){tg.setHeaderColor(c);tg.setBackgroundColor(c)}}catch(e){}}
 let ui=load(UI,{})||{};
 const hiddenT=new Set(Array.isArray(ui.hiddenTopics)?ui.hiddenTopics:[]);
@@ -6918,7 +6921,7 @@ function updateFilterInfo(){const items=filterKarten();const a=$('auswahl').valu
 SETTINGS.forEach(id=>{const s=$(id);if(ui[id]!=null&&[...s.options].some(o=>o.value===ui[id]))s.value=ui[id]});
 $('zufall').checked=!!ui.zufall;$('autoSpeak').checked=!!ui.autoSpeak;
 function persistUI(){SETTINGS.forEach(id=>ui[id]=$(id).value);ui.zufall=$('zufall').checked;ui.autoSpeak=$('autoSpeak').checked;store(UI,ui)}
-SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design'||id==='scheme'){applyScheme();applyDesign()}}));
+SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design'||id==='scheme'){applyScheme();applyDesign()}if(id==='fs')applyFs();}));
 
 /* ---------- Tabs ---------- */
 let currentTab='lernen';
@@ -6994,7 +6997,7 @@ function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)ru
 const TTS=typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined';
 function voiceOK(){try{const v=speechSynthesis.getVoices();return !v.length||v.some(x=>/^de/i.test(x.lang))}catch(e){return false}}
 const ttsClean=s=>String(s||'').replace(/\([^)]*\)/g,' ').replace(/\+\s?(a|d|g|akk|dat|gen)\b\.?/gi,' ').replace(/\//g,' oder ').replace(/\s+/g,' ').trim();
-function speak(text,rate){if(!TTS)return;const t=ttsClean(text);if(!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=rate||.9;const v=speechSynthesis.getVoices().find(x=>/^de[-_]DE/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speak(text,rate){if(!TTS)return;const t=ttsClean(text);if(!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=rate||ttsRate();const v=speechSynthesis.getVoices().find(x=>/^de[-_]DE/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 if(TTS){try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{})}catch(e){}$('autoRow').hidden=false}
 const slowBtn=t=>TTS&&t?`<button type="button" class="spk slow" data-say="${esc(t)}" data-rate="0.55" aria-label="Langsam anhören">🐢</button>`:'';
 const spkBtn=(t,cls)=>TTS&&t?`<button type="button" class="${cls||'spk'}" data-say="${esc(t)}" aria-label="Anhören"><svg><use href="#i-speaker"/></svg></button>`:'';
@@ -7607,7 +7610,7 @@ function playHoer(src){const now=Date.now();let pool=KARTEN.filter(k=>k.ex&&k.ex
   if(!pool.length){toast('Keine passenden Wörter');return}
   if(!TTS){toast('Sprachausgabe nicht verfügbar');return}
   const run=++hlRun;let i=0,paused=false;
-  const say=(t,rate)=>new Promise(res=>{if(run!==hlRun){res();return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ttsClean(t));u.lang='de-DE';u.rate=rate||.9;const v=speechSynthesis.getVoices().find(x=>/^de[-_]DE/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;u.onend=()=>res();u.onerror=()=>res();speechSynthesis.speak(u)}catch(e){res()}});
+  const say=(t,rate)=>new Promise(res=>{if(run!==hlRun){res();return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ttsClean(t));u.lang='de-DE';u.rate=rate||ttsRate();const v=speechSynthesis.getVoices().find(x=>/^de[-_]DE/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;u.onend=()=>res();u.onerror=()=>res();speechSynthesis.speak(u)}catch(e){res()}});
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const draw=()=>{const bx=$('hlBox');if(!bx){hlRun++;return}const k=pool[i],pp=P(k);bx.innerHTML=`<div class="info-de" style="font-size:24px"><b>${esc(pp.main)}</b></div><div class="info-fa" dir="rtl" style="margin:6px 0">${esc(k.fa)}</div><div class="info-de">${esc(k.ex.de)}</div><div class="num" style="color:var(--hint);margin-top:8px">${i+1} / ${pool.length}</div>`};
   const loop=async()=>{while(run===hlRun&&i<pool.length){draw();const k=pool[i];await say(P(k).main);await wait(2200);while(paused&&run===hlRun)await wait(300);if(run!==hlRun)return;await say(k.ex.de,.85);await wait(1800);while(paused&&run===hlRun)await wait(300);i++}
@@ -7816,6 +7819,8 @@ $('auditBtn').addEventListener('click',()=>{openSheet(`${sheetHead('Beispielsät
 /* ---------- Telegram integration ---------- */
 function syncBack(){if(!inTg||!ver('6.1'))return;try{(sheetOpen||!$('session').hidden)?tg.BackButton.show():tg.BackButton.hide()}catch(e){}}
 function goBack(){if(sheetOpen)closeSheet();else if(!$('session').hidden)closeSession()}
+function applyFs(){const v=parseFloat((ui&&ui.fs)||($('fs')&&$('fs').value)||1)||1;try{document.documentElement.style.zoom=v===1?'':String(v)}catch(e){}}
+function ttsRate(){const v=parseFloat((ui&&ui.tempo)||($('tempo')&&$('tempo').value)||.9);return v>0?v:.9}
 function applyScheme(){const pref=(ui&&ui.scheme)||'auto';let dark;if(pref==='dark')dark=true;else if(pref==='light')dark=false;else dark=inTg?tg.colorScheme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.scheme=dark?'dark':'light';if(pref==='auto')document.documentElement.removeAttribute('data-forced');else document.documentElement.dataset.forced=pref;const b=document.getElementById('schemeBtn');if(b){b.innerHTML='<svg><use href="#'+(dark?'i-sun':'i-moon')+'"/></svg>';b.setAttribute('aria-label',dark?'Hellen Modus einschalten':'Dunklen Modus einschalten')}try{applyDesign()}catch(e){}}
 if(inTg){try{tg.ready();tg.expand()}catch(e){}
   try{if(ver('6.1')){tg.setHeaderColor('secondary_bg_color');tg.setBackgroundColor('secondary_bg_color')}}catch(e){}
@@ -7824,7 +7829,8 @@ if(inTg){try{tg.ready();tg.expand()}catch(e){}
   try{if(ver('6.1'))tg.BackButton.onClick(goBack)}catch(e){}
   try{tg.onEvent('themeChanged',()=>{if(((ui&&ui.scheme)||'auto')==='auto')applyScheme()})}catch(e){}
 }else{try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(((ui&&ui.scheme)||'auto')==='auto')applyScheme()})}catch(e){}}
-applyScheme();
+applyScheme();applyFs();
+(function(){const g=document.getElementById('gearBtn');if(!g)return;g.addEventListener('click',()=>{haptic.tap();tab('statistik');const accs=document.querySelectorAll('#view-statistik .acc');const a=accs[accs.length-1];if(a){const h=a.querySelector('.acc-h'),bd=a.querySelector('.acc-b');bd.hidden=false;h.classList.add('open');setTimeout(()=>a.scrollIntoView({behavior:'smooth',block:'start'}),60)}})})();
 (function(){const b=document.getElementById('schemeBtn');if(!b)return;b.addEventListener('click',()=>{const dark=document.documentElement.dataset.scheme==='dark';const v=dark?'light':'dark';ui.scheme=v;const sel=$('scheme');if(sel)sel.value=v;store(UI,ui);haptic.tap();applyScheme();showValues()})})();
 
 
