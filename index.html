@@ -277,7 +277,7 @@ html[data-skin="glow"][data-scheme="light"] body{background:radial-gradient(900p
 .wkchip{display:inline-block;padding:7px 12px;border-radius:999px;border:0.5px solid var(--sep);background:transparent;color:var(--text);font-size:14px;margin:0 6px 6px 0;cursor:pointer}
 .wkchip.on{background:var(--bad-soft,rgba(255,80,80,.15));border-color:var(--bad);color:var(--bad)}
 .wkn{min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--bad-soft,rgba(255,80,80,.15));color:var(--bad);font-size:14px;display:inline-flex;align-items:center;justify-content:center}
-.tile[hidden],.acc.cat[hidden]{display:none!important}
+.tile[hidden],.acc.cat[hidden],.usr-hide{display:none!important}
 .reveal-link{margin-top:6px;font-size:14px;color:var(--link);font-weight:300}
 
 .rating{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -951,6 +951,7 @@ html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--se
   <h2 class="sec">Themen</h2>
   <div class="group"><button class="row" id="planRow"><span>Themen für heute</span><span class="val" id="planVal"></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
   <div class="topics" id="topics"></div>
+  <div style="text-align:center;margin:18px 0 6px"><button class="reveal-link" type="button" id="customBtn" style="margin:0">Seite anpassen</button></div>
 
 </main>
 
@@ -1094,7 +1095,7 @@ html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--se
         <label class="row"><span>Schwierigkeit</span><span class="val" data-show="schwierigkeit"></span><svg class="chev"><use href="#i-chev"/></svg><select id="schwierigkeit" aria-label="Schwierigkeit"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label>
         <label class="row"><span>Tagesziel</span><span class="val" data-show="tagesziel"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tagesziel" aria-label="Tagesziel"><option value="10">10 Aufgaben</option><option value="20" selected>20 Aufgaben</option><option value="30">30 Aufgaben</option><option value="50">50 Aufgaben</option></select></label>
         <label class="row"><span>Übersetzung der Sätze</span><span class="val" data-show="autotrans"></span><svg class="chev"><use href="#i-chev"/></svg><select id="autotrans" aria-label="Übersetzung der Sätze"><option value="aus" selected>Erst auf Tippen</option><option value="an">Sofort zeigen</option></select></label>
-        <button class="row" id="tilesBtn" type="button"><span>Übungen anpassen</span><span class="val" id="tilesVal"></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button class="row" id="tilesBtn" type="button"><span>Startseite und Übungen anpassen</span><span class="val" id="tilesVal"></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <label class="row"><span>Sprechtempo</span><span class="val" data-show="tempo"></span><svg class="chev"><use href="#i-chev"/></svg><select id="tempo" aria-label="Sprechtempo"><option value="0.7">Langsam</option><option value="0.9" selected>Normal</option><option value="1.05">Schnell</option></select></label>
         <label class="row" id="autoRow" hidden><span>Automatisch vorlesen</span><input type="checkbox" class="switch" id="autoSpeak"></label>
       </div>
@@ -8040,13 +8041,18 @@ applyScheme();applyFs();applyFonts();applyIcons();
 const TILE_GROUPS=[['Wörter',['openSort','openArt','openFam','openWort','openPrefix','openMinimal']],['Sätze & Grammatik',['openLuecke','openPrep','openKonj','openKoll','openSatz','openFach']],['Hören & Lesen',['openDiktat','openHoer','openScene','openLek']],['Mehr',['openFav','openHard','openFehler','openSyn','openText','openWeak','openQuick']]];
 function tileName(id){const t=document.getElementById(id);return t?t.querySelector('b').textContent.replace(/­/g,''):id}
 function tileSub(id){const t=document.getElementById(id);const sm=t&&t.querySelector('small');return sm?sm.textContent.trim():''}
-function applyTiles(){const h=new Set((ui&&ui.hiddenTiles)||[]);TILE_GROUPS.forEach(g=>g[1].forEach(id=>{const t=document.getElementById(id);if(t)t.hidden=h.has(id)}));
+const BOXES=[['weekCard','Wochenziel',()=>[$('weekCard')]],['rev','Wiederholen',()=>[$('openRev').closest('.group')]],['wotd','Wort des Tages',()=>[$('wotd')]],['themen','Themen für heute',()=>[...document.querySelectorAll('#view-lernen h2.sec'),$('planRow').closest('.group'),$('topics')]],['gram','Grammatik-Pfad (Üben)',()=>[$('openGram').closest('.group')]],['own','Eigene Runde (Üben)',()=>[document.querySelector('#view-ueben > .acc')]]];
+function applyBoxes(){const h=new Set((ui&&ui.hiddenBoxes)||[]);BOXES.forEach(([id,,get])=>{try{get().forEach(e=>{if(e)e.classList.toggle('usr-hide',h.has(id))})}catch(e){}})}
+function applyTiles(){applyBoxes();const h=new Set((ui&&ui.hiddenTiles)||[]);TILE_GROUPS.forEach(g=>g[1].forEach(id=>{const t=document.getElementById(id);if(t)t.hidden=h.has(id)}));
   document.querySelectorAll('#view-ueben .acc.cat').forEach(a=>{const ts=[...a.querySelectorAll('.tile')];a.hidden=ts.length>0&&ts.every(t=>t.hidden)});
-  const n=h.size,v=document.getElementById('tilesVal');if(v)v.textContent=n?n+' ausgeblendet':'Alle sichtbar'}
-function openTilesSheet(){const h=new Set((ui&&ui.hiddenTiles)||[]);
-  const body=TILE_GROUPS.map(([g,ids])=>`<p class="section-h" style="margin-top:14px">${esc(g)}</p><div class="group">${ids.map(id=>`<label class="row"><span>${esc(tileName(id))}<br><span style="color:var(--hint);font-size:.8em">${esc(tileSub(id).replace(/\s+/g,' ')||'')}</span></span><input type="checkbox" class="switch" data-tile="${id}"${h.has(id)?'':' checked'}></label>`).join('')}</div>`).join('');
-  openSheet(sheetHead('Übungen anpassen')+'<p class="note" style="margin:0 4px 4px">Nur die Übungen, die du eingeschaltet lässt, erscheinen unter „Üben“. Dein Lernfortschritt bleibt erhalten.</p>'+body,()=>{wireClose();
+  const n=h.size+(((ui&&ui.hiddenBoxes)||[]).length),v=document.getElementById('tilesVal');if(v)v.textContent=n?n+' ausgeblendet':'Alle sichtbar'}
+function openTilesSheet(){const h=new Set((ui&&ui.hiddenTiles)||[]),hb=new Set((ui&&ui.hiddenBoxes)||[]);
+  const boxes=`<p class="section-h" style="margin-top:14px">Kästen auf Heute und Üben</p><div class="group">${BOXES.map(([id,nm])=>`<label class="row"><span>${esc(nm)}</span><input type="checkbox" class="switch" data-box="${id}"${hb.has(id)?'':' checked'}></label>`).join('')}</div><p class="section-h" style="margin-top:20px">Übungen</p>`;
+  const body=boxes+TILE_GROUPS.map(([g,ids])=>`<p class="section-h" style="margin-top:14px">${esc(g)}</p><div class="group">${ids.map(id=>`<label class="row"><span>${esc(tileName(id))}<br><span style="color:var(--hint);font-size:.8em">${esc(tileSub(id).replace(/\s+/g,' ')||'')}</span></span><input type="checkbox" class="switch" data-tile="${id}"${h.has(id)?'':' checked'}></label>`).join('')}</div>`).join('');
+  openSheet(sheetHead('Anpassen')+'<p class="note" style="margin:0 4px 4px">Nur was eingeschaltet bleibt, erscheint auf den Seiten. Dein Lernfortschritt bleibt erhalten.</p>'+body,()=>{wireClose();
+    $('sheetBody').querySelectorAll('[data-box]').forEach(c=>c.addEventListener('change',()=>{const set=new Set(ui.hiddenBoxes||[]);if(c.checked)set.delete(c.dataset.box);else set.add(c.dataset.box);ui.hiddenBoxes=[...set];store(UI,ui);haptic.tap();applyTiles()}));
     $('sheetBody').querySelectorAll('[data-tile]').forEach(c=>c.addEventListener('change',()=>{const set=new Set(ui.hiddenTiles||[]);if(c.checked)set.delete(c.dataset.tile);else set.add(c.dataset.tile);ui.hiddenTiles=[...set];store(UI,ui);haptic.tap();applyTiles()}))})}
+$('customBtn').addEventListener('click',()=>{haptic.tap();openTilesSheet()});
 $('tilesBtn').addEventListener('click',()=>{if(sheetOpen){const prev=onSheetClose;onSheetClose=()=>{if(prev)prev();setTimeout(openTilesSheet,60)};closeSheet()}else openTilesSheet()});
 (function(){const go=()=>{if(((ui&&ui.autotrans)||'aus')!=='an')return;['infoBox','sheetBody'].forEach(id=>{document.querySelectorAll('#'+id+' .reveal-link[data-fa]').forEach(b=>b.click())})};
   const ob=new MutationObserver(()=>go());['infoBox','sheetBody'].forEach(id=>{const e=document.getElementById(id);if(e)ob.observe(e,{childList:true,subtree:true})})})();
