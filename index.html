@@ -19,6 +19,7 @@
 <script src="wortschatz-62.js"></script>
 <script src="wortschatz-glossar.js"></script>
 <script src="wortschatz-gegenstaende.js"></script>
+<script src="beispiele-challenge.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400&display=swap" rel="stylesheet">
@@ -7104,7 +7105,7 @@ function answerArt(btn){if(antwort!==null)return;const k=aktuell,main=P(k).main,
   if(pp.plural)html+=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`;
   {const rg=artikelRegel(main,k.verbOf);if(rg)html+=`<div class="info-block"><div class="info-label">Artikel-Regel</div><div class="info-de">${esc(rg)}</div></div>`}
   if(ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div></div>`;
-  html+=noteBlock(k);html+=wkBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;$('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
+  html+=noteBlock(k);html+=ex2Block(k);html+=wkBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;$('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
 $('artikelBox').addEventListener('click',e=>{const b=e.target.closest('.art-btn');if(b)answerArt(b)});
 function showLuecke(){frameTop();const c=clozeOf(aktuell);$('modusTag').textContent='Lückentext';$('frage').textContent=c.pre+'_____'+c.post;$('frage').classList.add('sent');
   $('hinweis').textContent=c.hit.toLowerCase()===c.word.toLowerCase()?'Welches Wort passt in die Lücke?':'Welches Wort passt in die Lücke? (Wähle die Grundform)';
@@ -7170,8 +7171,8 @@ function reveal(state){const k=aktuell,pp=P(k),deShown=runMode==='luecke'||runMo
   if(runMode==='wort'){const rg=artikelRegel(pp.main,k.verbOf);html+=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(pp.faShort)}</div></div>`+(rg?`<div class="info-block"><div class="info-label">Artikel-Regel</div><div class="info-de">${esc(rg)}</div></div>`:'')}
   if(runMode==='luecke'){html+=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(pp.faShort)}</div></div>`;if(ex&&ex.fa)html+=`<div class="info-block"><div class="info-label">Satz</div><button class="reveal-link" type="button" style="margin:0" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button></div>`}
   else if(runMode!=='satz'&&ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
-  html+=noteBlock(k);html+=wkBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;
-  const rl=$('infoBox').querySelector('.reveal-link');if(rl)rl.addEventListener('click',()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)});
+  html+=noteBlock(k);html+=ex2Block(k);html+=wkBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;
+  $('infoBox').querySelectorAll('.reveal-link').forEach(rl=>rl.addEventListener('click',()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)}));
   $('reveal').hidden=false;$('tippenBox').hidden=true;$('pruefen').hidden=true;$('antwortZeigen').hidden=true;$('bewertung').hidden=runMode!=='std';$('weiter').hidden=runMode==='std';if(runMode==='std')updateRateLabels(k);speakSetup(true);
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
 function rate(level){if(!aktuell||!STUFEN[level]||$('bewertung').hidden)return;const k=aktuell,now=Date.now(),sch=schedule(k,level);
@@ -7304,16 +7305,19 @@ $('sheetRoot').addEventListener('click',e=>{if(e.target===$('sheetRoot'))closeSh
 const sheetHead=(title,cls)=>`<div class="sheet-h"><h2 class="${cls||''}">${title}</h2><button class="icon-btn" data-close aria-label="Schließen"><svg><use href="#i-close"/></svg></button></div>`;
 function wireClose(){$('sheetBody').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet)}
 
+function ex2For(k){const E=window.EX2;if(!E)return null;const p=P(k),w=(k.wortart||wortartBestimmen(k)),pre=w==='Verb'?'V:':w==='Nomen'?'N:':w==='Adjektiv'?'A:':'X:';const m=String(p.main).toLowerCase().replace(/^(der|die|das)\s+/,'').replace(/^(sich|jemanden|jemandem|etwas)\s+/,'').trim();return E[pre+m]||E[pre+m.split(/[\s,(]/)[0]]||null}
+function ex2Block(k){const e=ex2For(k);if(!e)return '';return `<div class="info-block"><div class="info-label">Anspruchsvoller Satz${spkBtn(e[0])}${slowBtn(e[0])}</div><div class="info-de">${tapW(e[0])}</div>${e[1]?`<button class="reveal-link" type="button" data-fa="${esc(e[1])}">Übersetzung zeigen</button>`:''}</div>`}
 let dTrail=[],dCur=null;
 function cardLink(x){return `<button class="wl" type="button" data-open="${esc(x.de)}">${esc(P(x).main)}</button>`}
 function wordLinks(arr,sep){return arr.map(w=>{let f=null;try{f=twFind(w)[0]||null}catch(e){}return f?`<button class="wl" type="button" data-open="${esc(f.de)}">${esc(w)}</button>`:`<span class="wl off">${esc(w)}</span>`}).join(sep||', ')}
 function openDetail(k,keepTrail){if(!keepTrail)dTrail=[];dCur=k;const ex=exampleFor(k),p2=p2For(k),l=levelOf(k),sa=synOf(k),onList=!!daten.review[k.de];
   let info='';
   if(p2)info+=`<div class="info-block"><div class="info-label">Perfekt</div><div class="info-de">${esc(p2)}</div></div>`;
-  info+=famInfo(k);info+=noteBlock(k);info+=wkBlock(k);
+  info+=famInfo(k);info+=noteBlock(k);
   if(ex&&ex.de&&!NO_EX.test(ex.de))info+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
   if(sa&&sa.syn&&sa.syn.length)info+=`<div class="info-block"><div class="info-label">Synonyme</div><div class="info-de">${wordLinks(sa.syn)}</div></div>`;
   if(sa&&sa.ant&&sa.ant.length)info+=`<div class="info-block"><div class="info-label">Gegenteil</div><div class="info-de">${wordLinks(sa.ant)}</div></div>`;
+  info+=ex2Block(k);info+=wkBlock(k);
   const tags=[k.level,k.wortart,k.topic,statusName(l)+(l&&daten.due[k.de]?' · '+relDue(daten.due[k.de]):'')].filter(Boolean);
   const pp=P(k);if(pp.plural)info=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`+info;if(k.pr)info=`<div class="info-block"><div class="info-label">Präteritum</div><div class="info-de">${esc(k.pr)}</div></div>`+info;if(pp.alts.length)info=`<div class="info-block"><div class="info-label">Auch</div><div class="info-de">${esc(pp.alts.join(' · '))}</div></div>`+info;if(pp.note)info+=`<div class="info-block"><div class="info-label">Hinweis</div><div class="info-de">${esc(pp.note)}</div></div>`;
   openSheet(`${sheetHead(artHTML(pp.main)+spkBtn(pp.main))}${dTrail.length?`<button class="backlink" type="button" data-back>‹ ${esc(P(dTrail[dTrail.length-1]).main)}</button>`:''}<div class="sheet-fa">${esc(pp.faFull)}</div><div class="tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${info?`<div class="info" style="margin-top:0">${info}</div>`:''}
@@ -7322,7 +7326,7 @@ function openDetail(k,keepTrail){if(!keepTrail)dTrail=[];dCur=k;const ex=example
     $('dFav').onclick=()=>{const on=toggleFav(k.de);$('dFav').textContent=on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen';$('dFolder').textContent=folderLabel(k)};
     $('dFolder').onclick=()=>openFolderPicker(k);
     $('dFlag').onclick=()=>{if(daten.flags[k.de])delete daten.flags[k.de];else daten.flags[k.de]=Date.now();save();haptic.soft();closeSheet();toast(daten.flags[k.de]?'Markiert':'Markierung entfernt');renderCurrent()};
-    wireClose();const rl=$('sheetBody').querySelector('.reveal-link');if(rl)rl.onclick=()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)};
+    wireClose();$('sheetBody').querySelectorAll('.reveal-link').forEach(rl=>rl.onclick=()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)});
     $('dPractice').onclick=()=>{closeSheet();start({src:'single',card:k})};
     $('dList').onclick=()=>{if(daten.review[k.de]){delete daten.review[k.de];toast('Von der Liste entfernt')}else{daten.review[k.de]={de:k.de,fa:k.fa,wrong:0,level:1,due:Date.now()+864e5};daten.levels[k.de]=daten.levels[k.de]||1;daten.due[k.de]=daten.due[k.de]||Date.now()+864e5;toast('Zur Wiederholungsliste hinzugefügt')}save();haptic.tap();closeSheet();renderCurrent()};
     $('dEdit').onclick=()=>openEditor(k)})}
@@ -8001,7 +8005,7 @@ function answerPrep(btn){if(antwort!==null)return;const it=aktuell.p,ok=btn.data
   $('hinweis').hidden=true;const at=$('antwortText');setText(at,it.verb+' '+it.prep+' +'+it.cs,null);at.hidden=false;
   const r=$('ergebnis');r.className='result '+(ok?'ok':'no');r.innerHTML=ok?'<svg><use href="#i-ok"/></svg>Richtig'+(combo>=3?` <span class="combo">· ${combo} in Folge</span>`:''):'<svg><use href="#i-no"/></svg>Leider falsch – richtig ist <b>'+esc(prepCombo(it.prep,it.cs))+'</b>';r.hidden=false;
   $('infoBox').innerHTML=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(it.fa)}</div></div><div class="info-block"><div class="info-label">Satz</div><button class="reveal-link" type="button" style="margin:0" data-fa="${esc(it.exFa)}">Übersetzung zeigen</button></div>`;$('infoBox').hidden=false;
-  const rl=$('infoBox').querySelector('.reveal-link');if(rl)rl.addEventListener('click',()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)});
+  $('infoBox').querySelectorAll('.reveal-link').forEach(rl=>rl.addEventListener('click',()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)}));
   $('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
 $('openPrep').addEventListener('click',()=>start({src:'prep'}));
 
