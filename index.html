@@ -22,9 +22,8 @@
 <script src="beispiele-challenge.js"></script>
 <script src="beispiele-besser.js"></script>
 <script src="icon-sets.js"></script>
-<script src="https://telegram.org/js/telegram-web-app.js?59"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400&display=swap" rel="stylesheet">
+<script>/* Telegram-Skript nur laden, wenn die App wirklich in Telegram startet; als normale Web-App kommt kein externer Request */
+try{if(/tgWebApp/.test(location.hash)||sessionStorage.getItem("__telegram__initParams")||/Telegram/i.test(navigator.userAgent))document.write('<script src="https://telegram.org/js/telegram-web-app.js?59"><\/script>')}catch(e){}</script>
 <style>
 @font-face{font-family:"DB Vazirmatn";src:url(font-vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"DB Noto Sans Arabic";src:url(font-notosans-ar.woff2) format("woff2");font-weight:400;font-display:swap}
