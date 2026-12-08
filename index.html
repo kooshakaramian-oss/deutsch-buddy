@@ -1087,7 +1087,6 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
       <p class="section-h" style="margin-top:6px">Aussehen</p>
       <div class="group">
         <label class="row"><span>Sprache der Oberfläche</span><span class="val" data-show="uilang"></span><svg class="chev"><use href="#i-chev"/></svg><select id="uilang" aria-label="Sprache der Oberfläche"><option value="de" selected>Deutsch</option><option value="fa">فارسی</option></select></label>
-        <button class="row" type="button" id="onbBtn"><span>Einführung ansehen</span><svg class="chev"><use href="#i-chev"/></svg></button>
         <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Klar (Telegram)</option><option value="chatgpt">Tinte</option><option value="macos">Himmel</option><option value="glow">Aurora</option><option value="wald">Wald</option><option value="wueste">Wüste</option><option value="ozean">Ozean</option><option value="sakura">Sakura</option><option value="mitternacht">Mitternacht</option><option value="terminal">Terminal</option><option value="kaffee">Kaffee</option><option value="schiefer">Schiefer</option></select></label>
         <label class="row"><span>Darstellung</span><span class="val" data-show="scheme"></span><svg class="chev"><use href="#i-chev"/></svg><select id="scheme" aria-label="Darstellung"><option value="auto" selected>Automatisch (wie Telegram)</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
         <label class="row"><span>Schrift Deutsch</span><span class="val" data-show="fontde"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontde" aria-label="Schrift Deutsch"><option value="system" selected>System</option><option value="inter">Inter (klar)</option><option value="lora">Lora (Serif)</option><option value="nunito">Nunito (rund)</option><option value="atkinson">Atkinson (gut lesbar)</option></select></label>
@@ -7545,27 +7544,6 @@ function favReadSheet(sel){const items=favItems(sel).sort((a,b)=>P(a).main.local
         try{const u=new SpeechSynthesisUtterance(ttsClean(P(items[i]).main));u.lang='de-DE';u.rate=ttsRate();const v=speechSynthesis.getVoices().find(x=>/^de[-_]DE/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;u.onend=()=>setTimeout(()=>next(i+1),900);u.onerror=()=>{favPlay=0};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){favPlay=0}};
       next(0)}})}
 
-/* ---------- Einführung (erster Start) ---------- */
-const ONB_KEY='deutschBuddyOnb_v1';
-const ONB={de:{h:['Willkommen','So lernst du','Gut zu wissen'],
- p:[['Deutsch Buddy hilft dir, deutsche Wörter zu lernen und zu behalten – mit Wiederholung genau dann, wenn du sie vergessen würdest.'],
-  ['Heute: kurze Runde mit Wiederholung und neuen Wörtern.','Üben: Karteikarten, Quiz, Lückentext, Artikel und mehr.','Wörter: alles durchsuchen, Favoriten sammeln, eigene Wörter hinzufügen.'],
-  ['Tippe bei einem Wort auf den Stern, um es in Ordnern zu sammeln.','In den Einstellungen findest du Sprache, Design, Schrift und Tagesziel.','Dein Fortschritt liegt auf diesem Gerät. Mach ab und zu eine Sicherung (Fortschritt → Daten).']],
- next:'Weiter',go:'Los geht’s',skip:'Überspringen'},
- fa:{h:['خوش اومدی','این‌طوری یاد می‌گیری','خوبه بدونی'],
- p:[['دویچ بادی کمکت می‌کنه واژه‌های آلمانی رو یاد بگیری و یادت بمونه؛ مرور درست وقتی میاد که داری فراموششون می‌کنی.'],
-  ['امروز: یه دور کوتاه با مرور و واژه‌های جدید.','تمرین: فلش‌کارت، کوییز، جای‌خالی، آرتیکل و بیشتر.','واژه‌ها: جستجو، جمع‌کردن علاقه‌مندی‌ها و افزودن واژه‌ی خودت.'],
-  ['روی ستاره‌ی یه واژه بزن تا توی پوشه‌ها جمعش کنی.','توی تنظیمات زبان، طرح، قلم و هدف روزانه رو پیدا می‌کنی.','پیشرفتت روی همین دستگاهه. گاهی پشتیبان بگیر (پیشرفت ← داده‌ها).']],
- next:'بعدی',go:'شروع کنیم',skip:'رد کردن'}};
-function openOnboarding(first){let step=first?-1:0;const lang=()=>($('uilang').value==='fa'?'fa':'de');
-  const done=()=>{try{localStorage.setItem(ONB_KEY,'1')}catch(e){}closeSheet()};
-  const draw=()=>{const L=ONB[lang()];
-    if(step<0){openSheet(`<div style="text-align:center;padding:10px 4px 4px"><h2 style="margin:6px 0 4px">Deutsch Buddy</h2><p class="note" style="margin:0 0 16px">Sprache der Oberfläche · زبان رابط</p><div class="stack"><button class="btn primary" data-l="de">Deutsch</button><button class="btn tinted" data-l="fa">فارسی</button></div></div>`,()=>{onSheetClose=null;$('sheetBody').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{$('uilang').value=b.dataset.l;persistUI();showValues();applyUiLang(b.dataset.l);step=0;draw()})});return}
-    const last=step===2;openSheet(`<div style="padding:6px 4px 2px"><h2 style="margin:4px 0 10px">${L.h[step]}</h2>${L.p[step].map(t=>`<p style="margin:0 0 10px;line-height:1.5">${t}</p>`).join('')}<div class="stack" style="margin-top:14px"><button class="btn primary" id="onbNext">${last?L.go:L.next}</button>${last?'':`<button class="btn plain" id="onbSkip">${L.skip}</button>`}</div></div>`,()=>{onSheetClose=()=>{try{localStorage.setItem(ONB_KEY,'1')}catch(e){}};
-      $('onbNext').onclick=()=>{if(last)done();else{step++;draw()}};const sk=$('onbSkip');if(sk)sk.onclick=done})};
-  draw()}
-$('onbBtn').addEventListener('click',()=>{try{$('settingsBtn')&&0}catch(e){}openOnboarding(false)});
-setTimeout(()=>{try{if(navigator.webdriver&&location.hash!=='#onb')return;if(!localStorage.getItem(ONB_KEY)){const used=Object.keys(daten.levels||{}).length||Object.keys(daten.favs||{}).length||(daten.stats&&daten.stats.sessions);if(used){localStorage.setItem(ONB_KEY,'1')}else openOnboarding(true)}}catch(e){}},900);
 $('openFavHub').addEventListener('click',()=>{haptic.tap();openFavHub('alle')});
 /* antippbare Wörter in Beispielsätzen */
 const WRE=/[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
