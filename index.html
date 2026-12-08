@@ -7096,6 +7096,9 @@ const TGROUPS=[
 ['Wohnen & Haushalt',t=>/Haushalt|Wohn|Bad|Möbel|Wäsche/.test(t),'#a66cff'],
 ['Allgemeiner Alltag',t=>true,'#8e99a8']];
 const groupOf=t=>TGROUPS.findIndex(g=>g[1](t));
+let smallT=new Set();const SMALLN=15;
+function calcSmall(by){smallT=new Set(Object.keys(by).filter(t=>(typeof by[t]==='number'?by[t]:by[t].n)<SMALLN))}
+
 const tLabel=t=>{const m=t.match(/^(Basis|Alltag|Wortschatz|Bau|Arbeit|Technik): (.+)$/);if(m&&m[1]!=='Bau'&&m[1]!=='Basis'||m&&!/^(Verben|Adjektive|Sprechen)/.test(m[2])){if(KARTEN.some(k=>k.topic===m[2]))return m[2]+' ('+m[1]+')'}
   if(t==='Basis: Verben')return'Verben (Basis)';if(t==='Bau: Verben')return'Bau-Verben';if(t==='Basis: Adjektive')return'Adjektive (Basis)';return t.replace(/^(Basis|Alltag|Wortschatz|Bau|Arbeit|Technik): /,'').replace(/^Sprechen: /,'').replace(/^Sprechen im Alltag$/,'Im Alltag')};
 const vis=k=>!hiddenT.has(k.topic);
@@ -7125,15 +7128,15 @@ function opts(sel,list,cur){sel.innerHTML='';list.forEach(([v,t])=>{const o=docu
 function buildFilterOptions(){
   const count=(f)=>{const m={};KARTEN.forEach(k=>{const v=f(k);m[v]=(m[v]||0)+1});return m};
   const topics=count(k=>k.topic);
-  {const sel=$('filterThema'),cur=ui.filterThema||sel.value,byG={};Object.keys(topics).forEach(t=>(byG[groupOf(t)]||=[]).push(t));
+  {const sel=$('filterThema'),cur=ui.filterThema||sel.value,byG={};calcSmall(topics);Object.keys(topics).forEach(t=>(byG[groupOf(t)]||=[]).push(t));
     sel.innerHTML='';const add=(par,v,tx)=>{const o=document.createElement('option');o.value=v;o.textContent=tx;par.append(o)};
     add(sel,'alle',hiddenT.size?'Alle aktiven Themen':'Alle Themen');
-    TGROUPS.forEach((g,i)=>{const ts=byG[i];if(!ts)return;const og=document.createElement('optgroup');og.label=g[0];const n=ts.reduce((a,t)=>a+topics[t],0);add(og,'g:'+i,`Alle: ${g[0]} (${n})`);ts.sort((a,b)=>tLabel(a).localeCompare(tLabel(b),'de')).forEach(t=>add(og,t,`${tLabel(t)} (${topics[t]})`));sel.append(og)});
+    TGROUPS.forEach((g,i)=>{const ts=byG[i];if(!ts)return;const og=document.createElement('optgroup');og.label=g[0];const n=ts.reduce((a,t)=>a+topics[t],0);add(og,'g:'+i,`Alle: ${g[0]} (${n})`);ts.filter(t=>!smallT.has(t)).sort((a,b)=>tLabel(a).localeCompare(tLabel(b),'de')).forEach(t=>add(og,t,`${tLabel(t)} (${topics[t]})`));const sm=ts.filter(t=>smallT.has(t));if(sm.length)add(og,'m:'+i,`Weitere kleine Themen (${sm.reduce((a,t)=>a+topics[t],0)})`);sel.append(og)});
     sel.value=[...sel.options].some(o=>o.value===cur)?cur:'alle'}
   const wa=count(k=>k.wortart);const WA=[['Nomen','Nomen'],['Verb','Verben'],['Adjektiv','Adjektive'],['Adverb','Adverbien'],['Ausdruck','Ausdrücke'],['Präposition','Präpositionen'],['Pronomen','Pronomen'],['Konjunktion','Konjunktionen'],['Partikel','Sonstige']];
   opts($('filterWortart'),[['alle','Alle Wortarten'],...WA.filter(([v])=>wa[v]).map(([v,t])=>[v,`${t} (${wa[v]})`])],ui.filterWortart||'alle');
 }
-function filterKarten(){const t=$('filterThema').value,n=$('filterNiveau').value,w=$('filterWortart').value;return KARTEN.filter(k=>(t==='alle'?vis(k):t.startsWith('g:')?groupOf(k.topic)===+t.slice(2):k.topic===t)&&(n==='alle'||k.level===n)&&(w==='alle'||k.wortart===w))}
+function filterKarten(){const t=$('filterThema').value,n=$('filterNiveau').value,w=$('filterWortart').value;return KARTEN.filter(k=>(t==='alle'?vis(k):t.startsWith('g:')?groupOf(k.topic)===+t.slice(2):t.startsWith('m:')?(smallT.has(k.topic)&&groupOf(k.topic)===+t.slice(2)):k.topic===t)&&(n==='alle'||k.level===n)&&(w==='alle'||k.wortart===w))}
 function showValues(){document.querySelectorAll('[data-show]').forEach(el=>{const s=$(el.dataset.show);const o=s.options[s.selectedIndex];el.textContent=o?o.textContent.replace(/\s\(\d+\)$/,'').replace('Persisch → Deutsch','FA → DE').replace('Deutsch → Persisch','DE → FA'):''})}
 function updateFilterInfo(){const items=filterKarten();const a=$('auswahl').value,now=Date.now();let pool=a==='neu'?items.filter(k=>!daten.levels[k.de]):a==='faellig'?items.filter(k=>daten.due[k.de]&&daten.due[k.de]<=now):items;$('filterAnzahl').textContent=`${fmt(pool.length)} von ${fmt(items.length)} passenden Wörtern verfügbar.`;$('start').disabled=!pool.length}
 SETTINGS.forEach(id=>{const s=$(id);if(ui[id]!=null&&[...s.options].some(o=>o.value===ui[id]))s.value=ui[id]});
@@ -7634,9 +7637,11 @@ $('openScene').addEventListener('click',openScene);
 /* ---------- Tagesplan: Themen per Tick auswählen ---------- */
 function startTopic(v){$('filterThema').value=v;if($('auswahl').value==='faellig')$('auswahl').value='neu';persistUI();showValues();updateFilterInfo();
   const pool=filterKarten().filter(k=>$('auswahl').value!=='neu'||!daten.levels[k.de]);if(!pool.length){$('auswahl').value='alle';persistUI();showValues()}start({src:'custom'})}
-function openGroup(i){const g=TGROUPS[i],by={};KARTEN.forEach(k=>{if(groupOf(k.topic)!==i)return;const o=(by[k.topic]||=({n:0,ok:0}));o.n++;if((daten.levels[k.de]||0)>=3)o.ok++});
-  const ts=Object.keys(by).sort((a,b)=>tLabel(a).localeCompare(tLabel(b),'de')),N=ts.reduce((a,t)=>a+by[t].n,0);
-  openSheet(`${sheetHead(esc(g[0]))}<div class="group"><button class="row" data-v="g:${i}"><span><b>Alles hier üben</b> <small class="num" style="color:var(--hint)">${fmt(N)}</small></span><svg class="chev"><use href="#i-chev"/></svg></button></div><div class="group" style="margin-top:12px">${ts.map(t=>`<button class="row${hiddenT.has(t)?' off':''}" data-v="${esc(t)}"><span>${esc(tLabel(t))} <small class="num" style="color:var(--hint)">${fmt(by[t].n)}${by[t].ok?' · '+fmt(by[t].ok)+' gelernt':''}</small></span><svg class="chev"><use href="#i-chev"/></svg></button>`).join('')}</div>`,()=>{$('sheetBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;closeSheet();startTopic(v)})})}
+function openGroup(i){const g=TGROUPS[i],by={},all={};KARTEN.forEach(k=>{all[k.topic]=(all[k.topic]||0)+1;if(groupOf(k.topic)!==i)return;const o=(by[k.topic]||=({n:0,ok:0}));o.n++;if((daten.levels[k.de]||0)>=3)o.ok++});
+  calcSmall(all);
+  const all2=Object.keys(by),big=all2.filter(t=>!smallT.has(t)).sort((a,b)=>tLabel(a).localeCompare(tLabel(b),'de')),sm=all2.filter(t=>smallT.has(t)),N=all2.reduce((a,t)=>a+by[t].n,0),SN=sm.reduce((a,t)=>a+by[t].n,0);
+  const row=(v,lab,o,off)=>`<button class="row${off?' off':''}" data-v="${esc(v)}"><span>${lab} <small class="num" style="color:var(--hint)">${fmt(o.n)}${o.ok?' · '+fmt(o.ok)+' gelernt':''}</small></span><svg class="chev"><use href="#i-chev"/></svg></button>`;
+  openSheet(`${sheetHead(esc(g[0]))}<div class="group"><button class="row" data-v="g:${i}"><span><b>Alles hier üben</b> <small class="num" style="color:var(--hint)">${fmt(N)}</small></span><svg class="chev"><use href="#i-chev"/></svg></button></div><div class="group" style="margin-top:12px">${big.map(t=>row(t,esc(tLabel(t)),by[t],hiddenT.has(t))).join('')}${sm.length?row('m:'+i,'Weitere kleine Themen',{n:SN,ok:sm.reduce((a,t)=>a+by[t].ok,0)}):''}</div>`,()=>{$('sheetBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;closeSheet();startTopic(v)})})}
 function planSummary(){const act=KARTEN.filter(vis),now=Date.now(),topics=new Set(KARTEN.map(k=>k.topic));let on=0;topics.forEach(t=>{if(!hiddenT.has(t))on++});
   return {on,total:topics.size,words:act.length,due:act.filter(k=>daten.due[k.de]&&daten.due[k.de]<=now).length}}
 function openPlan(){
