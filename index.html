@@ -956,7 +956,7 @@ html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--se
 
 <main id="view-ueben" class="view" hidden>
   <header class="title" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><h1>Üben</h1><p>Wähle eine Übung oder starte eine eigene Runde</p></div><button class="reveal-link" type="button" id="customBtn2" style="margin:6px 0 0;flex:none">Anpassen</button></header>
-  <div class="group" style="margin:0 0 4px"><button class="row" id="openGram"><span>Grammatik-Pfad</span><span class="val" id="gramVal">A1 bis B2</span><svg class="chev"><use href="#i-chev"/></svg></button></div>
+  <div class="group" style="margin:0 0 4px"><button class="row" id="openGram"><span>Grammatik-Pfad</span><span class="val" id="gramVal">A1 bis B2</span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" id="openFavHub"><span>Favoriten</span><span class="val" id="favHubVal"></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
   <div class="acc" style="margin-top:4px">
     <button class="acc-h" type="button"><span>Eigene Runde</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden>
@@ -7201,7 +7201,7 @@ function closeSession(){$('session').hidden=true;document.body.style.overflow=''
 function renderCurrent(){const y=window.scrollY;tab(currentTab,true);window.scrollTo(0,y)}
 const front=k=>dir==='fa-de'?P(k).faShort:P(k).main, back=k=>dir==='fa-de'?P(k).main:P(k).faShort;
 function setText(el,txt,html){el.classList.toggle('fa',isFa(txt));if(html)el.innerHTML=html;else el.textContent=txt;el.dir=isFa(txt)?'rtl':'ltr'}
-function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
+function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=(lastOpts&&lastOpts.modus)||$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
   $('zaehler').textContent=`${pos+1} / ${stapel.length}`;$('balken').style.width=(pos/stapel.length*100)+'%';
   const am=P(aktuell).main.match(/^(der|die|das)\s/i);$('flash').dataset.art=am?am[1].toLowerCase():'';$('flash').classList.remove('flip');const f=front(aktuell);setText($('frage'),f,dir==='de-fa'?artHTML(f):null);
   $('modusTag').textContent={quiz:'Auswahl',tippen:'Eintippen',karte:'Karteikarte'}[modusAktuell];
@@ -7434,7 +7434,7 @@ const isFav=k=>!!(k&&daten.favs[k.de]);
 function favStar(k){const on=isFav(k);return `<span class="row-star${on?' on':''}" role="button" tabindex="0" data-fav="${esc(k.de)}" aria-pressed="${on}" aria-label="${on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}"><svg><use href="#${on?'i-star-on':'i-star'}"/></svg></span>`}
 function favCount(){return Object.keys(daten.favs).filter(de=>KARTEN.some(k=>k.de===de)).length}
 function updateFavBtn(){const b=$('sFav');if(!b)return;const on=isFav(aktuell);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen');const u=b.querySelector('use');if(u)u.setAttribute('href',on?'#i-star-on':'#i-star')}
-function updateFavVal(){const n=favCount(),el=$('favVal');if(el)el.textContent=n?fmt(n)+(n===1?' Wort':' Wörter'):'Stern setzen'}
+function updateFavVal(){const n=favCount(),el=$('favVal'),h=$('favHubVal');if(h)h.textContent=n?fmt(n)+(n===1?' Wort':' Wörter'):'Stern setzen';if(el)el.textContent=n?fmt(n)+(n===1?' Wort':' Wörter'):'Stern setzen'}
 function toggleFav(de){const k=KARTEN.find(x=>x.de===de);if(!k)return false;if(daten.favs[de]){delete daten.favs[de];toast('Aus Favoriten entfernt')}else{daten.favs[de]=Date.now();toast('Zu Favoriten hinzugefügt')}
   save();haptic.soft();updateFavBtn();updateFavVal();
   document.querySelectorAll('[data-fav]').forEach(el=>{if(el.dataset.fav!==de)return;const on=!!daten.favs[de];el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on));el.setAttribute('aria-label',on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen');const u=el.querySelector('use');if(u)u.setAttribute('href',on?'#i-star-on':'#i-star')});
@@ -7508,6 +7508,37 @@ function openFolderPicker(k){const cur=daten.ffold[k.de]||'';
 function manageFolders(){openSheet(`${sheetHead('Ordner verwalten')}<div class="group">${daten.folders.map(f=>`<div class="field" style="display:flex;gap:8px;align-items:center"><input data-fn="${esc(f.id)}" maxlength="30" value="${esc(f.name)}" style="flex:1"><button class="btn tinted small" type="button" data-fd="${esc(f.id)}" style="color:var(--danger)">Löschen</button></div>`).join('')}</div><div class="stack" style="margin-top:12px"><button class="btn primary" id="mfSave">Speichern</button></div><p class="note">Beim Löschen eines Ordners bleiben die Wörter in den Favoriten.</p>`,()=>{wireClose();
   $('mfSave').onclick=()=>{$('sheetBody').querySelectorAll('[data-fn]').forEach(i=>{const f=daten.folders.find(x=>x.id===i.dataset.fn);const n=i.value.trim();if(f&&n)f.name=n.slice(0,30)});save();closeSheet();toast('Gespeichert');renderWords(false)};
   $('sheetBody').querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{const id=b.dataset.fd;if(!await ask(`Ordner „${folderName(id)}“ löschen? Die Wörter bleiben in den Favoriten.`))return;daten.folders=daten.folders.filter(f=>f.id!==id);Object.keys(daten.ffold).forEach(de=>{if(daten.ffold[de]===id)delete daten.ffold[de]});if(favFolder===id)favFolder='alle';save();closeSheet();toast('Ordner gelöscht');renderWords(true)})})}
+
+/* ---------- Favoriten-Hub (Üben) ---------- */
+let favPlay=0;
+function favItems(sel){return KARTEN.filter(k=>{if(!daten.favs[k.de])return false;if(sel==='alle')return true;if(sel==='none')return !daten.ffold[k.de]||!folderName(daten.ffold[k.de]);return daten.ffold[k.de]===sel})}
+function openFavHub(sel){sel=sel||'alle';if(sel!=='alle'&&sel!=='none'&&!folderName(sel))sel='alle';
+  const items=favItems(sel),n=items.length,nCl=items.filter(k=>clozeOf(k)).length,nArt=items.filter(k=>ART_RE.test(P(k).main)).length;
+  const chip=(v,t,c)=>`<button class="chip" data-hf="${esc(v)}" aria-pressed="${v===sel}">${esc(t)}<small class="num">${fmt(c)}</small></button>`;
+  const row=(id,t,sub,dis)=>`<button class="row" data-hm="${id}"${dis?' disabled style="opacity:.45"':''}><span>${t} <small class="num" style="color:var(--hint)">${sub||''}</small></span><svg class="chev"><use href="#i-chev"/></svg></button>`;
+  openSheet(`${sheetHead('Favoriten')}<div class="chips" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px">${chip('alle','Alle',favItems('alle').length)}${daten.folders.map(f=>chip(f.id,f.name,favItems(f.id).length)).join('')}${chip('none','Ohne Ordner',favItems('none').length)}</div>
+  ${n?`<div class="group">${row('karte','Karteikarten','umdrehen &amp; bewerten')}${row('quiz','Quiz','Auswahl')}${row('tippen','Eintippen','')}${row('luecke','Lückentext',nCl?fmt(nCl)+' Sätze':'keine Sätze',!nCl)}${row('artikel','Artikel',nArt?fmt(nArt)+' Nomen':'keine Nomen',!nArt)}</div>
+  <div class="group" style="margin-top:12px">${row('lesen','Lesen &amp; Vorlesen','Liste mit Ton')}${row('liste','In Wörter öffnen','ansehen &amp; sortieren')}</div>`:`<p class="note" style="margin:0 4px 12px">${favCount()?'In diesem Ordner sind noch keine Wörter.':'Noch keine Favoriten. Tippe bei einem Wort auf den Stern, dann kannst du ihn hier in Ordnern sortieren und üben.'}</p>`}
+  <div class="group" style="margin-top:12px"><button class="row" data-hm="neu"><span>Neuer Ordner</span><svg class="chev"><use href="#i-chev"/></svg></button>${daten.folders.length?'<button class="row" data-hm="verw"><span>Ordner umbenennen / löschen</span><svg class="chev"><use href="#i-chev"/></svg></button>':''}</div>
+  <p class="note" style="margin:10px 4px 0">Ein Wort einem Ordner zuweisen: Wort öffnen und auf den Ordner-Knopf tippen.</p>`,()=>{wireClose();
+    $('sheetBody').querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>openFavHub(b.dataset.hf));
+    $('sheetBody').querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{const m=b.dataset.hm;
+      if(m==='neu')return newFolderSheet(null);if(m==='verw')return manageFolders();
+      if(m==='lesen')return favReadSheet(sel);
+      if(m==='liste'){closeSheet();wordFilter='fav';favFolder=sel;$('suche').value='';tab('woerter');return}
+      closeSheet();
+      if(m==='karte'||m==='quiz'||m==='tippen')start({src:'pool',pool:mischen(items),modus:m});
+      else if(m==='luecke')start({src:'pool',pool:mischen(items.filter(k=>clozeOf(k))),mode:'luecke'});
+      else if(m==='artikel')start({src:'pool',pool:mischen(items.filter(k=>ART_RE.test(P(k).main))),mode:'artikel'})})})}
+function favReadSheet(sel){const items=favItems(sel).sort((a,b)=>P(a).main.localeCompare(P(b).main,'de'));favPlay=0;
+  openSheet(`${sheetHead('Lesen &amp; Vorlesen')}${TTS&&items.length?'<div class="stack" style="margin-bottom:12px"><button class="btn tinted" id="frAll">▶ Alle vorlesen</button></div>':''}<div class="group">${items.map(k=>{const p=P(k);return `<div class="row" style="align-items:center"><span class="w-text" style="flex:1"><b>${esc(p.main)}</b><small style="display:block;color:var(--hint)" dir="auto">${esc(k.fa||'')}</small></span>${spkBtn(p.main)}</div>`}).join('')}</div>`,()=>{wireClose();
+    onSheetClose=()=>{favPlay=0;try{speechSynthesis.cancel()}catch(e){}};
+    const btn=$('frAll');if(btn)btn.onclick=()=>{if(favPlay){favPlay=0;speechSynthesis.cancel();btn.textContent='▶ Alle vorlesen';return}
+      const my=favPlay=Date.now();btn.textContent='■ Stopp';
+      const next=i=>{if(favPlay!==my)return;if(i>=items.length){favPlay=0;btn.textContent='▶ Alle vorlesen';return}
+        try{const u=new SpeechSynthesisUtterance(ttsClean(P(items[i]).main));u.lang='de-DE';u.rate=ttsRate();const v=speechSynthesis.getVoices().find(x=>/^de[-_]DE/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;u.onend=()=>setTimeout(()=>next(i+1),900);u.onerror=()=>{favPlay=0};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){favPlay=0}};
+      next(0)}})}
+$('openFavHub').addEventListener('click',()=>{haptic.tap();openFavHub('alle')});
 /* antippbare Wörter in Beispielsätzen */
 const WRE=/[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
 function tapW(s){s=String(s||'');let o='',i=0,m;WRE.lastIndex=0;while((m=WRE.exec(s))){o+=esc(s.slice(i,m.index))+(m[0].length>1?`<span class="tw" role="button" tabindex="0" data-tw="${esc(m[0])}">${esc(m[0])}</span>`:esc(m[0]));i=m.index+m[0].length}return o+esc(s.slice(i))}
