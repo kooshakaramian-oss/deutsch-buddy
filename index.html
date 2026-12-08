@@ -7083,6 +7083,21 @@ const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','
 function applyDesign(){const v=($('design')&&$('design').value)||'standard',h=document.documentElement;if(v==='standard')delete h.dataset.skin;else h.dataset.skin=v;try{const c=getComputedStyle(h).getPropertyValue('--page').trim();const m=document.querySelector('meta[name=theme-color]');if(m&&c)m.setAttribute('content',c);if(inTg&&ver('6.1')&&/^#/.test(c)){tg.setHeaderColor(c);tg.setBackgroundColor(c)}}catch(e){}}
 let ui=load(UI,{})||{};
 const hiddenT=new Set(Array.isArray(ui.hiddenTopics)?ui.hiddenTopics:[]);
+const TGROUPS=[
+['Verben & Wortbildung',t=>/verben|^Wortbildung/i.test(t),'#fd79a8'],
+['Bauwesen & Technik',t=>/^(Bau|Fachwortschatz|Technik|Basis: Bau|Basis: Praktisch|Basis: Büro & Technik|Basis: Technik|Arbeit: Schutz)/.test(t),'#e8943a'],
+['Sprechen & Redemittel',t=>/Sprechen|Redemittel/.test(t),'#ff9f43'],
+['Funktionswörter, Adjektive & Zeit',t=>/Funktionswörter|Adjektive|Zeit/.test(t),'#7c6cf0'],
+['Gesellschaft, Medien & Natur',t=>/Gesellschaft|Medien|Natur|Umwelt|Politik|Länder/.test(t),'#20bf6b'],
+['Studium, Arbeit, Geld & Behörden',t=>/Uni|Studium|Bildung|Arbeit|Beruf|Behörde|Ämter|Post|Recht|Geld|Bank|Schule|Büro/.test(t),'#5b8def'],
+['Körper, Gesundheit & Gefühle',t=>/Körper|Gesundheit|Arzt|Gefühle|Charakter|Persönlichkeit/.test(t),'#ff6b81'],
+['Menschen, Freizeit & Unterwegs',t=>/Familie|Menschen|Freunde|Beziehung|Freizeit|Mobilität|Reisen|Unterwegs|Stadt|Fahrrad|Kommunikation/.test(t),'#2bb5c4'],
+['Essen, Kleidung & Einkaufen',t=>/Küche|Essen|Restaurant|Einkaufen|Kleidung|Geschirr/.test(t),'#d98a2b'],
+['Wohnen & Haushalt',t=>/Haushalt|Wohn|Bad|Möbel|Wäsche/.test(t),'#a66cff'],
+['Allgemeiner Alltag',t=>true,'#8e99a8']];
+const groupOf=t=>TGROUPS.findIndex(g=>g[1](t));
+const tLabel=t=>{const m=t.match(/^(Basis|Alltag|Wortschatz|Bau|Arbeit|Technik): (.+)$/);if(m&&m[1]!=='Bau'&&m[1]!=='Basis'||m&&!/^(Verben|Adjektive|Sprechen)/.test(m[2])){if(KARTEN.some(k=>k.topic===m[2]))return m[2]+' ('+m[1]+')'}
+  if(t==='Basis: Verben')return'Verben (Basis)';if(t==='Bau: Verben')return'Bau-Verben';if(t==='Basis: Adjektive')return'Adjektive (Basis)';return t.replace(/^(Basis|Alltag|Wortschatz|Bau|Arbeit|Technik): /,'').replace(/^Sprechen: /,'').replace(/^Sprechen im Alltag$/,'Im Alltag')};
 const vis=k=>!hiddenT.has(k.topic);
 
 /* ---------- Helpers ---------- */
@@ -7110,11 +7125,15 @@ function opts(sel,list,cur){sel.innerHTML='';list.forEach(([v,t])=>{const o=docu
 function buildFilterOptions(){
   const count=(f)=>{const m={};KARTEN.forEach(k=>{const v=f(k);m[v]=(m[v]||0)+1});return m};
   const topics=count(k=>k.topic);
-  opts($('filterThema'),[['alle',hiddenT.size?'Alle aktiven Themen':'Alle Themen'],...Object.keys(topics).sort((a,b)=>a.localeCompare(b,'de')).map(t=>[t,`${t} (${topics[t]})`])],ui.filterThema||$('filterThema').value);
+  {const sel=$('filterThema'),cur=ui.filterThema||sel.value,byG={};Object.keys(topics).forEach(t=>(byG[groupOf(t)]||=[]).push(t));
+    sel.innerHTML='';const add=(par,v,tx)=>{const o=document.createElement('option');o.value=v;o.textContent=tx;par.append(o)};
+    add(sel,'alle',hiddenT.size?'Alle aktiven Themen':'Alle Themen');
+    TGROUPS.forEach((g,i)=>{const ts=byG[i];if(!ts)return;const og=document.createElement('optgroup');og.label=g[0];const n=ts.reduce((a,t)=>a+topics[t],0);add(og,'g:'+i,`Alle: ${g[0]} (${n})`);ts.sort((a,b)=>tLabel(a).localeCompare(tLabel(b),'de')).forEach(t=>add(og,t,`${tLabel(t)} (${topics[t]})`));sel.append(og)});
+    sel.value=[...sel.options].some(o=>o.value===cur)?cur:'alle'}
   const wa=count(k=>k.wortart);const WA=[['Nomen','Nomen'],['Verb','Verben'],['Adjektiv','Adjektive'],['Adverb','Adverbien'],['Ausdruck','Ausdrücke'],['Präposition','Präpositionen'],['Pronomen','Pronomen'],['Konjunktion','Konjunktionen'],['Partikel','Sonstige']];
   opts($('filterWortart'),[['alle','Alle Wortarten'],...WA.filter(([v])=>wa[v]).map(([v,t])=>[v,`${t} (${wa[v]})`])],ui.filterWortart||'alle');
 }
-function filterKarten(){const t=$('filterThema').value,n=$('filterNiveau').value,w=$('filterWortart').value;return KARTEN.filter(k=>(t==='alle'?vis(k):k.topic===t)&&(n==='alle'||k.level===n)&&(w==='alle'||k.wortart===w))}
+function filterKarten(){const t=$('filterThema').value,n=$('filterNiveau').value,w=$('filterWortart').value;return KARTEN.filter(k=>(t==='alle'?vis(k):t.startsWith('g:')?groupOf(k.topic)===+t.slice(2):k.topic===t)&&(n==='alle'||k.level===n)&&(w==='alle'||k.wortart===w))}
 function showValues(){document.querySelectorAll('[data-show]').forEach(el=>{const s=$(el.dataset.show);const o=s.options[s.selectedIndex];el.textContent=o?o.textContent.replace(/\s\(\d+\)$/,'').replace('Persisch → Deutsch','FA → DE').replace('Deutsch → Persisch','DE → FA'):''})}
 function updateFilterInfo(){const items=filterKarten();const a=$('auswahl').value,now=Date.now();let pool=a==='neu'?items.filter(k=>!daten.levels[k.de]):a==='faellig'?items.filter(k=>daten.due[k.de]&&daten.due[k.de]<=now):items;$('filterAnzahl').textContent=`${fmt(pool.length)} von ${fmt(items.length)} passenden Wörtern verfügbar.`;$('start').disabled=!pool.length}
 SETTINGS.forEach(id=>{const s=$(id);if(ui[id]!=null&&[...s.options].some(o=>o.value===ui[id]))s.value=ui[id]});
@@ -7140,9 +7159,9 @@ function renderHome(){if($('gramVal')&&window.GRAM)$('gramVal').textContent=gram
   $('dueCount').textContent=fmt(c.due);$('learnCount').textContent=fmt(c.learn);$('newCount').textContent=fmt(c.n);
   $('startDue').hidden=!c.due;$('startDue').dataset.mode=c.due?'due':'custom';$('startDue').textContent=`${fmt(c.due)} fällige Wörter wiederholen`;
   const by={};KARTEN.forEach(k=>{const t=k.topic;(by[t]||=({n:0,ok:0})).n++;if((daten.levels[k.de]||0)>=3)by[t].ok++});
-  $('topics').innerHTML=Object.keys(by).sort((x,y)=>by[y].n-by[x].n).map(t=>{const col=(EMO[t]||['','#5b8def'])[1];return `<button class="topic${hiddenT.has(t)?' off':''}" data-topic="${esc(t)}"><i class="t-dot" style="background:${col}"></i><b>${esc(t)}</b><span class="t-n num">${fmt(by[t].n)}</span></button>`}).join('');
-  $('topics').querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{haptic.soft();$('filterThema').value=b.dataset.topic;if($('auswahl').value==='faellig')$('auswahl').value='neu';persistUI();showValues();updateFilterInfo();
-    const pool=filterKarten().filter(k=>$('auswahl').value!=='neu'||!daten.levels[k.de]);if(!pool.length){$('auswahl').value='alle';persistUI();showValues()}start({src:'custom'})});
+  {const gs=TGROUPS.map((g,i)=>({g,i,n:0,ok:0}));Object.keys(by).forEach(t=>{const o=gs[groupOf(t)];o.n+=by[t].n;o.ok+=by[t].ok});
+  $('topics').innerHTML=gs.filter(o=>o.n).sort((x,y)=>y.n-x.n).map(o=>`<button class="topic" data-g="${o.i}"><i class="t-dot" style="background:${o.g[2]}"></i><b>${esc(o.g[0])}</b><span class="t-n num">${fmt(o.n)}</span></button>`).join('');
+  $('topics').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{haptic.soft();openGroup(+b.dataset.g)})}
   if(clozeCount==null)clozeCount=KARTEN.filter(k=>vis(k)&&clozeOf(k)).length;$('artVal').textContent=fmt(nounCount());$('lueVal').textContent=fmt(clozeCount);$('sortVal').textContent=fmt(sortPool().length)+' offen';{const h=KARTEN.filter(isHard).length;$('hardVal').textContent=h?fmt(h):'keine'}updateFavVal();$('prepVal').textContent=fmt(PREP.length);{const s=planSummary();$('planVal').textContent=s.on===s.total?'alle '+s.total+' aktiv':s.on+' von '+s.total+' aktiv'}$('famVal').textContent=fmt(KARTEN.filter(k=>vis(k)&&k.fam).length);$('wortVal').textContent=fmt(KARTEN.filter(k=>vis(k)&&k.verbOf).length);renderMission();
   updateFilterInfo();updateBadge()}
 function updateBadge(){const n=KARTEN.filter(k=>daten.review[k.de]).length;const b=$('revBadge');b.hidden=!n;b.textContent=n>99?'99+':n;const v=$('revVal');if(v)v.textContent=n?fmt(n)+' offen':'alles erledigt'}
@@ -7613,14 +7632,17 @@ function openScene(){let key=ui.scene&&scenes[ui.scene]?ui.scene:'uni',step=0;
       $('scFb').innerHTML=`<b style="color:var(--text)">Selbstcheck:</b> ${w} Wörter. ${verb?'Ein konjugiertes Verb ist erkennbar.':'Prüfe, ob dein Satz ein konjugiertes Verb enthält.'} ${polite?'Höflich formuliert – gut.':'Tipp: Mit „Könnten Sie bitte …?“ klingt es höflicher.'}`;step++;$('scAns').value='';draw();haptic.soft()}})}
 $('openScene').addEventListener('click',openScene);
 /* ---------- Tagesplan: Themen per Tick auswählen ---------- */
-const TGROUPS=[['Verben & Wortbildung',t=>t==='Alltagsverben'||t==='Präfixverben'||/^Wortbildung/.test(t)],['Bauwesen & Technik',t=>/^Bau/.test(t)||t==='Technik, Werkzeuge & Reparatur'],['Grundwortschatz',t=>/^Basis: /.test(t)],['Alltag: Wörter für jeden Tag',t=>/^Alltag: /.test(t)],['Alltag, Gesellschaft & Studium',t=>true]];
-const groupOf=t=>TGROUPS.findIndex(g=>g[1](t));
+function startTopic(v){$('filterThema').value=v;if($('auswahl').value==='faellig')$('auswahl').value='neu';persistUI();showValues();updateFilterInfo();
+  const pool=filterKarten().filter(k=>$('auswahl').value!=='neu'||!daten.levels[k.de]);if(!pool.length){$('auswahl').value='alle';persistUI();showValues()}start({src:'custom'})}
+function openGroup(i){const g=TGROUPS[i],by={};KARTEN.forEach(k=>{if(groupOf(k.topic)!==i)return;const o=(by[k.topic]||=({n:0,ok:0}));o.n++;if((daten.levels[k.de]||0)>=3)o.ok++});
+  const ts=Object.keys(by).sort((a,b)=>tLabel(a).localeCompare(tLabel(b),'de')),N=ts.reduce((a,t)=>a+by[t].n,0);
+  openSheet(`${sheetHead(esc(g[0]))}<div class="group"><button class="row" data-v="g:${i}"><span><b>Alles hier üben</b> <small class="num" style="color:var(--hint)">${fmt(N)}</small></span><svg class="chev"><use href="#i-chev"/></svg></button></div><div class="group" style="margin-top:12px">${ts.map(t=>`<button class="row${hiddenT.has(t)?' off':''}" data-v="${esc(t)}"><span>${esc(tLabel(t))} <small class="num" style="color:var(--hint)">${fmt(by[t].n)}${by[t].ok?' · '+fmt(by[t].ok)+' gelernt':''}</small></span><svg class="chev"><use href="#i-chev"/></svg></button>`).join('')}</div>`,()=>{$('sheetBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;closeSheet();startTopic(v)})})}
 function planSummary(){const act=KARTEN.filter(vis),now=Date.now(),topics=new Set(KARTEN.map(k=>k.topic));let on=0;topics.forEach(t=>{if(!hiddenT.has(t))on++});
   return {on,total:topics.size,words:act.length,due:act.filter(k=>daten.due[k.de]&&daten.due[k.de]<=now).length}}
 function openPlan(){
   const by={},lern={};KARTEN.forEach(k=>{by[k.topic]=(by[k.topic]||0)+1;if((daten.levels[k.de]||0)>=3)lern[k.topic]=(lern[k.topic]||0)+1});
   const all=Object.keys(by).sort((x,y)=>by[y]-by[x]),groups=TGROUPS.map((g,i)=>({name:g[0],i,topics:all.filter(t=>groupOf(t)===i)})).filter(g=>g.topics.length);
-  const body=groups.map(g=>`<div class="group plan-g" style="margin-top:12px"><label class="row plan-h"><span><b>${esc(g.name)}</b></span><input type="checkbox" class="tick" data-g="${g.i}" aria-label="${esc(g.name)} alle"></label>${g.topics.map(t=>`<label class="row"><span><i class="t-dot" style="background:${(EMO[t]||['','#5b8def'])[1]}"></i>${esc(t)} <small class="num" style="color:var(--hint)">${fmt(by[t])}</small></span><input type="checkbox" class="tick" data-t="${esc(t)}"></label>`).join('')}</div>`).join('');
+  const body=groups.map(g=>`<div class="group plan-g" style="margin-top:12px"><label class="row plan-h"><span><b>${esc(g.name)}</b></span><input type="checkbox" class="tick" data-g="${g.i}" aria-label="${esc(g.name)} alle"></label>${g.topics.map(t=>`<label class="row"><span><i class="t-dot" style="background:${(EMO[t]||['','#5b8def'])[1]}"></i>${esc(tLabel(t))} <small class="num" style="color:var(--hint)">${fmt(by[t])}</small></span><input type="checkbox" class="tick" data-t="${esc(t)}"></label>`).join('')}</div>`).join('');
   openSheet(`${sheetHead('Themen für heute')}<p class="note" style="margin:0 4px 10px">Gesetzter Haken = Thema kommt in „heute fällig“, „Neue Wörter“, der Tages-Mission und den Übungen vor. Ohne Haken wird es heute ausgeblendet – in der Wörterliste bleibt es, und du kannst es jederzeit gezielt üben.</p>
   <div class="plan-sum" id="planSum"></div>
   <div class="chips" id="planPresets" style="margin:10px -16px 0"><button class="chip" data-p="all">Alles</button><button class="chip" data-p="verben">Nur Verben</button><button class="chip" data-p="nobau">Ohne Bauwesen</button><button class="chip" data-p="none">Nichts</button></div>${body}`,()=>{
