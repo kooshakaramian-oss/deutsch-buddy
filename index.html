@@ -22,6 +22,7 @@
 <script src="beispiele-challenge.js"></script>
 <script src="beispiele-besser.js"></script>
 <script src="icon-sets.js"></script>
+<script src="i18n-fa.js"></script>
 <script>/* Telegram-Skript nur laden, wenn die App wirklich in Telegram startet; als normale Web-App kommt kein externer Request */
 try{if(/tgWebApp/.test(location.hash)||sessionStorage.getItem("__telegram__initParams")||/Telegram/i.test(navigator.userAgent))document.write('<script src="https://telegram.org/js/telegram-web-app.js?59"><\/script>')}catch(e){}</script>
 <style>
@@ -887,6 +888,7 @@ html[data-skin="schiefer"] .tile small{font-size:10px}
 html[data-skin="schiefer"] .tile .t-i[style]{border-radius:6px;width:30px;height:30px}
 html[data-skin="schiefer"] .tile .t-i[style] svg{width:18px;height:18px}
 html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--sep)}
+html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isolate}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1084,6 +1086,8 @@ html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--se
     <div class="acc-b" hidden>
       <p class="section-h" style="margin-top:6px">Aussehen</p>
       <div class="group">
+        <label class="row"><span>Sprache der Oberfläche</span><span class="val" data-show="uilang"></span><svg class="chev"><use href="#i-chev"/></svg><select id="uilang" aria-label="Sprache der Oberfläche"><option value="de" selected>Deutsch</option><option value="fa">فارسی</option></select></label>
+        <button class="row" type="button" id="onbBtn"><span>Einführung ansehen</span><svg class="chev"><use href="#i-chev"/></svg></button>
         <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Klar (Telegram)</option><option value="chatgpt">Tinte</option><option value="macos">Himmel</option><option value="glow">Aurora</option><option value="wald">Wald</option><option value="wueste">Wüste</option><option value="ozean">Ozean</option><option value="sakura">Sakura</option><option value="mitternacht">Mitternacht</option><option value="terminal">Terminal</option><option value="kaffee">Kaffee</option><option value="schiefer">Schiefer</option></select></label>
         <label class="row"><span>Darstellung</span><span class="val" data-show="scheme"></span><svg class="chev"><use href="#i-chev"/></svg><select id="scheme" aria-label="Darstellung"><option value="auto" selected>Automatisch (wie Telegram)</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
         <label class="row"><span>Schrift Deutsch</span><span class="val" data-show="fontde"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontde" aria-label="Schrift Deutsch"><option value="system" selected>System</option><option value="inter">Inter (klar)</option><option value="lora">Lora (Serif)</option><option value="nunito">Nunito (rund)</option><option value="atkinson">Atkinson (gut lesbar)</option></select></label>
@@ -1179,19 +1183,20 @@ function wortartBestimmen(k){
  if(/[.!?]$/.test(s0)||/\.\.\./.test(s0))return 'Ausdruck';
  if(ws.length>=3&&!/\+/.test(s0)&&/^[a-zäöüß]/.test(last)&&!/\)$/.test(s0))return 'Ausdruck';
  return w0}
+const _WB={};
 function wortartBestimmen0(k){
  if(k&&k.waFix)return k.waFix;
  const s=String(k.de||'').trim(), n=s.toLocaleLowerCase('de'), clean=n.replace(/^(der|die|das|ein|eine|einen|einem|einer|den|dem)\s+/,'');
  const artikel=/^(der|die|das|ein|eine|einen|einem|einer|den|dem)\s/.test(n);
- const verbKeys=Object.keys(PARTIZIP_II||{}).map(x=>x.toLocaleLowerCase('de'));
+ const verbKeys=_WB.vk||(_WB.vk=new Set(Object.keys(PARTIZIP_II||{}).map(x=>x.toLocaleLowerCase('de'))));
  const infinitiv=/\b(zu\s+)?[a-zäöüß]+(?:en|ern|eln)\b/i.test(clean);
  const verbEnd=/^(ab|an|auf|aus|bei|ein|fest|heraus|hin|mit|nach|vor|weg|weiter|zu|zurück|zusammen|über|unter|um|durch|entgegen|empor|wieder|zurecht|auseinander|bereit)?[a-zäöüß]+(?:en|ern|eln)$/i.test(clean.split(/[ /,;]/)[0]);
- const adverbs=new Set('abends allerdings also bald damals danach davor dazu deshalb deswegen dennoch daher darum draußen drinnen eben ebenfalls endlich erst etwa fast gestern heute hierzu inzwischen jedenfalls jemals jetzt kaum leider längst meistens morgen nachher nämlich nachts neuerdings niemals nun oft ohnehin plötzlich schon selten sofort später trotzdem überhaupt vielleicht vorher weiterhin wieder inzwischen irgendwann kürzlich neulich kürzlich vor kurzem'.split(' '));
- const preps=new Set('ab an auf aus außer bei bis durch für gegen gegenüber hinter in mit nach neben ohne seit statt trotz über um unter von vor während wegen zu zwischen entlang'.split(' '));
+ const adverbs=_WB.adv||(_WB.adv=new Set('abends allerdings also bald damals danach davor dazu deshalb deswegen dennoch daher darum draußen drinnen eben ebenfalls endlich erst etwa fast gestern heute hierzu inzwischen jedenfalls jemals jetzt kaum leider längst meistens morgen nachher nämlich nachts neuerdings niemals nun oft ohnehin plötzlich schon selten sofort später trotzdem überhaupt vielleicht vorher weiterhin wieder inzwischen irgendwann kürzlich neulich kürzlich vor kurzem'.split(' ')));
+ const preps=_WB.prp||(_WB.prp=new Set('ab an auf aus außer bei bis durch für gegen gegenüber hinter in mit nach neben ohne seit statt trotz über um unter von vor während wegen zu zwischen entlang'.split(' ')));
  const pronouns=new Set('ich du er sie es wir ihr ihnen mich dich sich mir dir ihm uns euch mein meine meiner deinen dein sein seine unser unsere euer dieser diese dieses jener jene jenes jemand niemand etwas nichts man alle beide einige mehrere welcher welche welches wer was'.split(' '));
  const conjunctions=new Set('aber allein als also bevor bis da damit dass denn dennoch entweder falls nachdem obwohl oder sondern sobald sodass sowie und während weil wenn weshalb wie'.split(' '));
  const particles=new Set('ja nein doch mal eben halt wohl bloß nur sogar auch sehr ziemlich mehr weniger zu nicht kein keine keinmal'.split(' '));
- if(verbKeys.includes(n)||verbKeys.includes(clean)||verbEnd||(/\b(nehmen|geben|machen|gehen|kommen|stehen|liegen|fahren|laufen|sprechen|schreiben|lesen|essen|trinken|finden|denken|bringen|bleiben|werden|sein|haben|können|müssen|dürfen|sollen|wollen|mögen|wissen|lassen|helfen|arbeiten|lernen|studieren|bezahlen|bestellen|erklären|beschreiben|vergleichen|entscheiden|versuchen|vermeiden|benutzen|verwenden|öffnen|schließen|aufstehen|einkaufen|anrufen|teilnehmen|stattfinden|vorhaben|berücksichtigen|priorisieren|lüften|wischen|staubsaugen|wiederverwenden|auswerten|verschleißen|austauschen|festschrauben|abschleifen|montieren|demontieren|befestigen|lösen|festhalten|loslassen|ausleeren|auffüllen|aufteilen|übersehen|verpacken|abholen|überprüfen|feststellen|messen|vermessen|ausrichten|nivellieren|verdichten|einschalten|ausschalten)\b/i.test(n))) return 'Verb';
+ if(verbKeys.has(n)||verbKeys.has(clean)||verbEnd||(/\b(nehmen|geben|machen|gehen|kommen|stehen|liegen|fahren|laufen|sprechen|schreiben|lesen|essen|trinken|finden|denken|bringen|bleiben|werden|sein|haben|können|müssen|dürfen|sollen|wollen|mögen|wissen|lassen|helfen|arbeiten|lernen|studieren|bezahlen|bestellen|erklären|beschreiben|vergleichen|entscheiden|versuchen|vermeiden|benutzen|verwenden|öffnen|schließen|aufstehen|einkaufen|anrufen|teilnehmen|stattfinden|vorhaben|berücksichtigen|priorisieren|lüften|wischen|staubsaugen|wiederverwenden|auswerten|verschleißen|austauschen|festschrauben|abschleifen|montieren|demontieren|befestigen|lösen|festhalten|loslassen|ausleeren|auffüllen|aufteilen|übersehen|verpacken|abholen|überprüfen|feststellen|messen|vermessen|ausrichten|nivellieren|verdichten|einschalten|ausschalten)\b/i.test(n))) return 'Verb';
  if(adverbs.has(n)) return 'Adverb';
  if(preps.has(n)) return 'Präposition';
  if(pronouns.has(n)) return 'Pronomen';
@@ -7079,7 +7084,7 @@ function updateRateLabels(k){document.querySelectorAll('[data-level]').forEach(b
 const STUFEN={4:{name:'Sehr sicher',tage:30},3:{name:'Gut',tage:7},2:{name:'Teilweise',tage:3},1:{name:'Nicht gewusst',tage:1}};
 
 /* ---------- UI settings ---------- */
-const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','scheme','fs','iconset','autotrans','tempo','fontde','fontfa'];
+const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','scheme','fs','iconset','autotrans','tempo','fontde','fontfa','uilang'];
 function applyDesign(){const v=($('design')&&$('design').value)||'standard',h=document.documentElement;if(v==='standard')delete h.dataset.skin;else h.dataset.skin=v;try{const c=getComputedStyle(h).getPropertyValue('--page').trim();const m=document.querySelector('meta[name=theme-color]');if(m&&c)m.setAttribute('content',c);if(inTg&&ver('6.1')&&/^#/.test(c)){tg.setHeaderColor(c);tg.setBackgroundColor(c)}}catch(e){}}
 let ui=load(UI,{})||{};
 const hiddenT=new Set(Array.isArray(ui.hiddenTopics)?ui.hiddenTopics:[]);
@@ -7099,7 +7104,8 @@ const groupOf=t=>TGROUPS.findIndex(g=>g[1](t));
 let smallT=new Set();const SMALLN=15;
 function calcSmall(by){smallT=new Set(Object.keys(by).filter(t=>(typeof by[t]==='number'?by[t]:by[t].n)<SMALLN))}
 
-const tLabel=t=>{const m=t.match(/^(Basis|Alltag|Wortschatz|Bau|Arbeit|Technik): (.+)$/);if(m&&m[1]!=='Bau'&&m[1]!=='Basis'||m&&!/^(Verben|Adjektive|Sprechen)/.test(m[2])){if(KARTEN.some(k=>k.topic===m[2]))return m[2]+' ('+m[1]+')'}
+let _TS=null,_TSn=-1;const topicSet=()=>{if(!_TS||_TSn!==KARTEN.length){_TS=new Set(KARTEN.map(k=>k.topic));_TSn=KARTEN.length}return _TS};
+const tLabel=t=>{const m=t.match(/^(Basis|Alltag|Wortschatz|Bau|Arbeit|Technik): (.+)$/);if(m&&m[1]!=='Bau'&&m[1]!=='Basis'||m&&!/^(Verben|Adjektive|Sprechen)/.test(m[2])){if(topicSet().has(m[2]))return m[2]+' ('+m[1]+')'}
   if(t==='Basis: Verben')return'Verben (Basis)';if(t==='Bau: Verben')return'Bau-Verben';if(t==='Basis: Adjektive')return'Adjektive (Basis)';return t.replace(/^(Basis|Alltag|Wortschatz|Bau|Arbeit|Technik): /,'').replace(/^Sprechen: /,'').replace(/^Sprechen im Alltag$/,'Im Alltag')};
 const vis=k=>!hiddenT.has(k.topic);
 
@@ -7142,7 +7148,7 @@ function updateFilterInfo(){const items=filterKarten();const a=$('auswahl').valu
 SETTINGS.forEach(id=>{const s=$(id);if(ui[id]!=null&&[...s.options].some(o=>o.value===ui[id]))s.value=ui[id]});
 $('zufall').checked=!!ui.zufall;$('autoSpeak').checked=!!ui.autoSpeak;
 function persistUI(){SETTINGS.forEach(id=>ui[id]=$(id).value);ui.zufall=$('zufall').checked;ui.autoSpeak=$('autoSpeak').checked;store(UI,ui);try{cloudDirty()}catch(e){}}
-SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design'||id==='scheme'){applyScheme();applyDesign()}if(id==='fs')applyFs();if(id==='iconset')applyIcons();if(id==='fontde'||id==='fontfa'){applyFonts();updFontPrev()}}));
+SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design'||id==='scheme'){applyScheme();applyDesign()}if(id==='fs')applyFs();if(id==='iconset')applyIcons();if(id==='uilang')applyUiLang($('uilang').value);if(id==='fontde'||id==='fontfa'){applyFonts();updFontPrev()}}));
 
 /* ---------- Tabs ---------- */
 let currentTab='lernen';
@@ -7538,6 +7544,28 @@ function favReadSheet(sel){const items=favItems(sel).sort((a,b)=>P(a).main.local
       const next=i=>{if(favPlay!==my)return;if(i>=items.length){favPlay=0;btn.textContent='▶ Alle vorlesen';return}
         try{const u=new SpeechSynthesisUtterance(ttsClean(P(items[i]).main));u.lang='de-DE';u.rate=ttsRate();const v=speechSynthesis.getVoices().find(x=>/^de[-_]DE/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;u.onend=()=>setTimeout(()=>next(i+1),900);u.onerror=()=>{favPlay=0};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){favPlay=0}};
       next(0)}})}
+
+/* ---------- Einführung (erster Start) ---------- */
+const ONB_KEY='deutschBuddyOnb_v1';
+const ONB={de:{h:['Willkommen','So lernst du','Gut zu wissen'],
+ p:[['Deutsch Buddy hilft dir, deutsche Wörter zu lernen und zu behalten – mit Wiederholung genau dann, wenn du sie vergessen würdest.'],
+  ['Heute: kurze Runde mit Wiederholung und neuen Wörtern.','Üben: Karteikarten, Quiz, Lückentext, Artikel und mehr.','Wörter: alles durchsuchen, Favoriten sammeln, eigene Wörter hinzufügen.'],
+  ['Tippe bei einem Wort auf den Stern, um es in Ordnern zu sammeln.','In den Einstellungen findest du Sprache, Design, Schrift und Tagesziel.','Dein Fortschritt liegt auf diesem Gerät. Mach ab und zu eine Sicherung (Fortschritt → Daten).']],
+ next:'Weiter',go:'Los geht’s',skip:'Überspringen'},
+ fa:{h:['خوش اومدی','این‌طوری یاد می‌گیری','خوبه بدونی'],
+ p:[['دویچ بادی کمکت می‌کنه واژه‌های آلمانی رو یاد بگیری و یادت بمونه؛ مرور درست وقتی میاد که داری فراموششون می‌کنی.'],
+  ['امروز: یه دور کوتاه با مرور و واژه‌های جدید.','تمرین: فلش‌کارت، کوییز، جای‌خالی، آرتیکل و بیشتر.','واژه‌ها: جستجو، جمع‌کردن علاقه‌مندی‌ها و افزودن واژه‌ی خودت.'],
+  ['روی ستاره‌ی یه واژه بزن تا توی پوشه‌ها جمعش کنی.','توی تنظیمات زبان، طرح، قلم و هدف روزانه رو پیدا می‌کنی.','پیشرفتت روی همین دستگاهه. گاهی پشتیبان بگیر (پیشرفت ← داده‌ها).']],
+ next:'بعدی',go:'شروع کنیم',skip:'رد کردن'}};
+function openOnboarding(first){let step=first?-1:0;const lang=()=>($('uilang').value==='fa'?'fa':'de');
+  const done=()=>{try{localStorage.setItem(ONB_KEY,'1')}catch(e){}closeSheet()};
+  const draw=()=>{const L=ONB[lang()];
+    if(step<0){openSheet(`<div style="text-align:center;padding:10px 4px 4px"><h2 style="margin:6px 0 4px">Deutsch Buddy</h2><p class="note" style="margin:0 0 16px">Sprache der Oberfläche · زبان رابط</p><div class="stack"><button class="btn primary" data-l="de">Deutsch</button><button class="btn tinted" data-l="fa">فارسی</button></div></div>`,()=>{onSheetClose=null;$('sheetBody').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{$('uilang').value=b.dataset.l;persistUI();showValues();applyUiLang(b.dataset.l);step=0;draw()})});return}
+    const last=step===2;openSheet(`<div style="padding:6px 4px 2px"><h2 style="margin:4px 0 10px">${L.h[step]}</h2>${L.p[step].map(t=>`<p style="margin:0 0 10px;line-height:1.5">${t}</p>`).join('')}<div class="stack" style="margin-top:14px"><button class="btn primary" id="onbNext">${last?L.go:L.next}</button>${last?'':`<button class="btn plain" id="onbSkip">${L.skip}</button>`}</div></div>`,()=>{onSheetClose=()=>{try{localStorage.setItem(ONB_KEY,'1')}catch(e){}};
+      $('onbNext').onclick=()=>{if(last)done();else{step++;draw()}};const sk=$('onbSkip');if(sk)sk.onclick=done})};
+  draw()}
+$('onbBtn').addEventListener('click',()=>{try{$('settingsBtn')&&0}catch(e){}openOnboarding(false)});
+setTimeout(()=>{try{if(navigator.webdriver&&location.hash!=='#onb')return;if(!localStorage.getItem(ONB_KEY)){const used=Object.keys(daten.levels||{}).length||Object.keys(daten.favs||{}).length||(daten.stats&&daten.stats.sessions);if(used){localStorage.setItem(ONB_KEY,'1')}else openOnboarding(true)}}catch(e){}},900);
 $('openFavHub').addEventListener('click',()=>{haptic.tap();openFavHub('alle')});
 /* antippbare Wörter in Beispielsätzen */
 const WRE=/[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
@@ -8124,10 +8152,10 @@ const CS=(inTg&&ver('6.9')&&tg.CloudStorage)?tg.CloudStorage:null;
 const cloud={state:CS?'bereit':'aus',last:0,busy:false,err:''};
 const m60=x=>Math.round((x||0)/6e4);
 const asciiEsc=s=>s.replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
-const UI_KEYS=['design','scheme','fs','iconset','autotrans','tempo','fontde','fontfa','tagesziel','schwierigkeit','hiddenTiles','hiddenBoxes'];
+const UI_KEYS=['design','scheme','fs','iconset','autotrans','tempo','fontde','fontfa','uilang','tagesziel','schwierigkeit','hiddenTiles','hiddenBoxes'];
 function uiPack(){const o={};UI_KEYS.forEach(k=>{if(ui[k]!=null)o[k]=ui[k]});return o}
 function uiAdopt(r){if(!r||typeof r!=='object'||ui.design!=null||ui.fs!=null)return false;let c=false;UI_KEYS.forEach(k=>{if(r[k]!=null){ui[k]=r[k];c=true}});if(!c)return false;store(UI,ui);
-  try{SETTINGS.forEach(id=>{const e=$(id);if(ui[id]!=null&&[...e.options].some(o=>o.value===ui[id]))e.value=ui[id]});showValues();applyScheme();applyDesign();applyFs();applyFonts();applyIcons();applyTiles()}catch(e){}return true}
+  try{SETTINGS.forEach(id=>{const e=$(id);if(ui[id]!=null&&[...e.options].some(o=>o.value===ui[id]))e.value=ui[id]});showValues();applyScheme();applyDesign();try{applyUiLang($('uilang').value)}catch(e){}applyFs();applyFonts();applyIcons();applyTiles()}catch(e){}return true}
 window.__cloudUI={pack:()=>uiPack(),adopt:o=>uiAdopt(o)};
 function cloudPack(){const L={};Object.keys(daten.levels).forEach(de=>{const l=daten.levels[de];if(!l)return;const rv=daten.review[de];L[de]=[l,m60(daten.due[de]),m60(daten.lastSeen[de]),rv?(rv.wrong||0)+1:0,daten.learned[de]?1:0,daten.ivl[de]||0,Math.round((daten.ease[de]||2.5)*100),daten.lapses[de]||0]});
   const hm=new Map();daten.history.slice(-1500).forEach(h=>{const k=m60(h.ts)+':'+(h.kind==='answer'?(h.ok?1:0):(h.card?2:3));hm.set(k,(hm.get(k)||0)+1)});const H=[...hm].slice(-600).map(([k,c])=>{const [t,f]=k.split(':');return [+t,+f,c]});
@@ -8535,7 +8563,7 @@ loadGram().then(()=>{const v=$('gramVal');if(v)v.textContent=gramSummary()});
 
 /* ---------- Boot ---------- */
 if(CS)setTimeout(()=>cloudSync(),600);
-buildFilterOptions();SETTINGS.forEach(id=>{if(ui[id]!=null&&[...$(id).options].some(o=>o.value===ui[id]))$(id).value=ui[id]});showValues();renderHome();
+buildFilterOptions();SETTINGS.forEach(id=>{if(ui[id]!=null&&[...$(id).options].some(o=>o.value===ui[id]))$(id).value=ui[id]});showValues();renderHome();try{applyUiLang($('uilang').value)}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 window.DeutschBuddy={beispielFuer,pickDistractors,back:k=>back(k),start,tab,P,resolve,synOf,sortPool,prepItems,PREP,isHard,noteBlock,renderHeat,sortAnswer,sortUndo,buildMission,todayDone,ankiRows,ankiText,famDistractors,artikelRegel,vis,hiddenT,clozeOf,cloudPack,cloudSync,cloudPush,schedule,daten:()=>daten};
 })();
