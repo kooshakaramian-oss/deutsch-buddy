@@ -890,6 +890,7 @@ html[data-skin="schiefer"] .tile .t-i[style] svg{width:18px;height:18px}
 html[data-skin="schiefer"] .tabbar{box-shadow:none;border-top:1px solid var(--sep)}
 html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isolate}
 
+.bk-nudge{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--card,rgba(127,127,127,.12));font-size:13px;color:var(--hint)}.bk-nudge[hidden]{display:none}
 .lbx{padding:10px 12px 11px;margin-top:10px}.lb-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.lb-top b{font-size:14.5px}.lb-hint{font-size:11.5px;color:var(--hint)}
 .lb-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .lb-box{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:13px 2px 6px;border-radius:9px;border:0;background:color-mix(in srgb,var(--c) 14%,transparent);color:inherit;font:inherit;cursor:pointer;min-height:54px;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--c) 55%,transparent)}
@@ -950,6 +951,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
   <section class="dcard wk" id="weekCard" role="button" tabindex="0" aria-label="Wochenziel ändern"><div class="wk-top"><b>Wochenziel</b><span id="wkTxt" class="num"></span></div><div class="wk-bar"><i id="wkBar"></i></div><div class="wk-dots" id="wkDots"></div><small id="wkSub"></small></section>
 
   <section class="dcard lbx" id="leitnerCard" aria-label="Lernbox"><div class="lb-top"><b>Lernbox</b><span class="lb-hint" id="lbHint"></span></div><div class="lb-row" id="lbRow"></div></section>
+  <div class="bk-nudge" id="bkNudge" hidden><span id="bkNudgeT"></span><button class="reveal-link" type="button" id="bkNudgeBtn" style="margin:0;flex:none">Jetzt sichern</button></div>
 
   <div class="group" id="grGrp" style="margin-top:12px" hidden><button class="row" id="openGramRev"><span>Grammatik-Wiederholung</span><span class="val" id="grRevVal"></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
   <div class="group" style="margin-top:12px"><button class="row" id="openRev"><span>Wiederholen</span><span class="val" id="revVal"></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
@@ -1079,6 +1081,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
   <h2 class="section-h">Schwierigste Wörter</h2>
   <div class="group" id="hardWords"></div>
   <h2 class="section-h">Daten</h2>
+  <div class="card" style="padding:14px;margin-bottom:12px"><b>Sicherung</b><p class="note" id="bkStatus" style="margin:4px 0 12px"></p><button class="btn primary" id="bkSave" type="button">Sicherung speichern</button><button class="btn tinted" id="bkRestore" type="button" style="margin-top:8px">Aus Sicherung wiederherstellen</button><p class="note" style="margin:10px 0 0">Speichere die Datei in „Dateien“ oder iCloud oder schicke sie dir selbst. Nur so bleibt dein Lernstand, wenn du das Gerät wechselst.</p></div>
   <div class="group">
     <button class="row" id="cloudBtn"><span>Cloud-Sicherung</span><span class="val" id="cloudVal"></span><svg class="chev"><use href="#i-chev"/></svg></button>
     <button class="row" id="flagBtn"><span>Markierte Wörter</span><span class="val" id="flagVal"></span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -7186,7 +7189,7 @@ function openLbx(i){const m=LBX[i],d=lbxData()[i],now=Date.now(),due=d.items.fil
     const go=pool=>{closeSheet();start({src:'pool',pool:mischen(pool)})};
     const a=$('lbDue');if(a)a.onclick=()=>go(i?due:mischen(d.items).slice(0,20));const b=$('lbAll');if(b)b.onclick=()=>go(d.items);
     $('sheetBody').querySelectorAll('[data-lw]').forEach(r=>r.onclick=()=>{const k=KARTEN.find(x=>x.de===r.dataset.lw);if(k){closeSheet();openDetail(k)}})})}
-function renderHome(){try{renderLbx()}catch(e){}if($('gramVal')&&window.GRAM)$('gramVal').textContent=gramSummary();{const gd=gramDueIds(),gg=$('grGrp');if(gg){gg.hidden=!gd.length;$('grRevVal').textContent=gd.length+(gd.length===1?' Thema':' Themen')}}renderWeek();renderSuggestion();renderWotd();const c=counts(),started=c.learn+c.good+c.sure>0,h=new Date().getHours();
+function renderHome(){try{renderLbx()}catch(e){}try{bkRender()}catch(e){}if($('gramVal')&&window.GRAM)$('gramVal').textContent=gramSummary();{const gd=gramDueIds(),gg=$('grGrp');if(gg){gg.hidden=!gd.length;$('grRevVal').textContent=gd.length+(gd.length===1?' Thema':' Themen')}}renderWeek();renderSuggestion();renderWotd();const c=counts(),started=c.learn+c.good+c.sure>0,h=new Date().getHours();
   $('greet').textContent=h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';
   const st=streak();$('streakN').textContent=st.n;$('streak').classList.toggle('off',!st.today);
   const learned=c.good+c.sure;$('learnedPct').textContent=(learned/c.total*100<1&&learned?'<1':Math.round(learned/c.total*100))+'%';
@@ -7753,8 +7756,8 @@ $('resetBtn').addEventListener('click',async()=>{if(!await ask('Gesamten Lernfor
 /* ---------- Backup ---------- */
 function backupJSON(){return JSON.stringify({app:'Deutsch Buddy',version:3,exported:new Date().toISOString(),karten:editsOnly(),partizip:customP2,beispiele:customEx,geloescht:load(DELETED,[]),fortschritt:daten})}
 $('exportBtn').addEventListener('click',()=>{openSheet(`${sheetHead('Sicherung exportieren')}<p class="note" style="margin:0 4px 14px">Die Sicherung enthält deinen Lernfortschritt und alle eigenen Wörter. In Telegram funktioniert Kopieren am zuverlässigsten – füge den Text z. B. in „Gespeicherte Nachrichten“ ein.</p><button class="btn primary" id="exCopy">In Zwischenablage kopieren</button><button class="btn tinted" id="exFile">Als Datei speichern</button>`,()=>{wireClose();
-  $('exCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backupJSON());haptic.ok();toast('Sicherung kopiert')}catch(e){toast('Kopieren nicht möglich – nutze „Als Datei speichern“.')}};
-  $('exFile').onclick=()=>{try{const blob=new Blob([backupJSON()],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='Deutsch_Buddy_Sicherung_'+dayKey(Date.now())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}catch(e){toast('Download nicht möglich')}}})});
+  $('exCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backupJSON());haptic.ok();bkMark();toast('Sicherung kopiert')}catch(e){toast('Kopieren nicht möglich – nutze „Als Datei speichern“.')}};
+  $('exFile').onclick=()=>{try{const blob=new Blob([backupJSON()],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='Deutsch_Buddy_Sicherung_'+dayKey(Date.now())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);bkMark()}catch(e){toast('Download nicht möglich')}}})});
 function importData(text){let d;try{d=JSON.parse(text)}catch(e){toast('Ungültige Sicherung');return}const words=Array.isArray(d)?d:d.karten;if(!Array.isArray(words)){toast('Ungültige Sicherung');return}
   store(EDITS,words);store(EKEYS,words.map(x=>nk(x&&x.de)).filter(Boolean));if(d.partizip)store(CP2,d.partizip);if(d.beispiele)store(CEX,d.beispiele);if(Array.isArray(d.geloescht))store(DELETED,d.geloescht);if(d.fortschritt&&typeof d.fortschritt==='object')store(KEY,d.fortschritt);
   toast('Sicherung importiert – lade neu …');setTimeout(()=>location.reload(),700)}
@@ -8000,6 +8003,21 @@ $('openKoll').addEventListener('click',openKoll);kollVal();
 
 /* Auto-Sicherungen (lokal im Browser, bis zu 5 Stände) */
 const SNAPK='deutschBuddySnaps';
+/* ---------- v106: einfache Sicherung ---------- */
+function bkLast(){try{return +localStorage.getItem('dbLastBackup')||0}catch(e){return 0}}
+function bkMark(){try{localStorage.setItem('dbLastBackup',String(Date.now()))}catch(e){}try{bkRender()}catch(e){}}
+function bkDays(){const t=bkLast();return t?Math.floor((Date.now()-t)/864e5):null}
+function bkHasData(){return Object.keys(daten.levels||{}).length>=10||Object.keys(daten.favs||{}).length>0}
+function bkRender(){const d=bkDays();const st=$('bkStatus');if(st)st.textContent=d===null?'Noch nie gesichert':d===0?'Heute gesichert':d===1?'Gestern gesichert':'Vor '+d+' Tagen gesichert';
+  const n=$('bkNudge');if(n){const due=bkHasData()&&(d===null||d>=7);n.hidden=!due;const t=$('bkNudgeT');if(t)t.textContent=d===null?'Noch keine Sicherung vorhanden':'Letzte Sicherung vor '+d+' Tagen'}}
+async function bkSave(){const j=backupJSON(),name='Deutsch_Buddy_Sicherung_'+dayKey(Date.now())+'.json';
+  if(inTg){try{await navigator.clipboard.writeText(j);haptic.ok();bkMark();toast('Sicherung kopiert – füge sie in „Gespeicherte Nachrichten“ ein');return}catch(e){}}
+  try{const f=new File([j],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Deutsch Buddy Sicherung'});haptic.ok();bkMark();toast('Sicherung gespeichert');return}catch(e){if(e&&e.name==='AbortError')return}}}catch(e){}
+  try{const u=URL.createObjectURL(new Blob([j],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);haptic.ok();bkMark();toast('Sicherung heruntergeladen')}
+  catch(e){try{await navigator.clipboard.writeText(j);bkMark();toast('Sicherung kopiert – füge sie irgendwo ein')}catch(e2){toast('Sichern nicht möglich')}}}
+$('bkSave').onclick=bkSave;$('bkNudgeBtn').onclick=bkSave;$('bkRestore').onclick=()=>$('importBtn').click();
+try{bkRender()}catch(e){}
 function snapList(){try{const v=JSON.parse(localStorage.getItem(SNAPK)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
 function snapStore(a){for(let n=a.length;n>=0;n--){try{localStorage.setItem(SNAPK,JSON.stringify(a.slice(0,n)));return n}catch(e){}}return 0}
 function autoSnap(reason){try{const j=backupJSON();const a=snapList();if(a.length&&a[0].j===j)return false;a.unshift({t:Date.now(),r:reason,j,n:Object.keys(daten.levels||{}).length});const kept=snapStore(a.slice(0,5));snapVal();return kept>0}catch(e){return false}}
