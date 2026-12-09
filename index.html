@@ -7205,7 +7205,7 @@ function updateBadge(){const n=KARTEN.filter(k=>daten.review[k.de]).length;const
 
 /* ---------- Session ---------- */
 const RQ=new Set();
-function reQ(k){if(stepModes||!lastOpts||/^(single|sort|prep|satz|diktat|fach|mission)$/.test(lastOpts.src||'')||RQ.has(k.de))return;RQ.add(k.de);stapel.splice(Math.min(stapel.length,pos+5),0,k)}
+function reQ(k){return;if(stepModes||!lastOpts||/^(single|sort|prep|satz|diktat|fach|mission)$/.test(lastOpts.src||'')||RQ.has(k.de))return;RQ.add(k.de);stapel.splice(Math.min(stapel.length,pos+5),0,k)}
 let sortLog=[],hardMode=false,stepModes=null,famMode=false,runMode='std',combo=0,stapel=[],pos=0,aktuell=null,antwort=null,modusAktuell='quiz',runde={ok:0,n:0},lastOpts=null,dir='fa-de';
 function priority(k,now){const r=daten.review[k.de],d=daten.due[k.de],due=!!(d&&d<=now);return (r&&due?100+(r.wrong||0)*10:0)+(due?50:0)+(daten.levels[k.de]===1&&due?25:0)}
 function start(o){o=o||{src:'custom'};lastOpts=o;RQ.clear();const now=Date.now();let pool;stepModes=null;famMode=o.src==='familie';hardMode=o.src==='hard';sortLog=[];
