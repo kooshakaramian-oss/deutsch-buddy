@@ -422,6 +422,23 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .art-btn.no{background:var(--bad-soft);box-shadow:inset 0 0 0 2px var(--bad)}
 .art-btn.dim{opacity:.4}
 .flash-word.sent{font-size:clamp(19px,5.4vw,23px);font-weight:400;line-height:1.5;letter-spacing:0}
+.mp-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:0 4px 10px;gap:2px}
+.mp-bar i{display:block;min-width:2px}
+.mp-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 4px 6px;font-size:13px;color:var(--hint)}
+.mp-leg span{display:inline-flex;align-items:center;gap:6px}
+.mp-leg b{width:10px;height:10px;border-radius:50%;display:inline-block}
+.mp-leg b.ring{background:transparent;box-shadow:inset 0 0 0 1.5px var(--text)}
+.mp-leg em{font-style:normal;color:var(--text)}
+.mp-cv{display:block;margin:0 4px;touch-action:manipulation;cursor:pointer}
+.mp-pick{position:sticky;top:0;z-index:2;background:var(--section);border-radius:14px;padding:12px 14px;margin:6px 0 4px;box-shadow:0 6px 18px -8px rgba(0,0,0,.25);display:grid;gap:6px}
+.mp-pick .mp-w{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.mp-pick .mp-w b{font-weight:400;font-size:18px}
+.mp-pick .mp-fa{font-family:var(--fa);color:var(--hint);font-size:15px;direction:rtl}
+.mp-pick .mp-m{font-size:13px;color:var(--hint)}
+.dw{display:inline-block;border-radius:8px;padding:2px 5px;margin:1px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.dw:active{background:var(--soft)}
+.dw.fix{background:var(--good-soft);color:var(--good);cursor:default}
+.dw.miss{background:var(--bad-soft);color:var(--bad);text-decoration:line-through;cursor:default}
 .flash-word mark{background:var(--good-soft);color:var(--good);border-radius:6px;padding:0 5px}
 .hint-fa{font-family:var(--fa);direction:rtl;font-size:15px;color:var(--hint);margin-top:6px}
 
@@ -1004,9 +1021,10 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
     </div></div>
   </div>
   <div class="acc cat" id="c-sent">
-    <button class="acc-h" type="button"><span class="c-t"><b>Sätze &amp; Grammatik</b><small>Lückentext&nbsp;· Präposition&nbsp;· Konjugation&nbsp;· Kollokationen&nbsp;· Satzbau&nbsp;· Fachsätze</small></span><span class="c-n">6</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="acc-h" type="button"><span class="c-t"><b>Sätze &amp; Grammatik</b><small>Lückentext&nbsp;· Präposition&nbsp;· Detektiv&nbsp;· Konjugation&nbsp;· Kollokationen&nbsp;· Satzbau&nbsp;· Fachsätze</small></span><span class="c-n">7</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden><div class="tiles">
       <button class="tile" id="openLuecke"><span class="t-i" style="--c1:#9b6bff;--c2:#c1a0ff"><svg><use href="#i-c-lue"/></svg></span><b>Lückentext</b><small id="lueVal"></small></button>
+      <button class="tile" id="openDet"><span class="t-i" style="--c1:#e5484d;--c2:#ff9a9a"><svg><use href="#i-c-fehl"/></svg></span><b>Detektiv</b><small id="detVal">Fehler finden</small></button>
       <button class="tile" id="openPrep"><span class="t-i" style="--c1:#18b868;--c2:#5ad79a"><svg><use href="#i-c-prep"/></svg></span><b>Prä&shy;po&shy;si&shy;tion</b><small id="prepVal"></small></button>
       <button class="tile" id="openKonj"><span class="t-i" style="--c1:#2f8f6b;--c2:#7fd0b0"><svg><use href="#i-c-satz"/></svg></span><b>Kon&shy;ju&shy;ga&shy;tion</b><small>Perfekt &amp; Präteritum</small></button>
       <button class="tile" id="openKoll"><span class="t-i" style="--c1:#0ea5a4;--c2:#5fd8d6"><svg><use href="#i-c-koll"/></svg></span><b>Kol&shy;lo&shy;ka&shy;tio&shy;nen</b><small id="kollVal">Feste Verbindungen</small></button>
@@ -1075,6 +1093,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
     <div class="stat"><b id="stArt" class="num">–</b><span>Artikel richtig</span></div>
     <div class="stat"><b id="stStreak" class="num">0</b><span>Tage in Folge</span></div>
   </div>
+  <div class="group" style="margin:14px 0 4px"><button class="row" id="openMap"><span>Wissenskarte</span><span class="val">alle Wörter als Punkte</span><svg class="chev"><use href="#i-chev"/></svg></button></div>
   <h2 class="section-h">Letzte 7 Tage</h2>
   <div class="card" style="padding:0"><div class="week" id="week"></div></div>
   <h2 class="section-h">Lernkalender</h2>
@@ -7217,6 +7236,7 @@ function start(o){o=o||{src:'custom'};lastOpts=o;RQ.clear();const now=Date.now()
   else if(o.src==='sort')pool=sortPool();
   else if(o.src==='hard'){pool=KARTEN.filter(isHard).sort((x,y)=>(daten.lapses[y.de]||0)-(daten.lapses[x.de]||0));stepModes=pool.map((k,i)=>(i%2&&clozeOf(k))?'luecke':'std')}
   else if(o.src==='prep')pool=prepItems();
+  else if(o.src==='det')pool=detItems();
   else if(o.src==='pool')pool=o.pool.slice();
   else if(o.src==='satz'||o.src==='diktat'||o.src==='fach')pool=sentPool(o.src);
   else if(o.src==='mission'){const ms=buildMission();pool=ms.map(x=>x[0]);stepModes=ms.map(x=>x[1])}
@@ -7229,7 +7249,7 @@ function start(o){o=o||{src:'custom'};lastOpts=o;RQ.clear();const now=Date.now()
   const n=$('anzahl').value==='alle'||o.src==='review'||o.src==='favs'||o.src==='mission'?pool.length:Math.max(1,Number($('anzahl').value)||50);
   stapel=pool.slice(0,(o.src==='satz'||o.src==='diktat'||o.src==='fach')?Math.min(n,12):n);
   if(!stapel.length){toast('Keine Wörter für diese Auswahl. Ändere Filter oder Auswahl.');return}
-  runMode=(o.src==='satz'||o.src==='fach')?'satz':o.src==='diktat'?'diktat':o.src==='artikel'?'artikel':o.src==='luecke'?'luecke':o.src==='wortbildung'?'wort':o.src==='sort'?'sort':o.src==='prep'?'prep':'std';if(o.mode)runMode=o.mode;dir=(famMode||hardMode)?'fa-de':$('richtung').value;pos=0;combo=0;runde={ok:0,n:0};daten.stats.sessions=(daten.stats.sessions||0)+1;save();
+  runMode=(o.src==='satz'||o.src==='fach')?'satz':o.src==='diktat'?'diktat':o.src==='artikel'?'artikel':o.src==='luecke'?'luecke':o.src==='wortbildung'?'wort':o.src==='sort'?'sort':o.src==='prep'?'prep':o.src==='det'?'det':'std';if(o.mode)runMode=o.mode;dir=(famMode||hardMode)?'fa-de':$('richtung').value;pos=0;combo=0;runde={ok:0,n:0};daten.stats.sessions=(daten.stats.sessions||0)+1;save();
   const s=$('session');s.hidden=false;s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');document.body.style.overflow='hidden';
   $('cardArea').hidden=false;$('ende').hidden=true;$('endeAktionen').hidden=true;
   if(inTg&&ver('6.2'))try{tg.enableClosingConfirmation()}catch(e){}
@@ -7238,7 +7258,7 @@ function closeSession(){$('session').hidden=true;document.body.style.overflow=''
 function renderCurrent(){const y=window.scrollY;tab(currentTab,true);window.scrollTo(0,y)}
 const front=k=>dir==='fa-de'?P(k).faShort:P(k).main, back=k=>dir==='fa-de'?P(k).main:P(k).faShort;
 function setText(el,txt,html){el.classList.toggle('fa',isFa(txt));if(html)el.innerHTML=html;else el.textContent=txt;el.dir=isFa(txt)?'rtl':'ltr'}
-function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=(lastOpts&&lastOpts.modus)||$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
+function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='det')return showDet();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=(lastOpts&&lastOpts.modus)||$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
   $('zaehler').textContent=`${pos+1} / ${stapel.length}`;$('balken').style.width=(pos/stapel.length*100)+'%';
   const am=P(aktuell).main.match(/^(der|die|das)\s/i);$('flash').dataset.art=am?am[1].toLowerCase():'';$('flash').classList.remove('flip');const f=front(aktuell);setText($('frage'),f,dir==='de-fa'?artHTML(f):null);
   $('modusTag').textContent={quiz:'Auswahl',tippen:'Eintippen',karte:'Karteikarte'}[modusAktuell];
@@ -7268,6 +7288,7 @@ function speakSetup(revealed){const b=$('speakBtn');let say='';
   else if(runMode==='satz'){if(revealed)say=SENT.get(aktuell).de}
   else if(runMode==='diktat'){say=SENT.get(aktuell).de}
   else if(runMode==='prep'){if(revealed&&aktuell.p)say=aktuell.p.exDe}
+  else if(runMode==='det'){if(revealed&&aktuell.d)say=aktuell.d.good.join(' ')}
   b.dataset.say=say;b.hidden=!(TTS&&say&&voiceOK());
   const first=runMode==='std'&&dir==='de-fa'&&!revealed;if(say&&$('autoSpeak').checked&&(revealed?!(runMode==='std'&&dir==='de-fa'):first))speak(say)}
 $('speakBtn').addEventListener('click',()=>{speak($('speakBtn').dataset.say);haptic.soft()});
@@ -8162,7 +8183,7 @@ applyScheme();applyFs();applyFonts();applyIcons();
   onSheetClose=()=>{nodes.forEach(n=>body.appendChild(n));showValues()}})})();
 
 /* ---------- Übungen anpassen + Übersetzung sofort ---------- */
-const TILE_GROUPS=[['Wörter',['openSort','openArt','openFam','openWort','openPrefix','openMinimal']],['Sätze & Grammatik',['openLuecke','openPrep','openKonj','openKoll','openSatz','openFach']],['Hören & Lesen',['openDiktat','openHoer','openScene','openLek']],['Mehr',['openFav','openHard','openFehler','openSyn','openText','openWeak','openQuick']]];
+const TILE_GROUPS=[['Wörter',['openSort','openArt','openFam','openWort','openPrefix','openMinimal']],['Sätze & Grammatik',['openLuecke','openPrep','openDet','openKonj','openKoll','openSatz','openFach']],['Hören & Lesen',['openDiktat','openHoer','openScene','openLek']],['Mehr',['openFav','openHard','openFehler','openSyn','openText','openWeak','openQuick']]];
 function tileName(id){const t=document.getElementById(id);return t?t.querySelector('b').textContent.replace(/­/g,''):id}
 function tileSub(id){const t=document.getElementById(id);const sm=t&&t.querySelector('small');return sm?sm.textContent.trim():''}
 const BOXES=[['weekCard','Wochenziel',()=>[$('weekCard')]],['rev','Wiederholen',()=>[$('openRev').closest('.group')]],['leitner','Lernbox',()=>[$('leitnerCard')]],['wotd','Wort des Tages',()=>[$('wotd')]],['themen','Themen für heute',()=>[...document.querySelectorAll('#view-lernen h2.sec'),$('planRow').closest('.group'),$('topics')]],['gram','Grammatik-Pfad (Üben)',()=>[$('openGram').closest('.group')]],['own','Eigene Runde (Üben)',()=>[document.querySelector('#view-ueben > .acc')]]];
@@ -8406,6 +8427,90 @@ function answerPrep(btn){if(antwort!==null)return;const it=aktuell.p,ok=btn.data
   $('infoBox').querySelectorAll('.reveal-link').forEach(rl=>rl.addEventListener('click',()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)}));
   $('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
 $('openPrep').addEventListener('click',()=>start({src:'prep'}));
+/* ---------- Detektiv: Fehler im Satz finden (v122) ---------- */
+const DET_SEIN=new Set('gegangen gefahren gekommen geflogen gelaufen geworden gewesen geblieben aufgestanden angekommen eingeschlafen abgereist geschwommen passiert gestorben gestiegen gesprungen gereist umgezogen ausgestiegen eingestiegen zurückgekommen weggefahren abgefahren'.split(' '));
+const DET_HAB=new Set('gegessen getrunken gelacht geschlafen gearbeitet geträumt gesprochen gewohnt'.split(' '));
+const DET_AUX_S2H={ist:'hat',bin:'habe',sind:'haben',bist:'hast',seid:'habt'},DET_AUX_H2S={hat:'ist',habe:'bin',haben:'sind',hast:'bist',habt:'seid'};
+const DET_DEF={m:['der','den','dem','des'],f:['die','der'],n:['das','dem','des']},DET_IND={m:['ein','einen','einem','eines','kein','keinen','keinem','keines'],f:['eine','einer','keine','keiner'],n:['ein','einem','eines','kein','keinem','keines']};
+let DET_NOUN=null,DET_CACHE=null;
+function detNouns(){if(DET_NOUN)return DET_NOUN;const m=new Map();
+  KARTEN.forEach(k=>{try{const p=P(k),a=p.main.match(/^(der|die|das)\s+([A-ZÄÖÜ][\wäöüß-]*)$/);if(!a)return;const g={der:'m',die:'f',das:'n'}[a[1].toLowerCase()],w=a[2];
+    const pl=String(p.plural||'');const plw=pl.replace(/^die\s+/i,'').trim();const diff=!!plw&&plw!=='gleich'&&plw!==w&&/^[A-ZÄÖÜ]/.test(plw);
+    const o=m.get(w);if(!o)m.set(w,{g,diff});else if(o.g!==g)o.g='?';else if(!diff)o.diff=false}catch(e){}});
+  DET_NOUN=m;return m}
+function detSplit(t){const m=t.match(/^([„"(«]*)(.*?)([.,;:!?"“”)»]*)$/);return {pre:m[1],core:m[2],post:m[3]}}
+function detSites(s){const T=s.split(' ');if(T.length<3||T.length>22)return [];const N=detNouns(),C=T.map(detSplit),L=C.map(x=>x.core.toLowerCase()),out=[];
+  const cap=(o,n)=>o[0]!==o[0].toLowerCase()?n[0].toUpperCase()+n.slice(1):n;
+  const add=(i,bad,rule,fa)=>{const c=C[i];out.push({i,bad:c.pre+bad+c.post,rule,fa})};
+  const artName={m:'der',f:'die',n:'das'};
+  for(let i=0;i<T.length-1;i++){const a=L[i],nn=C[i+1].core,o=N.get(nn);
+    if(o&&o.g!=='?'&&o.diff&&!C[i+1].pre&&C[i].post===''){const g=o.g;
+      if(DET_DEF[g].includes(a)&&/^(der|die|das|dem|den|des)$/.test(a)){const bad=g==='n'?'die':'das';add(i,cap(C[i].core,bad),`„${nn}“ ist ${g==='m'?'maskulin':g==='f'?'feminin':'neutral'}: ${artName[g]} ${nn}`,`«${nn}» ${g==='m'?'مذکر':g==='f'?'مؤنث':'خنثی'} است: ${artName[g]} ${nn}`)}
+      else if(DET_IND[g].includes(a)){const k=a.startsWith('k'),bad=g==='f'?(k?'kein':'ein'):(k?'keine':'eine');add(i,cap(C[i].core,bad),`„${nn}“ ist ${g==='m'?'maskulin':g==='f'?'feminin':'neutral'}: ${artName[g]} ${nn}`,`«${nn}» ${g==='m'?'مذکر':g==='f'?'مؤنث':'خنثی'} است: ${artName[g]} ${nn}`)}}
+    if(a==='einen'&&C[i].pre===''&&!/^[\d]/.test(nn))add(i,cap(C[i].core,'ein'),'Maskulin im Akkusativ: einen (ein Mann → einen Mann)','مذکر در حالت مفعولی: einen')}
+  if(L[0]==='ich'&&T.length>2){const v=L[1],irr={bin:'bist',habe:'hast',kann:'kannst',muss:'musst',will:'willst',möchte:'möchtest',darf:'darfst',soll:'sollst',weiß:'weißt',werde:'wirst'};let bad=null;if(irr[v])bad=irr[v];else if(/^[a-zäöüß]{3,}e$/.test(v)&&!['und','oder','auch','nur'].includes(v)){const b0=v.slice(0,-1);bad=b0+(/[sßzx]$/.test(b0)?'t':/[td]$/.test(b0)?'est':'st')}if(bad)add(1,bad,`Zu „ich“ passt: ich ${v}`,`با «ich» فعل می‌شود: ich ${v}`)}
+  if(L[0]==='du'&&T.length>2){const v=L[1],irr={bist:'bin',hast:'habe',kannst:'kann',musst:'muss',willst:'will',darfst:'darf',sollst:'soll',weißt:'weiß'};let bad=irr[v]||null;if(!bad&&/^[a-zäöüß]{3,}st$/.test(v)&&!/^(selbst|nächst|zuerst|meist|bestimmt)$/.test(v)&&v.length>=5){const b0=v.endsWith('est')?v.slice(0,-3):v.slice(0,-2);if(b0.length>=3)bad=b0+'e'}if(bad)add(1,bad,`Zu „du“ passt: du ${v}`,`با «du» فعل می‌شود: du ${v}`)}
+  if(L[0]==='wir'&&T.length>2){const v=L[1],irr={sind:'ist',haben:'hat',können:'kann',müssen:'muss',wollen:'will'};let bad=irr[v]||null;if(!bad&&/^[a-zäöüß]{3,}en$/.test(v)&&v.length>=6&&!/^(einen|immer|manchmal)$/.test(v)){const s0=v.slice(0,-2);bad=s0+(/[td]$/.test(s0)?'et':'t')}if(bad)add(1,bad,`Zu „wir“ passt: wir ${v}`,`با «wir» فعل می‌شود: wir ${v}`)}
+  if((L[0]==='er'||L[0]==='es')&&T.length>2){const v=L[1];let bad=v==='ist'?'sind':v==='hat'?'haben':null;if(!bad&&/^[a-zäöüß]{3,}t$/.test(v)&&!/st$/.test(v)&&v.length>=5&&!/^(nicht|jetzt|bereits|oft|bald|meist|damals|plötzlich)$/.test(v)){const b0=v.slice(0,-1);bad=b0+(/(e|er|el)$/.test(b0)?'n':'en')}if(bad)add(1,bad,`Zu „${L[0]}“ passt: ${L[0]} ${v}`,`با «${L[0]}» فعل می‌شود: ${L[0]} ${v}`)}
+  if(!L.includes('worden')){for(let i=0;i<T.length;i++){
+    if(DET_AUX_S2H[L[i]]&&L.slice(i+1).some(w=>DET_SEIN.has(w)))add(i,cap(C[i].core,DET_AUX_S2H[L[i]]),'Bewegung/Zustandsänderung: Perfekt mit „sein“','حرکت/تغییر حالت: گذشته‌ی کامل با sein');
+    else if(DET_AUX_H2S[L[i]]&&L.slice(i+1).some(w=>DET_HAB.has(w)))add(i,cap(C[i].core,DET_AUX_H2S[L[i]]),'Dieses Verb bildet das Perfekt mit „haben“','این فعل گذشته‌ی کامل را با haben می‌سازد')}}
+  return out}
+function detItems(){if(!DET_CACHE){const seen=new Set(),res=[];KARTEN.forEach(k=>{if(!vis(k))return;let ex;try{ex=exampleFor(k)}catch(e){return}if(!ex||!ex.de||seen.has(ex.de))return;seen.add(ex.de);const st=detSites(ex.de);if(st.length)res.push({k,ex,st})});DET_CACHE=res}
+  return mischen(DET_CACHE).map(r=>{const T=r.ex.de.split(' '),site=r.st[Math.floor(Math.random()*r.st.length)],decoy=Math.random()<.25;let err=-1,shown=T.slice();
+    if(!decoy){err=site.i;shown[err]=site.bad}return {virt:true,de:'det:'+r.k.de,fa:r.ex.fa||'',wortart:'Satz',topic:'Detektiv',level:r.k.level,d:{shown,good:T,err,rule:site.rule,ruleFa:site.fa,fa:r.ex.fa||''}}})}
+function showDet(){frameTop();const d=aktuell.d;$('modusTag').textContent='Detektiv';
+  const q=$('frage');q.classList.add('sent');q.classList.remove('fa');q.dir='ltr';q.innerHTML=d.shown.map((w,i)=>`<span class="dw" data-i="${i}">${esc(w)}</span>`).join(' ');
+  $('hinweis').innerHTML=`Ist hier ein Fehler? Tippe auf das falsche Wort.<div class="hint-fa">${esc(d.fa)}</div>`;
+  const box=$('optionen');box.innerHTML='';box.hidden=false;const b=document.createElement('button');b.className='opt';b.innerHTML='<span>Alles richtig – kein Fehler</span>';b.dataset.none='1';b.addEventListener('click',()=>answerDet(-1));box.append(b);speakSetup(false)}
+function answerDet(i){if(antwort!==null||runMode!=='det')return;const d=aktuell.d,ok=i===d.err,now=Date.now();antwort=ok;
+  runde.n++;daten.stats.seen=(daten.stats.seen||0)+1;const fld=ok?'detOk':'detNo';daten.stats[fld]=(daten.stats[fld]||0)+1;
+  if(ok){runde.ok++;combo++;daten.stats.correct=(daten.stats.correct||0)+1;haptic.ok()}else{combo=0;daten.stats.wrong=(daten.stats.wrong||0)+1;haptic.no()}
+  pushHist({ts:now,day:dayKey(now),kind:'answer',de:aktuell.de,fa:d.fa,ok,direction:'det'});save();
+  const q=$('frage');q.innerHTML=d.good.map((w,j)=>{const hit=j===d.err,pick=j===i&&!ok;return `<span class="dw ${hit?'fix':pick?'miss':''}">${esc(w)}</span>`}).join(' ');
+  $('hinweis').hidden=true;$('optionen').hidden=true;const at=$('antwortText');
+  let msg;if(d.err<0)msg=ok?'Richtig – der Satz stimmt.':'Leider falsch – der Satz war richtig.';else msg=ok?'Richtig':'Leider falsch – der Fehler war <b>'+esc(d.shown[d.err])+'</b> → <b>'+esc(d.good[d.err])+'</b>';
+  at.hidden=true;const r=$('ergebnis');r.className='result '+(ok?'ok':'no');r.innerHTML=(ok?'<svg><use href="#i-ok"/></svg>':'<svg><use href="#i-no"/></svg>')+msg+(ok&&combo>=3?` <span class="combo">· ${combo} in Folge</span>`:'');r.hidden=false;
+  $('infoBox').innerHTML=d.err>=0?`<div class="info-block"><div class="info-label">Regel</div><div>${esc(d.rule)}</div><div class="info-fa" style="margin-top:4px">${esc(d.ruleFa)}</div></div><div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(d.fa)}</div></div>`:`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(d.fa)}</div></div>`;$('infoBox').hidden=false;
+  $('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
+$('frage').addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.dw[data-i]');if(s&&runMode==='det'&&antwort===null)answerDet(+s.dataset.i)});
+$('openDet').addEventListener('click',()=>start({src:'det'}));
+window.__det={items:detItems,sites:detSites,cache:()=>DET_CACHE,cur:()=>aktuell&&aktuell.d,runde:()=>runde,ans:answerDet};
+
+/* ---------- Wissenskarte: alle Karten als Punkte (v122) ---------- */
+function openMap(){
+  const LV=['A1/A2','B1','B2','C1/C2'],groups=new Map(LV.map(l=>[l,[]]));
+  KARTEN.forEach(k=>{if(!vis(k))return;const l=LV.includes(k.level)?k.level:'Sonstige';if(!groups.has(l))groups.set(l,[]);groups.get(l).push(k)});
+  const now=Date.now(),lvl=k=>daten.levels[k.de]||0,cls=k=>{const l=lvl(k);return l===0?0:l<=2?1:l===3?2:3};
+  const tot=[0,0,0,0];let due=0,all=0;
+  groups.forEach((a,key)=>{a.sort((x,y)=>String(x.topic||'').localeCompare(String(y.topic||''),'de')||P(x).main.localeCompare(P(y).main,'de'));a.forEach(k=>{tot[cls(k)]++;all++;if(daten.due[k.de]&&daten.due[k.de]<=now)due++})});
+  const pct=n=>Math.round(n/Math.max(1,all)*100);
+  const names=['Neu','Lernend','Gut','Sicher'],cv=['--hint','--warn','--btn','--good'];
+  let h=`${sheetHead('Wissenskarte')}<p class="note" style="margin:0 4px 10px">Jeder Punkt ist ein Wort. Je kräftiger die Farbe, desto sicherer sitzt es. Tippe auf einen Punkt.</p>
+  <div class="mp-bar">${tot.map((n,i)=>!n?'':`<i style="flex:${n};background:var(${cv[i]});opacity:${i?1:.35}"></i>`).join('')}</div>
+  <div class="mp-leg">${tot.map((n,i)=>`<span><b style="background:var(${cv[i]});opacity:${i?1:.35}"></b>${names[i]} <em>${fmt(n)}</em></span>`).join('')}${due?`<span><b class="ring"></b>fällig <em>${fmt(due)}</em></span>`:''}</div>
+  <div id="mpPick" class="mp-pick" hidden></div>`;
+  groups.forEach((a,key)=>{if(!a.length)return;const s=[0,0,0,0];a.forEach(k=>s[cls(k)]++);h+=`<h3 class="fx-h">${esc(key)} · ${fmt(a.length)} Wörter · ${pct(s[2]+s[3])*0+Math.round((s[2]+s[3])/a.length*100)}% sicher/gut</h3><canvas class="mp-cv" data-g="${esc(key)}"></canvas>`});
+  openSheet(h,()=>{wireClose();
+    const root=$('sheetBody'),cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim()||'#888';
+    const C=[col('--hint'),col('--warn'),col('--btn'),col('--good')],ringC=col('--text'),dpr=Math.min(2,window.devicePixelRatio||1);
+    const cell=9,pick={k:null,cv:null,i:-1};const canv=[...root.querySelectorAll('canvas.mp-cv')];
+    const layout=cv=>{const w=Math.floor(cv.parentElement.clientWidth-8),cols=Math.max(8,Math.floor(w/cell)),a=groups.get(cv.dataset.g),rows=Math.ceil(a.length/cols);return {w,cols,a,rows}};
+    const draw=(cv,upto)=>{const L=layout(cv),ctx=cv.getContext('2d');cv.style.width=L.w+'px';cv.style.height=L.rows*cell+'px';cv.width=Math.round(L.w*dpr);cv.height=Math.round(L.rows*cell*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,L.w,L.rows*cell);
+      const lim=upto==null?L.a.length:Math.min(L.a.length,upto*L.cols);
+      for(let i=0;i<lim;i++){const k=L.a[i],x=(i%L.cols)*cell+cell/2,y=Math.floor(i/L.cols)*cell+cell/2,c=cls(k);ctx.globalAlpha=c?1:.35;ctx.fillStyle=C[c];ctx.beginPath();ctx.arc(x,y,3,0,6.2832);ctx.fill();
+        if(daten.due[k.de]&&daten.due[k.de]<=now){ctx.globalAlpha=.9;ctx.strokeStyle=ringC;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,4,0,6.2832);ctx.stroke()}}
+      if(pick.cv===cv&&pick.i>=0&&pick.i<lim){const x=(pick.i%L.cols)*cell+cell/2,y=Math.floor(pick.i/L.cols)*cell+cell/2;ctx.globalAlpha=1;ctx.strokeStyle=ringC;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,5.5,0,6.2832);ctx.stroke()}};
+    let t0=null;const maxRows=Math.max(...canv.map(c=>layout(c).rows));
+    const step=ts=>{if(!sheetOpen)return;if(t0==null)t0=ts;const f=Math.min(1,(ts-t0)/650),e=1-Math.pow(1-f,3);canv.forEach(c=>draw(c,Math.ceil(layout(c).rows*e)));if(f<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+    canv.forEach(cv=>cv.addEventListener('click',ev=>{const L=layout(cv),r=cv.getBoundingClientRect(),cx=Math.floor((ev.clientX-r.left)/cell),cy=Math.floor((ev.clientY-r.top)/cell),i=cy*L.cols+cx;if(cx<0||cx>=L.cols||i<0||i>=L.a.length)return;
+      pick.k=L.a[i];pick.cv=cv;pick.i=i;canv.forEach(c=>draw(c));haptic.soft();const k=pick.k,l=lvl(k),box=$('mpPick'),isDue=daten.due[k.de]&&daten.due[k.de]<=now;
+      box.innerHTML=`<div class="mp-w"><b>${esc(P(k).main)}</b><span class="mp-fa">${esc(P(k).faShort)}</span></div><div class="mp-m">${esc(k.level||'')} · ${statusName(l)}${isDue?' · fällig':''}${k.topic?' · '+esc(k.topic):''}</div><button class="btn tinted mp-go" type="button">Dieses Wort üben</button>`;box.hidden=false;
+      box.querySelector('.mp-go').onclick=()=>{closeSheet();start({src:'single',card:k})};box.scrollIntoView({block:'nearest',behavior:'smooth'})}));
+  })}
+$('openMap').addEventListener('click',openMap);
+
 
 /* ---------- Lernkalender (Heatmap) ---------- */
 function renderHeat(){const el=$('heat');if(!el)return;const today=new Date();today.setHours(0,0,0,0);const dow=(today.getDay()+6)%7,start=new Date(today);start.setDate(today.getDate()-dow-7*11);
