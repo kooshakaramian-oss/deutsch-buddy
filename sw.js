@@ -1,5 +1,5 @@
 /* Deutsch Buddy – Offline-Cache. Skripte/Daten laden erst aus dem Netz, daher ist die Zahl nur noch für neue Dateien nötig. */
-const CACHE='deutsch-buddy-v113';
+const CACHE='deutsch-buddy-v114';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./grammar-a1.js','./grammar-a2.js','./grammar-b1.js','./grammar-b2.js','./grammar-more-a.js','./grammar-more-b.js','./beispiele-x.js','./korrekturen-57.js','./korrekturen-58.js','./synonyme-58.js','./synonyme-60.js','./synonyme-61.js','./wortschatz-62.js','./wortschatz-glossar.js','./wortschatz-gegenstaende.js','./beispiele-challenge.js','./beispiele-besser.js','./beispiele-fix.js','./icon-sets.js','./i18n-fa.js','./font-vazirmatn.woff2','./font-notosans-ar.woff2','./font-naskh-ar.woff2','./font-inter.woff2','./font-inter-500.woff2','./font-lora.woff2','./font-lora-500.woff2','./font-nunito.woff2','./font-nunito-500.woff2','./font-atkinson-hyperlegible.woff2','./grammar-tricks.js','./grammar-puzzle.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
