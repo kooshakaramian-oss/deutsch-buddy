@@ -1093,7 +1093,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
     <div class="stat"><b id="stArt" class="num">–</b><span>Artikel richtig</span></div>
     <div class="stat"><b id="stStreak" class="num">0</b><span>Tage in Folge</span></div>
   </div>
-  <div class="group" style="margin:14px 0 4px"><button class="row" id="openMap"><span>Wissenskarte</span><span class="val">alle Wörter als Punkte</span><svg class="chev"><use href="#i-chev"/></svg></button></div>
+  <div class="group" style="margin:14px 0 4px"><button class="row" id="openLvl"><span>Niveau-Check</span><span class="val">Wortschatz einstufen</span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" id="openMap"><span>Wissenskarte</span><span class="val">alle Wörter als Punkte</span><svg class="chev"><use href="#i-chev"/></svg></button></div>
   <h2 class="section-h">Letzte 7 Tage</h2>
   <div class="card" style="padding:0"><div class="week" id="week"></div></div>
   <h2 class="section-h">Lernkalender</h2>
@@ -7237,6 +7237,7 @@ function start(o){o=o||{src:'custom'};lastOpts=o;RQ.clear();const now=Date.now()
   else if(o.src==='hard'){pool=KARTEN.filter(isHard).sort((x,y)=>(daten.lapses[y.de]||0)-(daten.lapses[x.de]||0));stepModes=pool.map((k,i)=>(i%2&&clozeOf(k))?'luecke':'std')}
   else if(o.src==='prep')pool=prepItems();
   else if(o.src==='det')pool=detItems();
+  else if(o.src==='lvl')pool=lvlItems();
   else if(o.src==='pool')pool=o.pool.slice();
   else if(o.src==='satz'||o.src==='diktat'||o.src==='fach')pool=sentPool(o.src);
   else if(o.src==='mission'){const ms=buildMission();pool=ms.map(x=>x[0]);stepModes=ms.map(x=>x[1])}
@@ -7246,10 +7247,10 @@ function start(o){o=o||{src:'custom'};lastOpts=o;RQ.clear();const now=Date.now()
   else if(o.src==='luecke')pool=mischen(KARTEN.filter(k=>vis(k)&&clozeOf(k)));
   else{const basis=filterKarten(),a=$('auswahl').value;pool=a==='faellig'?basis.filter(k=>daten.due[k.de]&&daten.due[k.de]<=now):a==='neu'?basis.filter(k=>!daten.levels[k.de]):basis.slice();
     pool.sort((x,y)=>priority(y,now)-priority(x,now)||((daten.lastSeen[x.de]||0)-(daten.lastSeen[y.de]||0)));if($('zufall').checked||a!=='alle')pool=mischen(pool)}
-  const n=$('anzahl').value==='alle'||o.src==='review'||o.src==='favs'||o.src==='mission'?pool.length:Math.max(1,Number($('anzahl').value)||50);
+  const n=$('anzahl').value==='alle'||o.src==='review'||o.src==='favs'||o.src==='mission'||o.src==='lvl'?pool.length:Math.max(1,Number($('anzahl').value)||50);
   stapel=pool.slice(0,(o.src==='satz'||o.src==='diktat'||o.src==='fach')?Math.min(n,12):n);
   if(!stapel.length){toast('Keine Wörter für diese Auswahl. Ändere Filter oder Auswahl.');return}
-  runMode=(o.src==='satz'||o.src==='fach')?'satz':o.src==='diktat'?'diktat':o.src==='artikel'?'artikel':o.src==='luecke'?'luecke':o.src==='wortbildung'?'wort':o.src==='sort'?'sort':o.src==='prep'?'prep':o.src==='det'?'det':'std';if(o.mode)runMode=o.mode;dir=(famMode||hardMode)?'fa-de':$('richtung').value;pos=0;combo=0;runde={ok:0,n:0};daten.stats.sessions=(daten.stats.sessions||0)+1;save();
+  runMode=(o.src==='satz'||o.src==='fach')?'satz':o.src==='diktat'?'diktat':o.src==='artikel'?'artikel':o.src==='luecke'?'luecke':o.src==='wortbildung'?'wort':o.src==='sort'?'sort':o.src==='prep'?'prep':o.src==='det'?'det':o.src==='lvl'?'lvl':'std';if(o.mode)runMode=o.mode;dir=(famMode||hardMode)?'fa-de':$('richtung').value;pos=0;combo=0;runde={ok:0,n:0};daten.stats.sessions=(daten.stats.sessions||0)+1;save();
   const s=$('session');s.hidden=false;s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');document.body.style.overflow='hidden';
   $('cardArea').hidden=false;$('ende').hidden=true;$('endeAktionen').hidden=true;
   if(inTg&&ver('6.2'))try{tg.enableClosingConfirmation()}catch(e){}
@@ -7258,7 +7259,7 @@ function closeSession(){$('session').hidden=true;document.body.style.overflow=''
 function renderCurrent(){const y=window.scrollY;tab(currentTab,true);window.scrollTo(0,y)}
 const front=k=>dir==='fa-de'?P(k).faShort:P(k).main, back=k=>dir==='fa-de'?P(k).main:P(k).faShort;
 function setText(el,txt,html){el.classList.toggle('fa',isFa(txt));if(html)el.innerHTML=html;else el.textContent=txt;el.dir=isFa(txt)?'rtl':'ltr'}
-function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='det')return showDet();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=(lastOpts&&lastOpts.modus)||$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
+function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='det')return showDet();if(runMode==='lvl')return showLvl();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=(lastOpts&&lastOpts.modus)||$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
   $('zaehler').textContent=`${pos+1} / ${stapel.length}`;$('balken').style.width=(pos/stapel.length*100)+'%';
   const am=P(aktuell).main.match(/^(der|die|das)\s/i);$('flash').dataset.art=am?am[1].toLowerCase():'';$('flash').classList.remove('flip');const f=front(aktuell);setText($('frage'),f,dir==='de-fa'?artHTML(f):null);
   $('modusTag').textContent={quiz:'Auswahl',tippen:'Eintippen',karte:'Karteikarte'}[modusAktuell];
@@ -7288,6 +7289,7 @@ function speakSetup(revealed){const b=$('speakBtn');let say='';
   else if(runMode==='satz'){if(revealed)say=SENT.get(aktuell).de}
   else if(runMode==='diktat'){say=SENT.get(aktuell).de}
   else if(runMode==='prep'){if(revealed&&aktuell.p)say=aktuell.p.exDe}
+  else if(runMode==='lvl'){say=''}
   else if(runMode==='det'){if(revealed&&aktuell.d)say=aktuell.d.good.join(' ')}
   b.dataset.say=say;b.hidden=!(TTS&&say&&voiceOK());
   const first=runMode==='std'&&dir==='de-fa'&&!revealed;if(say&&$('autoSpeak').checked&&(revealed?!(runMode==='std'&&dir==='de-fa'):first))speak(say)}
@@ -7474,7 +7476,8 @@ function finish(){$('balken').style.width='100%';$('cardArea').hidden=true;['ant
   $('endScore').innerHTML=`${runde.ok}<small> von ${runde.n} richtig</small>`;const fr=runde.n?runde.ok/runde.n:0;$('endPct').textContent=Math.round(fr*100)+'%';setRing($('endRing'),0);setTimeout(()=>setRing($('endRing'),fr),80);
   const rev=Object.keys(daten.review).length,q=runde.n?Math.round(runde.ok/runde.n*100):0;
   $('endText').textContent=(lastOpts&&lastOpts.src==='sort'?`${runde.ok} Wörter als „bekannt“ markiert, ${runde.n-runde.ok} bleiben neu zum Lernen. `:lastOpts&&lastOpts.src==='mission'?`Mission geschafft – ${q} % richtig. Heute insgesamt ${todayDone()} von ${goalN()} Aufgaben. `:runde.n?`Runde geschafft – ${q} % richtig. `:'Runde beendet. ')+(rev?`${rev} Wörter stehen auf deiner Wiederholungsliste.`:'Deine Wiederholungsliste ist leer.');
-  haptic.ok();if(inTg&&ver('6.2'))try{tg.disableClosingConfirmation()}catch(e){}}
+  haptic.ok();if(inTg&&ver('6.2'))try{tg.disableClosingConfirmation()}catch(e){}
+  if(lastOpts&&lastOpts.src==='lvl'){$('endText').textContent='Niveau-Check beendet – dein Ergebnis siehst du im Fenster.';setTimeout(lvlReport,350)}}
 $('eingabe').addEventListener('input',()=>{$('pruefen').disabled=!$('eingabe').value.trim()});
 $('eingabe').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('eingabe').value.trim()){e.preventDefault();$('pruefen').click()}});
 $('pruefen').addEventListener('click',()=>{if(antwort!==null)return;if(runMode==='diktat')return checkDiktat();$('eingabe').disabled=true;answer(checkTyped($('eingabe').value,typedTargets(aktuell)))});
@@ -8475,7 +8478,48 @@ function answerDet(i){if(antwort!==null||runMode!=='det')return;const d=aktuell.
   $('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
 $('frage').addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.dw[data-i]');if(s&&runMode==='det'&&antwort===null)answerDet(+s.dataset.i)});
 $('openDet').addEventListener('click',()=>start({src:'det'}));
-window.__det={items:detItems,sites:detSites,cache:()=>DET_CACHE,cur:()=>aktuell&&aktuell.d,runde:()=>runde,ans:answerDet};
+window.__det={items:detItems,sites:detSites,cache:()=>DET_CACHE,cur:()=>aktuell&&aktuell.d,lv:()=>aktuell&&aktuell.v,runde:()=>runde,ans:answerDet};
+
+/* ---------- Niveau-Check: Wortschatz-Einstufung (v123) ---------- */
+const LVL_BANDS=['A1/A2','B1','B2','C1/C2'],LVL_N=15,LVL_NAME={'A1/A2':'A1–A2','B1':'B1','B2':'B2','C1/C2':'C1–C2'},LVL_OK=0.6;
+function lvlEligible(){const o={};LVL_BANDS.forEach(b=>o[b]=[]);KARTEN.forEach(k=>{if(!vis(k)||!o[k.level])return;if(!/^(Nomen|Verb|Adjektiv)$/.test(k.wortart||''))return;let p;try{p=P(k)}catch(e){return}
+  if(!p.main||!p.faShort||p.main.length>24||p.faShort.length>28||/\d/.test(p.main)||/\s\/\s|…|\.\.\./.test(p.main))return;o[k.level].push(k)});return o}
+function lvlItems(){const el=lvlEligible(),out=[];LVL_BANDS.forEach(b=>mischen(el[b]).slice(0,LVL_N).forEach(k=>out.push({virt:true,de:'lvl:'+k.de,fa:P(k).faShort,wortart:k.wortart,topic:'Niveau-Check',level:b,v:{k,band:b}})));return mischen(out)}
+function showLvl(){frameTop();const k=aktuell.v.k;$('modusTag').textContent='Niveau-Check';dir='de-fa';
+  const q=$('frage');q.classList.remove('sent','fa');q.dir='ltr';q.textContent=P(k).main;
+  $('hinweis').hidden=false;$('hinweis').innerHTML='Was bedeutet das Wort?<div class="hint-fa" dir="ltr">Wenn du es nicht kennst: „Ich weiß es nicht“ – nicht raten.</div>';
+  const right=P(k).faShort,ds=pickDistractors(k,3,'fa').map(c=>P(c).faShort),opts=mischen([right,...ds.filter(x=>x!==right)].slice(0,4));
+  const box=$('optionen');box.innerHTML='';box.hidden=false;
+  opts.forEach(t=>{const b=document.createElement('button');b.className='opt fa';b.dir='rtl';b.innerHTML=`<span>${esc(t)}</span>`;b.dataset.right=t===right?'1':'0';b.addEventListener('click',()=>answerLvl(b,t===right?1:0));box.append(b)});
+  const nb=document.createElement('button');nb.className='opt';nb.innerHTML='<span style="color:var(--hint)">Ich weiß es nicht</span>';nb.addEventListener('click',()=>answerLvl(nb,-1));box.append(nb);speakSetup(false)}
+function answerLvl(btn,r){if(antwort!==null||runMode!=='lvl')return;antwort=r===1;const it=aktuell.v;
+  $('optionen').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x!==btn)x.style.opacity='.45'});btn.style.background='var(--soft)';haptic.soft();
+  runde.n++;if(r===1)runde.ok++;LVL_LOG.push({de:it.k.de,band:it.band,r});
+  setTimeout(()=>{if(runMode==='lvl'&&!$('session').hidden)next()},260)}
+let LVL_LOG=[];
+function lvlCompute(log){const B={};LVL_BANDS.forEach(b=>B[b]={n:0,c:0,w:0,u:0});log.forEach(x=>{const o=B[x.band];if(!o)return;o.n++;if(x.r===1)o.c++;else if(x.r===0)o.w++;else o.u++});
+  const el=lvlEligible();let est=0,vr=0;LVL_BANDS.forEach(b=>{const o=B[b];o.adj=o.n?Math.max(0,(o.c-o.w/3)/o.n):0;o.se=o.n?Math.sqrt(Math.max(.0001,o.adj*(1-o.adj))/o.n):0;o.size=(el[b]||[]).length;const lo=Math.max(0,o.adj-1.28*o.se),hi=Math.min(1,o.adj+1.28*o.se);o.lo=lo;o.hi=hi;est+=o.size*o.adj;vr+=Math.pow(o.size*o.se,2)});
+  let lvl=-1;for(let i=0;i<LVL_BANDS.length;i++){if(B[LVL_BANDS[i]].adj>=LVL_OK)lvl=i;else break}
+  const next=lvl+1<LVL_BANDS.length?B[LVL_BANDS[lvl+1]]:null,partial=!!next&&next.adj>=.3;
+  return {B,est:Math.round(est),err:Math.round(1.28*Math.sqrt(vr)),lvl,partial}}
+function lvlVerdict(R){const L=['A2','B1','B2','C1'];if(R.lvl<0)return R.B['A1/A2'].adj>=.3?'Wortschatz: A1–A2 im Aufbau':'Wortschatz: Anfänger (A1)';
+  const nx=R.lvl+1<4?['B1','B2','C1','C2'][R.lvl]:null;return `Wortschatz: sicher bis ${L[R.lvl]}`+(R.partial&&nx?` · ${nx} teilweise`:'')}
+function lvlReport(){const log=LVL_LOG.slice();if(!log.length)return;const R=lvlCompute(log);daten.lvl={ts:Date.now(),log,verdict:lvlVerdict(R),est:R.est,err:R.err};save();lvlShow(R,log,Date.now())}
+function lvlShow(R,log,ts){const byDe=new Map(KARTEN.map(k=>[k.de,k])),miss=log.filter(x=>x.r!==1).map(x=>byDe.get(x.de)).filter(Boolean);
+  const bars=LVL_BANDS.map(b=>{const o=R.B[b],p=Math.round(o.adj*100);return `<div class="fx"><div class="fx-top"><b>${LVL_NAME[b]}</b><span class="num">${p}% sicher · ${o.c} von ${o.n} richtig${o.u?` · ${o.u}× „weiß nicht“`:''}</span></div><div class="fx-bar"><i style="width:${p}%;background:var(${o.adj>=LVL_OK?'--good':o.adj>=.3?'--warn':'--bad'})"></i></div></div>`}).join('');
+  const d=new Date(ts).toLocaleDateString('de-DE');
+  openSheet(`${sheetHead('Niveau-Check')}<div class="mp-pick" style="position:static;margin:4px 0 8px"><div class="mp-w"><b>${esc(lvlVerdict(R))}</b></div><div class="mp-m">Du kennst etwa <b>${fmt(R.est)}</b> von ${fmt(LVL_BANDS.reduce((s,b)=>s+R.B[b].size,0))} geprüften Wörtern (± ${fmt(R.err)}) · ${d}</div></div>
+  <p class="note" style="margin:0 4px 8px">Die Prozentwerte sind um Raten korrigiert. „Sicher“ heißt ab ${Math.round(LVL_OK*100)}%. Mit nur ${LVL_N} Wörtern pro Stufe bleibt eine Unsicherheit von etwa ±10–15 Prozentpunkten – das ist keine offizielle Prüfung. Die Stufen stammen aus der Wortliste dieser App.</p>${bars}
+  ${miss.length?`<h3 class="fx-h">Nicht gewusst (${miss.length})</h3><div class="fx" style="gap:4px">${miss.slice(0,40).map(k=>`<div class="fx-top"><b style="font-weight:400">${esc(P(k).main)}</b><span class="mp-fa" style="font-family:var(--fa);direction:rtl;color:var(--hint)">${esc(P(k).faShort)}</span></div>`).join('')}</div><button class="btn tinted" id="lvlMiss" type="button" style="width:100%;margin-top:8px">Diese ${miss.length} Wörter üben</button>`:'<p class="note" style="margin:0 4px">Alles gewusst – stark!</p>'}
+  <button class="btn plain" id="lvlGram" type="button" style="width:100%;margin-top:8px">Grammatik-Einstufung starten</button>`,()=>{wireClose();
+    const m=$('lvlMiss');if(m)m.onclick=()=>{closeSheet();closeSession();start({src:'pool',pool:miss})};
+    $('lvlGram').onclick=()=>{closeSheet();if(!$('session').hidden)closeSession();tab('grammatik');gramStartPlace()}})}
+function openLvlIntro(){const L=daten.lvl,n=LVL_BANDS.length*LVL_N;
+  openSheet(`${sheetHead('Niveau-Check')}<p class="note" style="margin:0 4px 8px">${n} Wörter aus allen Stufen (A1 bis C2), gemischt. Du wählst die richtige Bedeutung. Kennst du ein Wort nicht, wähle „Ich weiß es nicht“ – Raten wird abgezogen und verfälscht das Ergebnis. Dauer: etwa ${Math.round(n/7)} Minuten. Dein Lernfortschritt wird dabei nicht verändert.</p><p class="note" style="margin:0 4px 12px;direction:rtl;font-family:var(--fa)">${n} کلمه از همهٔ سطح‌ها. اگر کلمه‌ای را نمی‌دانی «Ich weiß es nicht» را بزن؛ حدس‌زدن نتیجه را خراب می‌کند.</p>
+  ${L?`<div class="mp-pick" style="position:static;margin:0 0 10px"><div class="mp-w"><b>${esc(L.verdict)}</b></div><div class="mp-m">Letztes Ergebnis · ${new Date(L.ts).toLocaleDateString('de-DE')} · ca. ${fmt(L.est)} Wörter</div><button class="btn plain" id="lvlLast" type="button">Ergebnis ansehen</button></div>`:''}
+  <button class="btn" id="lvlGo" type="button" style="width:100%">${L?'Neu starten':'Test starten'}</button>`,()=>{wireClose();
+    $('lvlGo').onclick=()=>{closeSheet();LVL_LOG=[];start({src:'lvl'})};const l=$('lvlLast');if(l)l.onclick=()=>{closeSheet();const R=lvlCompute(L.log);lvlShow(R,L.log,L.ts)}})}
+$('openLvl').addEventListener('click',openLvlIntro);
 
 /* ---------- Wissenskarte: alle Karten als Punkte (v122) ---------- */
 function openMap(){
