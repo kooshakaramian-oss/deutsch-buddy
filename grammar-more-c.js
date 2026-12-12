@@ -1,0 +1,120 @@
+(window.GRAM=window.GRAM||[]).push(
+{id:"a1-08c",level:"A1",title:"Nullartikel: Wann steht kein Artikel?",fa:"وقتی مقاله (artikel) نمی‌آید",
+de:"Nicht vor jedem Nomen steht ein Artikel. Bei **Berufen, Sprachen, Sportarten, Getränken im Allgemeinen** und beim **unbestimmten Plural** steht **kein Artikel** (Nullartikel).",
+faText:["در فارسی مقاله نداریم، برای همین گاهی نمی‌دانیم کجا لازم است. چند قاعدهٔ مطمئن: برای شغل، زبان، ورزش و نوشیدنی یا غذا به‌طور کلی مقاله نمی‌آید.", "برای شغل و ملیت می‌گوییم **Ich bin Ingenieur.** و **Sie ist Iranerin.** ولی وقتی صفت اضافه شود، مقاله برمی‌گردد و می‌گوییم **Sie ist eine gute Ärztin.**", "برای زبان و ورزش هم مقاله نمی‌آید، مثل **Ich lerne Deutsch.** و **Ich spiele Fußball.** همین‌طور برای جمع نامعین، یعنی چند چیز بدون مشخص کردن، مثل **Ich kaufe Äpfel.**", "برای نوشیدنی به‌طور کلی می‌گوییم **Ich trinke gern Tee.** ولی اگر مشخص باشد، مقاله می‌آید، مثل **Der Tee ist heiß.**"],
+tables:[{h:["Situation","Ohne Artikel","Mit Artikel"],r:[["Beruf","Ich bin Lehrer.","Ich bin ein guter Lehrer."],["Sprache","Ich spreche Deutsch.","Die deutsche Sprache ist schön."],["Sport","Er spielt Tennis.","Das Tennisspiel war spannend."],["Getränk allgemein","Ich trinke Wasser.","Das Wasser ist kalt."],["Plural unbestimmt","Wir kaufen Brötchen.","Wir kaufen die Brötchen von gestern."]]}],
+ex:[["Mein Vater ist Arzt.","پدر من پزشک است."],["Ich lerne Deutsch.","من آلمانی یاد می‌گیرم."],["Wir spielen jeden Sonntag Fußball.","ما هر یکشنبه فوتبال بازی می‌کنیم."],["Sie ist eine sehr gute Köchin.","او آشپز بسیار خوبی است."]],
+tips:["Beruf **ohne Adjektiv** = kein Artikel: Ich bin Student.","Mit Adjektiv kommt der Artikel zurück: Ich bin **ein** guter Student.","Unbestimmter Plural hat nie einen unbestimmten Artikel: Ich habe Bücher (nicht „einen Bücher“)."],
+q:[
+{q:"Ich bin ___ Ingenieur.",o:["ein","der","(kein Artikel)"],a:2,w:"Beruf ohne Adjektiv: kein Artikel."},
+{q:"Ich spiele ___ Fußball.",o:["den","(kein Artikel)","ein"],a:1,w:"Sportarten stehen ohne Artikel."},
+{q:"Sie ist ___ gute Ärztin.",o:["eine","(kein Artikel)","die"],a:0,w:"Mit Adjektiv kommt der Artikel: eine gute Ärztin."},
+{q:"Ich trinke gern ___ Tee.",o:["(kein Artikel)","den","einen"],a:0,w:"Getränke im Allgemeinen: kein Artikel."},
+{q:"Wir kaufen ___ Brötchen.",o:["(kein Artikel)","ein","die"],a:0,w:"Unbestimmter Plural: kein Artikel."},
+{q:"Ich lerne ___ Deutsch.",o:["das","(kein Artikel)","ein"],a:1,w:"Sprachen stehen nach lernen ohne Artikel."},
+{q:"Er ist ___ Iraner.",o:["ein","der","(kein Artikel)"],a:2,w:"Nationalität wie Beruf: kein Artikel."},
+{q:"Welcher Satz ist natürlich, wenn du deinen Beruf nennst?",o:["Ich bin der Lehrer.","Ich bin Lehrer.","Ich bin Lehrer ein."],a:1,w:"Ich bin Lehrer. (ohne Artikel)"}
+]},
+
+{id:"a2-11b",level:"A2",title:"Mengenangaben: viel, viele, wenig, ein paar, ein bisschen",fa:"مقدار: viel، viele، wenig، ein paar، ein bisschen",
+de:"**viel/wenig** stehen vor nicht zählbaren Nomen (viel Zeit). **viele/wenige** stehen vor dem Plural (viele Freunde). **ein paar** = einige (Plural), **ein bisschen** = etwas (nicht zählbar).",
+faText:["آلمانی بین چیزهای قابل‌شمارش و غیرقابل‌شمارش فرق می‌گذارد. برای غیرقابل‌شمارش (مفرد) می‌گوییم **viel Zeit** و **viel Wasser** و **viel Geld**، ولی برای قابل‌شمارش (جمع) می‌گوییم **viele Freunde** و **viele Bücher**.", "همین فرق برای «کم» هم هست، یعنی **wenig Zeit** و **wenige Leute**. برای «چندتا» از **ein paar Äpfel** استفاده می‌کنیم و برای مقدار خیلی کم از چیز غیرقابل‌شمارش از **ein bisschen Zucker**.", "هشدار املایی. **ein paar** با حرف کوچک یعنی چندتا، ولی **ein Paar** با حرف بزرگ یعنی یک جفت. مثلاً **ein Paar Schuhe** یعنی یک جفت کفش.", "واحدها بدون «von» و بدون پایانهٔ حالت می‌آیند، مثل **eine Tasse Kaffee** و **ein Glas Wasser** و **zwei Kilo Äpfel**. بعد از عدد، واحدهای **Kilo** و **Liter** جمع نمی‌گیرند."],
+tables:[{h:["Nomen","Menge viel","Menge wenig"],r:[["nicht zählbar (Zeit, Geld, Wasser)","viel Zeit","wenig Zeit"],["Plural (Freunde, Bücher)","viele Freunde","wenige Freunde"]]},{h:["Ausdruck","Gebrauch","Beispiel"],r:[["ein bisschen","nicht zählbar","ein bisschen Zucker"],["ein paar","Plural","ein paar Äpfel"],["ein Paar","zwei zusammen","ein Paar Schuhe"],["eine Tasse / ein Glas / eine Flasche","Behälter + Nomen","eine Tasse Kaffee"],["ein Kilo / ein Liter","Maß + Nomen","zwei Kilo Mehl"]]}],
+ex:[["Ich habe heute nicht viel Zeit.","امروز وقت زیادی ندارم."],["In meiner Klasse sind viele Studenten.","در کلاس من دانشجوهای زیادی هستند."],["Möchtest du ein bisschen Milch?","کمی شیر میخوای؟"],["Ich brauche zwei Kilo Äpfel und ein paar Zitronen.","به دو کیلو سیب و چندتا لیمو نیاز دارم."]],
+tips:["Zählbar? Dann **viele/wenige/ein paar**. Nicht zählbar? Dann **viel/wenig/ein bisschen**.","Nach Maßen steht das Nomen **ohne von**: eine Flasche Wasser.","**zwei Kilo, drei Liter, vier Glas** bleiben meist im Singular."],
+q:[
+{q:"Ich habe nicht ___ Zeit.",o:["viel","viele","vielen"],a:0,w:"Zeit ist nicht zählbar: viel."},
+{q:"In der Klasse sind ___ Studenten.",o:["viel","viele","bisschen"],a:1,w:"Studenten ist Plural: viele."},
+{q:"Ich trinke nur ___ Wasser.",o:["wenig","wenige","paar"],a:0,w:"Wasser ist nicht zählbar: wenig."},
+{q:"Kannst du mir ___ Euro leihen?",o:["ein paar","ein bisschen","viel"],a:0,w:"Euro ist Plural: ein paar Euro."},
+{q:"Möchtest du Zucker? – Ja, ___ Zucker, bitte.",t:["ein bisschen"],w:"Nicht zählbar: ein bisschen Zucker."},
+{q:"Wie schreibt man „zwei zusammengehörige Schuhe“?",o:["ein Paar Schuhe","ein paar Schuhe","ein Paar schuhe"],a:0,w:"Paar (groß) = ein Paar, zwei zusammengehörige Dinge. paar (klein) = einige."},
+{q:"Ich brauche zwei ___ Mehl.",o:["Kilo","Kilos von","Kiloen"],a:0,w:"zwei Kilo Mehl: kein von, Kilo bleibt Singular."},
+{q:"Eine Tasse ___, bitte.",o:["Kaffee","von Kaffee","Kaffees"],a:0,w:"Nach der Maßangabe steht das Nomen ohne von."}
+]},
+
+{id:"a2-11c",level:"A2",title:"Vergleiche: so … wie, als, immer, je … desto",fa:"مقایسه: so … wie، als، immer، je … desto",
+de:"**Gleich**: so + Adjektiv + **wie** (so groß wie ich). **Ungleich**: Komparativ + **als** (größer als ich). Nie „größer wie“!",
+faText:["وقتی دو چیز مساوی هستند، از ساختار **so + صفت + wie** استفاده می‌کنیم. مثلاً **Er ist so groß wie ich.** یعنی او به‌اندازهٔ من قدبلند است. برای تأکید بیشتر از **genauso** استفاده می‌کنیم.", "وقتی دو چیز نامساوی هستند، از صفت تفضیلی و **als** استفاده می‌کنیم، مثل **Er ist größer als ich.** غلط رایج این است که بعد از تفضیلی **wie** بگذاریم.", "برای منفیِ برابری از **nicht so … wie** استفاده می‌کنیم. مثلاً **Das Auto ist nicht so schnell wie das Flugzeug.** یعنی هواپیما سریع‌تر است.", "ساختار **immer** با تفضیلی یعنی روزبه‌روز بیشتر، مثل **Es wird immer kälter.** ساختار **je … desto** با تفضیلی یعنی هرچه بیشتر، به همان اندازه بیشتر، مثل **Je mehr du lernst, desto besser wirst du.** در بخش **je** فعل آخر جمله می‌رود."],
+tables:[{h:["Vergleich","Form","Beispiel"],r:[["gleich","so + Adjektiv + wie","Er ist so alt wie ich."],["gleich (stärker)","genauso + Adjektiv + wie","Sie ist genauso nett wie du."],["ungleich","Komparativ + als","Er ist älter als ich."],["nicht gleich","nicht so + Adjektiv + wie","Es ist nicht so heiß wie gestern."],["Steigerung","immer + Komparativ","Es wird immer wärmer."],["Je … desto","je + Komparativ, desto + Komparativ","Je früher, desto besser."]]}],
+ex:[["Mein Bruder ist so groß wie ich.","برادرم به‌اندازهٔ من قدبلند است."],["Die Wohnung ist größer als meine.","آپارتمان از مال من بزرگ‌تر است."],["Es wird jeden Tag immer kälter.","هوا هر روز سردتر می‌شود."],["Je mehr ich lerne, desto besser verstehe ich.","هرچه بیشتر یاد می‌گیرم، بهتر می‌فهمم."]],
+tips:["Gleich = **wie**, ungleich = **als**.","Im **je**-Satz steht das Verb am Ende, nach **desto** steht es auf Position 2.","**genauso** und **ebenso** sind fast gleich: beide betonen die Gleichheit."],
+q:[
+{q:"Mein Bruder ist so groß ___ ich.",o:["wie","als","denn"],a:0,w:"Gleichheit: so … wie."},
+{q:"Mein Bruder ist größer ___ ich.",o:["wie","als","so"],a:1,w:"Komparativ + als."},
+{q:"Der Zug ist nicht so schnell ___ das Flugzeug.",o:["als","wie","denn"],a:1,w:"nicht so … wie."},
+{q:"Es wird ___ kälter.",o:["immer","mehr","sehr"],a:0,w:"immer + Komparativ = zunehmend."},
+{q:"Je mehr du lernst, ___ besser wirst du.",t:["desto","umso"],w:"je … desto / je … umso."},
+{q:"Der Film war ___ gut wie das Buch (gleich gut).",o:["genauso","genauer","gleicher"],a:0,w:"genauso gut wie."},
+{q:"Welcher Satz ist richtig?",o:["Ich bin älter wie du.","Ich bin älter als du.","Ich bin älter denn du."],a:1,w:"Nach dem Komparativ: als."},
+{q:"Je früher du kommst, desto ___ Zeit haben wir.",o:["mehr","viel","meist"],a:0,w:"desto mehr Zeit (Komparativ von viel)."}
+]},
+
+{id:"a2-14c",level:"A2",title:"Das Wort „es“: Wetter, Zeit, es gibt, es geht um",fa:"کلمهٔ es در آلمانی",
+de:"Im Deutschen braucht fast jeder Satz ein Subjekt. Wenn es keinen Handelnden gibt, steht **es**: bei **Wetter, Zeit, es gibt, es geht um …**",
+faText:["در فارسی می‌گوییم «باران می‌آید» بدون فاعل جدا. در آلمانی باید **es** بگذاری، مثل **Es regnet.** و **Es ist kalt.** جملهٔ **Regnet.** غلط است.", "برای ساعت می‌گوییم **Es ist halb acht.** برای وجود داشتن هم از **es gibt** با حالت Akkusativ استفاده می‌کنیم. مثلاً **Es gibt einen Park hier.** یعنی اینجا یک پارک هست.", "برای حال و احساس می‌گوییم **Wie geht es dir?** و **Es geht mir gut.** و **Es tut mir leid.** یعنی متأسفم. برای موضوع یک متن یا فیلم از **es geht um** با Akkusativ استفاده می‌کنیم، مثل **In dem Film geht es um Liebe.**", "گاهی **es** فقط جای خالی اول جمله را پر می‌کند. مثلاً **Es kommen viele Gäste.** با **Viele Gäste kommen.** هم‌معنی است. در این حالت فعل با فاعل واقعی، یعنی Gäste، صرف می‌شود."],
+tables:[{h:["Verwendung","Beispiel","Bedeutung"],r:[["Wetter","Es regnet. / Es schneit.","باران می‌آید / برف می‌بارد"],["Zeit","Es ist acht Uhr.","ساعت هشت است"],["es gibt + Akk.","Es gibt einen Supermarkt.","یک سوپرمارکت هست"],["Befinden","Es geht mir gut.","حالم خوب است"],["es geht um","Es geht um die Miete.","موضوع اجاره است"],["Platzhalter","Es kommen viele Gäste.","مهمان‌های زیادی می‌آیند"]]}],
+ex:[["Es regnet seit gestern.","از دیروز باران می‌بارد."],["Es gibt hier keinen Bäcker.","اینجا نانوایی نیست."],["Wie geht es dir? – Es geht mir gut.","حالت چطوره؟ – خوبم."],["Heute Abend kommen viele Gäste.","امشب مهمان‌های زیادی می‌آیند."]],
+tips:["Kein Subjekt? Dann **es**: Es regnet, Es ist spät.","**es gibt** wird immer mit **Akkusativ** benutzt: Es gibt **einen** Park.","**Es tut mir leid** schreibt man in der Wendung klein: leid."],
+q:[
+{q:"___ regnet heute.",t:["es"],w:"Wetter braucht das Subjekt es."},
+{q:"___ ist halb acht.",t:["es"],w:"Uhrzeit: Es ist …"},
+{q:"Im Park ___ es viele Bäume.",o:["gibt","ist","hat"],a:0,w:"es gibt = es existiert."},
+{q:"Wie geht ___ dir? – Gut, danke.",o:["es","das","er"],a:0,w:"Wie geht es dir?"},
+{q:"In dem Film geht ___ um Liebe.",t:["es"],w:"es geht um + Akkusativ."},
+{q:"Es tut mir ___.",o:["leid","Leid","leidet"],a:0,w:"Es tut mir leid (Wendung)."},
+{q:"Welcher Satz ist richtig?",o:["Regnet heute.","Es regnet heute.","Das regnet heute."],a:1,w:"Ohne Subjekt geht es nicht: Es regnet."},
+{q:"___ kommen viele Gäste zur Party.",t:["es"],w:"es als Platzhalter am Satzanfang."}
+]},
+
+{id:"a2-15b",level:"A2",title:"jemand, niemand, etwas, nichts, alle, irgend-",fa:"ضمیرهای نامعین",
+de:"**jemand** = irgendeine Person, **niemand** = keine Person. **etwas** = irgendeine Sache, **nichts** = keine Sache. **alle** = jeder (Plural), **alles** = jedes Ding.",
+faText:["**jemand** یعنی کسی و **niemand** یعنی هیچ‌کس. **etwas** یعنی چیزی و **nichts** یعنی هیچ‌چیز. فرق **alle** و **alles** این است که **alle** یعنی همهٔ آدم‌ها (جمع) و **alles** یعنی همه‌چیز.", "این‌ها حالت هم دارند. در Akkusativ می‌گوییم **jemanden** و **niemanden**، و در Dativ **jemandem** و **niemandem**. مثلاً **Ich sehe niemanden.** ولی چون **helfen** با Dativ می‌آید، می‌گوییم **Ich helfe niemandem.**", "با پیشوند **irgend-** عدم‌قطعیت را نشان می‌دهیم، مثل **irgendwo** (یک جایی) و **irgendwann** (یک وقتی) و **irgendjemand** (یک نفر).", "دام بزرگ برای فارسی‌زبان‌ها. در فارسی می‌گوییم «هیچ‌کس نیامد». در آلمانی فعل منفی نمی‌شود، یعنی می‌گوییم **Niemand kommt.** و نمی‌گوییم **Niemand kommt nicht.**"],
+tables:[{h:["Positiv","Negativ","Bedeutung"],r:[["jemand","niemand","کسی / هیچ‌کس"],["etwas","nichts","چیزی / هیچ‌چیز"],["alle","—","همه (جمع)"],["alles","—","همه‌چیز"],["irgendwo","nirgends","جایی / هیچ‌جا"],["irgendwann","nie","وقتی / هرگز"]]},{h:["Nominativ","Akkusativ","Dativ"],r:[["jemand","jemanden","jemandem"],["niemand","niemanden","niemandem"]]}],
+ex:[["Ist jemand zu Hause? – Nein, niemand.","کسی خانه است؟ – نه، هیچ‌کس."],["Ich habe heute nichts gegessen.","امروز هیچ چیز نخورده‌ام."],["Möchtest du etwas trinken?","میخوای چیزی بنوشی؟"],["Alle Freunde waren auf der Party.","همهٔ دوستان در مهمانی بودند."]],
+tips:["Nach **niemand/nichts** keine zweite Verneinung: Niemand **kommt**, nicht „kommt nicht“.","Bei Verben mit Dativ: **niemandem** (helfen, gehören, danken).","**alle** + Plural-Verb: Alle **sind** da."],
+q:[
+{q:"Ist ___ da? – Nein, es ist niemand da.",o:["jemand","etwas","irgendwo"],a:0,w:"Frage nach Person: jemand."},
+{q:"Ich habe ___ gesehen. (keine Person, Akkusativ)",o:["niemanden","niemand","niemandem"],a:0,w:"sehen + Akkusativ: niemanden."},
+{q:"Ich habe heute ___ gegessen. (keine Sache)",o:["nichts","niemand","nie"],a:0,w:"nichts = keine Sache."},
+{q:"Möchtest du ___ trinken?",o:["etwas","jemand","viele"],a:0,w:"etwas = irgendeine Sache."},
+{q:"Sie hilft ___. (keine Person, helfen + Dativ)",o:["niemandem","niemanden","niemand"],a:0,w:"helfen verlangt Dativ: niemandem."},
+{q:"Ich habe meinen Schlüssel ___ verloren, aber ich weiß nicht, wo.",o:["irgendwo","nirgends","überall"],a:0,w:"irgendwo = an einem unbekannten Ort."},
+{q:"Welcher Satz ist richtig?",o:["Niemand kommt nicht.","Niemand kommt.","Nicht niemand kommt."],a:1,w:"Keine doppelte Verneinung im Deutschen."},
+{q:"Auf dem Fest waren ___ da – alle Freunde und alle Nachbarn.",o:["alle","alles","jemand"],a:0,w:"alle = alle Personen."}
+]},
+
+{id:"a2-09d",level:"A2",title:"Nebensätze mit Perfekt und Modalverb: Verben am Ende",fa:"جملهٔ پیرو با Perfekt و Modalverb",
+de:"Im Nebensatz steht das **konjugierte Verb am Ende**. Bei Perfekt stehen **Partizip + haben/sein** am Ende, bei Modalverben **Infinitiv + Modalverb**.",
+faText:["در جملهٔ پیرو بعد از **weil** و **dass** و **ob** و **wenn**، فعل صرف‌شده آخر جمله می‌رود. در جملهٔ اصلی می‌گوییم **Ich habe den Zug verpasst.** ولی در جملهٔ پیرو می‌گوییم **weil ich den Zug verpasst habe.** اینجا **habe** آخر از همه می‌آید.", "با فعل کمکی ابتدا مصدر می‌آید و بعد فعل کمکی صرف‌شده، مثل **weil ich arbeiten muss.**", "با Perfekt و فعل sein هم همین‌طور است، مثل **weil er früh aufgestanden ist.** برای فعل جداشدنی در Perfekt، Partizip یک کلمه است و بعد از آن **ist** می‌آید.", "یادآوری. در جملهٔ پیرو فعل جداشدنی در زمان حال یک‌تکه می‌ماند و جدا نمی‌شود، مثل **weil er früh aufsteht.**"],
+tables:[{h:["Hauptsatz","Nebensatz"],r:[["Ich habe den Zug verpasst.","…, weil ich den Zug verpasst habe."],["Er ist gekommen.","…, dass er gekommen ist."],["Ich muss arbeiten.","…, weil ich arbeiten muss."],["Sie steht früh auf.","…, weil sie früh aufsteht."],["Wir wollen reisen.","…, weil wir reisen wollen."]]}],
+ex:[["Ich komme zu spät, weil ich den Bus verpasst habe.","دیر می‌رسم، چون اتوبوس را از دست داده‌ام."],["Er sagt, dass er morgen nicht kommen kann.","او می‌گوید که فردا نمی‌تواند بیاید."],["Sie ist müde, weil sie früh aufgestanden ist.","او خسته است، چون زود بیدار شده است."],["Ich frage, ob du Zeit hast.","می‌پرسم که وقت داری یا نه."]],
+tips:["Nebensatz = **Verb(en) ganz am Ende**.","Perfekt im Nebensatz: **Partizip + haben/sein**.","Modalverb im Nebensatz: **Infinitiv + Modalverb**."],
+q:[
+{q:"Ich komme zu spät, weil ich den Bus ___ habe.",o:["verpasst","verpassen","verpasste"],a:0,w:"Partizip II + habe am Ende."},
+{q:"Ich bleibe zu Hause, weil ich heute arbeiten ___.",o:["muss","müssen","musst"],a:0,w:"Infinitiv + konjugiertes Modalverb (ich muss)."},
+{q:"Welcher Satz ist richtig?",o:["Ich weiß, dass er ist gekommen.","Ich weiß, dass er gekommen ist.","Ich weiß, dass er ist gekommen ist."],a:1,w:"Im Nebensatz: Partizip + ist am Ende."},
+{q:"Sie ist müde, weil sie früh ___ ist.",o:["aufgestanden","aufstehen","aufgestehen"],a:0,w:"aufstehen → ist aufgestanden."},
+{q:"Er sagt, dass er morgen nicht kommen ___.",o:["kann","können","konnte"],a:0,w:"er kann (Präsens)."},
+{q:"Ich lerne Deutsch, weil ich in Deutschland arbeiten ___.",t:["will","möchte"],w:"Modalverb am Ende: will / möchte."},
+{q:"Er fragt, ob ich Zeit ___.",o:["habe","haben","hab"],a:0,w:"Konjugiert am Ende: ich habe."},
+{q:"Wo steht das konjugierte Verb im Nebensatz?",o:["Am Ende","Auf Position 2","Am Anfang"],a:0,w:"Nebensatz: Verb am Ende."}
+]},
+
+{id:"a2-05c",level:"A2",title:"Reihenfolge im Mittelfeld: Dativ, Akkusativ, Pronomen",fa:"ترتیب اجزای جمله",
+de:"Im Satz gilt: **Pronomen vor Nomen**. Bei zwei Nomen steht meist **Dativ vor Akkusativ**. Bei zwei Pronomen steht **Akkusativ vor Dativ**. Bei Angaben: **Zeit – Grund – Art – Ort**.",
+faText:["اگر هر دو مفعول اسم باشند، معمولاً اول Dativ و بعد Akkusativ می‌آید، مثل **Ich gebe dem Mann das Buch.**", "اگر یکی ضمیر باشد، ضمیر اول می‌آید، مثل **Ich gebe ihm das Buch.** یا **Ich gebe es dem Mann.**", "اگر هر دو ضمیر باشند، اول Akkusativ و بعد Dativ می‌آید، مثل **Ich gebe es ihm.** و نمی‌گوییم **Ich gebe ihm es.**", "برای ترتیب قیدها از مخفف **TeKaMoLo** استفاده می‌کنیم، یعنی زمان، دلیل، چگونگی و مکان. مثلاً **Ich fahre morgen wegen der Arbeit mit dem Zug nach Berlin.**"],
+tables:[{h:["Objekte","Reihenfolge","Beispiel"],r:[["Nomen + Nomen","Dativ – Akkusativ","Ich gebe dem Kind den Ball."],["Pronomen + Nomen","Pronomen – Nomen","Ich gebe ihm den Ball. / Ich gebe ihn dem Kind."],["Pronomen + Pronomen","Akkusativ – Dativ","Ich gebe ihn ihm."]]},{h:["Te","Ka","Mo","Lo"],r:[["morgen","wegen der Arbeit","mit dem Zug","nach Berlin"]],c:"TeKaMoLo: Zeit – Grund – Art und Weise – Ort."}],
+ex:[["Ich schenke ihm ein Buch.","به او یک کتاب هدیه می‌دهم."],["Ich zeige es dir.","آن را به تو نشان می‌دهم."],["Er kauft ihr Blumen.","او برایش گل می‌خرد."],["Wir fahren morgen mit dem Zug nach Berlin.","ما فردا با قطار به برلین می‌رویم."]],
+tips:["Pronomen stehen **früh** im Satz, direkt nach dem Verb.","**es** (und andere Akkusativ-Pronomen) steht vor dem Dativ-Pronomen: Ich gebe es dir.","Merkwort für Angaben: **TeKaMoLo**."],
+q:[
+{q:"Welcher Satz ist richtig?",o:["Ich gebe ihm es.","Ich gebe es ihm.","Ich es gebe ihm."],a:1,w:"Zwei Pronomen: Akkusativ (es) vor Dativ (ihm)."},
+{q:"Welcher Satz ist richtig?",o:["Ich zeige es dem Lehrer.","Ich zeige dem Lehrer es.","Ich zeige Lehrer dem es."],a:0,w:"Pronomen steht vor dem Nomen."},
+{q:"Welcher Satz klingt neutral und ist richtig?",o:["Ich schenke ihm das Buch.","Ich schenke das Buch ihm.","Ich ihm schenke das Buch."],a:0,w:"Das Pronomen (ihm) steht zuerst."},
+{q:"Wir fahren ___ nach Berlin.",o:["morgen mit dem Zug","mit dem Zug morgen","nach morgen"],a:0,w:"Temporal (morgen) vor Modal (mit dem Zug)."},
+{q:"Ich gebe ___ das Buch. (den Kindern)",o:["ihnen","sie","ihr"],a:0,w:"Dativ Plural: ihnen."},
+{q:"Er kauft ___ ein Geschenk. (seiner Frau)",o:["ihr","sie","ihm"],a:0,w:"Dativ Singular feminin: ihr."},
+{q:"Ich zeige ___ dir. (das Foto)",t:["es"],w:"Akkusativ-Pronomen es steht vor dem Dativ."},
+{q:"Wie heißt die Reihenfolge Zeit – Grund – Art – Ort als Merkwort?",t:["tekamolo"],w:"TeKaMoLo: Temporal, Kausal, Modal, Lokal."}
+]}
+);
