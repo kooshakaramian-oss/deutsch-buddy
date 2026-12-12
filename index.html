@@ -436,6 +436,28 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .mp-pick .mp-fa{font-family:var(--fa);color:var(--hint);font-size:15px;direction:rtl}
 .mp-pick .mp-m{font-size:13px;color:var(--hint)}
 .tn-it{cursor:pointer}.tn-s{font-size:12px;color:var(--hint)}.tn-s.g{color:var(--good)}.tn-s.b{color:var(--bad)}
+.tn-act{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.tn-act .btn{padding:10px 6px;font-size:14px}
+.tr-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin:2px 0}.tr-seg button{border:0;background:transparent;padding:9px;border-radius:9px;color:var(--hint);font-size:15px;cursor:pointer}.tr-seg button.on{background:var(--section);color:var(--text)}
+.tr-tools{display:flex;gap:8px;margin:0 2px 4px}.tr-tools button{border:0;background:var(--soft);color:var(--hint);border-radius:10px;padding:6px 10px;font-size:12px;cursor:pointer}
+.tr-n{position:relative}
+.tr-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--section);cursor:pointer;margin-top:6px;border-left:4px solid var(--c)}
+.tr-ch{width:8px;height:8px;border-right:2px solid var(--hint);border-bottom:2px solid var(--hint);transform:rotate(-45deg);transition:transform .25s;flex:none;margin:0 4px 0 2px}
+.tr-n.open>.tr-row .tr-ch{transform:rotate(45deg)}
+.tr-l{flex:1;display:grid;gap:1px;min-width:0}.tr-l b{font-weight:400}
+.tr-l small{font-family:var(--fa);direction:rtl;text-align:left;color:var(--hint);font-size:13px}
+.tr-c{font-size:12px;color:var(--hint)}
+.tr-go{border:0;background:var(--soft);color:var(--btn);border-radius:10px;padding:5px 10px;font-size:12px;cursor:pointer}
+.tr-bar{height:3px;margin:3px 16px 0;border-radius:2px;background:var(--soft);overflow:hidden}.tr-bar i{display:block;height:100%;background:var(--c);transition:width .5s}
+.tr-kids{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.tr-n.open>.tr-kids{grid-template-rows:1fr}
+.tr-kids>div{overflow:hidden;min-height:0;margin-left:12px;padding-left:12px;position:relative}
+.tr-kids>div::before{content:'';position:absolute;left:0;top:0;bottom:6px;border-left:2px solid var(--c);opacity:.35}
+.tr-leaf{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-top:5px;border-radius:10px;background:var(--section);cursor:pointer;font-size:15px}
+.tr-leaf span{flex:1;min-width:0}.tr-leaf em{font-style:normal;font-family:var(--fa);direction:rtl;color:var(--hint);font-size:13px;max-width:45%;text-align:right}
+.tr-dot{width:9px;height:9px;border-radius:50%;background:var(--hint);opacity:.35;flex:none}.tr-dot.learn{background:var(--warn);opacity:1}.tr-dot.good{background:var(--good);opacity:1}
+.tr-det{margin:3px 0 4px;padding:9px 11px;border-radius:10px;background:var(--soft);font-size:14px;display:grid;gap:3px}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tm-c{display:grid;gap:8px;align-content:start}
+.tm-b{min-height:54px;font-size:15px;padding:8px 10px;justify-content:center;text-align:center}.tm-b.sel{outline:2px solid var(--btn)}
 .dw{display:inline-block;border-radius:8px;padding:2px 5px;margin:1px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .dw:active{background:var(--soft)}
 .dw.fix{background:var(--good-soft);color:var(--good);cursor:default}
@@ -7240,7 +7262,7 @@ function start(o){o=o||{src:'custom'};lastOpts=o;RQ.clear();const now=Date.now()
   else if(o.src==='prep')pool=prepItems();
   else if(o.src==='det')pool=detItems();
   else if(o.src==='lvl')pool=lvlItems();
-  else if(o.src==='tun')pool=tunItems(o.group||'alle');
+  else if(o.src==='tun')pool=tunItems(o.group||'alle',o);
   else if(o.src==='pool')pool=o.pool.slice();
   else if(o.src==='satz'||o.src==='diktat'||o.src==='fach')pool=sentPool(o.src);
   else if(o.src==='mission'){const ms=buildMission();pool=ms.map(x=>x[0]);stepModes=ms.map(x=>x[1])}
@@ -7293,7 +7315,7 @@ function speakSetup(revealed){const b=$('speakBtn');let say='';
   else if(runMode==='diktat'){say=SENT.get(aktuell).de}
   else if(runMode==='prep'){if(revealed&&aktuell.p)say=aktuell.p.exDe}
   else if(runMode==='lvl'){say=''}
-  else if(runMode==='tun'){if(revealed&&aktuell.t)say=aktuell.t.it.ex}
+  else if(runMode==='tun'){if(revealed&&aktuell.t&&aktuell.t.it)say=aktuell.t.it.ex}
   else if(runMode==='det'){if(revealed&&aktuell.d)say=aktuell.d.good.join(' ')}
   b.dataset.say=say;b.hidden=!(TTS&&say&&voiceOK());
   const first=runMode==='std'&&dir==='de-fa'&&!revealed;if(say&&$('autoSpeak').checked&&(revealed?!(runMode==='std'&&dir==='de-fa'):first))speak(say)}
@@ -9073,38 +9095,94 @@ const TUN=(()=>{const G=[];TUN_RAW.split('\n').forEach(l=>{l=l.trim();if(!l)retu
   const [p,fa,perf,ex,exFa]=l.split('|');G[G.length-1].items.push({p,fa,perf,ex,exFa})});return G})();
 const tunAll=()=>TUN.flatMap(g=>g.items.map(it=>Object.assign({g},it)));
 const tunStat=it=>daten.tun&&daten.tun[it.p]||[0,0];
-function tunItems(gid,type){let list=gid==='alle'?mischen(tunAll()).slice(0,30):mischen((TUN.find(g=>g.id===gid)||TUN[0]).items).slice(0,12).map(it=>Object.assign({g:TUN.find(g=>g.id===gid)},it));const out=[];
-  list.forEach(it=>{if(gid==='alle')out.push(tunQ(it,Math.random()<.5?'fa':'perf'));else{out.push(tunQ(it,'fa'));out.push(tunQ(it,'perf'))}});return mischen(out)}
+const TUN_SEPRE=/^(ab|an|auf|aus|bei|ein|mit|nach|vor|weg|zu|zurück|zusammen|fest|fern|krank|spazieren|los|um|hoch|herunter|her|hin|raus|rein|voll|stumm|durch|vorbei|heraus|hinaus|weiter|wieder|statt|teil|dazu|hinzu|frei|bereit|kennen)ge/;
+const TUN_TYP={trennbar:'trennbar',untrennbar:'untrennbar',einfach:'einfach (ge-)',ieren:'-ieren / Fremdwort',lassen:'mit lassen'};
+const TUN_RULE={haben:['Mit haben bilden die meisten Verben das Perfekt.','بیشتر فعل‌ها Perfekt را با haben می‌سازند.'],sein:['Mit sein: Bewegung (fahren, gehen) und Zustandswechsel (einschlafen, aufstehen).','با sein: حرکت (fahren، gehen) و تغییر حالت (einschlafen، aufstehen).'],
+  trennbar:['Trennbar: Das Präfix steht am Satzende (Ich stehe … auf), im Partizip steht -ge- in der Mitte.','جداشدنی: پیشوند آخر جمله می‌رود (Ich stehe … auf) و در Partizip، ge وسط می‌آید.'],
+  untrennbar:['Untrennbar (be-, ver-, ent-, er-, über- …): Das Präfix bleibt am Verb, das Partizip hat kein ge-.','جدانشدنی: پیشوند به فعل می‌چسبد و Partizip ge نمی‌گیرد.'],
+  einfach:['Einfaches Verb ohne Präfix: Das Partizip beginnt mit ge-.','فعل ساده بدون پیشوند: Partizip با ge- شروع می‌شود.'],
+  ieren:['Verben auf -ieren (und manche Fremdwörter) bilden das Partizip ohne ge-.','فعل‌های -ieren (و بعضی واژه‌های خارجی) در Partizip ge نمی‌گیرند.'],
+  lassen:['Mit lassen steht im Perfekt der Infinitiv: …hat … machen lassen.','با lassen در Perfekt مصدر می‌آید: …hat … machen lassen.']};
+function tunFacets(it){const w=it.perf.trim().split(/\s+/),part=w[w.length-1].toLowerCase(),aux=w[0]==='ist'?'sein':'haben',refl=/\bsich\b/.test(it.p);let typ;
+  const PF='(ab|an|auf|aus|ein|mit|nach|vor|zu|zurück|zusammen|weg)';
+  if(part==='lassen')typ='lassen';else if(/^ge/.test(part))typ='einfach';else if(TUN_SEPRE.test(part)||new RegExp('^'+PF+'(be|ver|ent|er|zer|emp)').test(part)||new RegExp('^'+PF+'[a-zäöüß]{3,}iert$').test(part))typ='trennbar';else if(/iert$/.test(part)||part==='recycelt')typ='ieren';else if(/^(be|ver|ent|er|zer|emp|miss|über|unter|um|durch|hinter|wider|wieder)/.test(part))typ='untrennbar';else typ='?';
+  return {aux,refl,typ,part}}
+function tunItems(gid,o){o=o||{};let list;
+  if(o.items)list=o.items.slice();else if(gid==='alle')list=tunAll();else{const g=TUN.find(x=>x.id===gid)||TUN[0];list=g.items.map(it=>Object.assign({g},it))}
+  const kinds=o.kinds||['fa','perf'];if(o.match){list=mischen(list.filter(it=>it.p.length<=30&&it.fa.length<=34)).slice(0,gid==='alle'?20:15);const R=[];for(let i=0;i<list.length;i+=5){const r=list.slice(i,i+5);if(r.length>=3)R.push({virt:true,de:'tun:match:'+i+':'+r[0].p,fa:r[0].fa,wortart:'Verb',topic:'Alltagsverben',level:'A2',t:{type:'match',round:r}})}return R}
+  list=mischen(list);if(kinds.includes('sep'))list=list.filter(it=>tunFacets(it).typ!=='?');
+  list=list.slice(0,gid==='alle'||o.items?30:12);const out=[];
+  list.forEach(it=>{const f=tunFacets(it),ks=kinds.filter(k=>!(k==='sep'&&f.typ==='lassen'));if(!ks.length)return;if(gid==='alle'&&!o.items)out.push(tunQ(it,mischen(ks)[0]));else ks.forEach(k=>out.push(tunQ(it,k)))});return mischen(out)}
 function tunQ(it,t){return {virt:true,de:'tun:'+it.p+':'+t,fa:it.fa,wortart:'Verb',topic:'Alltagsverben',level:'A2',t:{it,type:t}}}
 function tunDistract(it,type){const all=tunAll().filter(x=>x.p!==it.p);const key=type==='fa'?'p':'perf',own=it[key];
   const sc=x=>{let s=Math.random();if(x.g===it.g)s+=3;if(type==='perf'){if(x.perf.split(' ')[0]===it.perf.split(' ')[0])s+=2;if(/ sich /.test(' '+x.perf+' ')===/ sich /.test(' '+it.perf+' '))s+=1}return s};
   const seen=new Set([own]),out=[];all.sort((a,b)=>sc(b)-sc(a)).forEach(x=>{if(out.length<3&&!seen.has(x[key])){seen.add(x[key]);out.push(x[key])}});return out}
-function showTun(){frameTop();const {it,type}=aktuell.t;$('modusTag').textContent='Alltagsverben';const q=$('frage');
-  if(type==='fa'){q.classList.remove('sent');q.classList.add('fa');q.dir='rtl';q.textContent=it.fa;$('hinweis').hidden=false;$('hinweis').innerHTML='Wie sagt man das auf Deutsch?'}
-  else{q.classList.remove('fa','sent');q.dir='ltr';q.textContent=it.p;$('hinweis').hidden=false;$('hinweis').innerHTML='Welches Perfekt passt?<div class="hint-fa">'+esc(it.fa)+'</div>'}
-  const right=type==='fa'?it.p:it.perf,opts=mischen([right,...tunDistract(it,type)]);
-  const box=$('optionen');box.innerHTML='';box.hidden=false;
+function showTun(){frameTop();if(aktuell.t.type==='match')return showTunMatch();const {it,type}=aktuell.t;$('modusTag').textContent='Alltagsverben';const q=$('frage'),f=tunFacets(it);let right,opts;
+  if(type==='fa'){q.classList.remove('sent');q.classList.add('fa');q.dir='rtl';q.textContent=it.fa;$('hinweis').hidden=false;$('hinweis').innerHTML='Wie sagt man das auf Deutsch?';right=it.p;opts=mischen([right,...tunDistract(it,type)])}
+  else if(type==='perf'){q.classList.remove('fa','sent');q.dir='ltr';q.textContent=it.p;$('hinweis').hidden=false;$('hinweis').innerHTML='Welches Perfekt passt?<div class="hint-fa">'+esc(it.fa)+'</div>';right=it.perf;opts=mischen([right,...tunDistract(it,type)])}
+  else if(type==='aux'){q.classList.remove('fa','sent');q.dir='ltr';q.textContent=it.p;$('hinweis').hidden=false;$('hinweis').innerHTML='Perfekt mit haben oder sein?<div class="hint-fa">'+esc(it.fa)+'</div>';right=f.aux==='sein'?'mit sein':'mit haben';opts=['mit haben','mit sein']}
+  else{q.classList.remove('fa','sent');q.dir='ltr';q.textContent=it.p;$('hinweis').hidden=false;$('hinweis').innerHTML='Welcher Typ ist das Verb?<div class="hint-fa">'+esc(it.fa)+'</div>';right=TUN_TYP[f.typ];opts=[TUN_TYP.trennbar,TUN_TYP.untrennbar,TUN_TYP.einfach,TUN_TYP.ieren]}
+  aktuell.t.right=right;const box=$('optionen');box.innerHTML='';box.hidden=false;
   opts.forEach(t=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span>${esc(t)}</span>`;b.dataset.right=t===right?'1':'0';b.addEventListener('click',()=>answerTun(b));box.append(b)});speakSetup(false)}
-function answerTun(btn){if(antwort!==null||runMode!=='tun')return;const {it,type}=aktuell.t,ok=btn.dataset.right==='1',now=Date.now();antwort=ok;
+function tunInfo(it,type){const f=tunFacets(it),ex=`<div class="info-block"><div class="info-label">Beispiel</div><div>${esc(it.ex)}</div><div class="info-fa" style="margin-top:4px">${esc(it.exFa)}</div></div>`;
+  const head=`<div class="info-block"><div class="info-label">${type==='fa'?'Verb':'Phrase'}</div><div><b style="font-weight:400">${esc(it.p)}</b> · <span style="color:var(--hint)">${esc(it.perf)}</span></div>${type==='fa'?'':`<div class="info-fa" style="margin-top:4px">${esc(it.fa)}</div>`}</div>`;
+  if(type==='aux'||type==='sep'){const k=type==='aux'?f.aux:f.typ,R=TUN_RULE[k];return head+(R?`<div class="info-block"><div class="info-label">Regel</div><div>${esc(R[0])}</div><div class="info-fa" style="margin-top:4px">${esc(R[1])}</div><div style="margin-top:4px;color:var(--hint)">Partizip: ${esc(f.part)}</div></div>`:'')+ex}
+  return head+ex}
+function answerTun(btn){if(antwort!==null||runMode!=='tun')return;const {it,type,right}=aktuell.t,ok=btn.dataset.right==='1',now=Date.now();antwort=ok;
   $('optionen').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.right==='1'){x.classList.add('ok');x.insertAdjacentHTML('beforeend','<svg><use href="#i-ok"/></svg>')}else if(x===btn){x.classList.add('no');x.insertAdjacentHTML('beforeend','<svg><use href="#i-no"/></svg>')}else x.classList.add('dim')});
   runde.n++;daten.stats.seen=(daten.stats.seen||0)+1;if(ok){runde.ok++;combo++;daten.stats.correct=(daten.stats.correct||0)+1;haptic.ok()}else{combo=0;daten.stats.wrong=(daten.stats.wrong||0)+1;haptic.no()}
   daten.tun=daten.tun||{};const x=daten.tun[it.p]||[0,0];x[ok?0:1]++;daten.tun[it.p]=x;pushHist({ts:now,day:dayKey(now),kind:'answer',de:aktuell.de,fa:it.fa,ok,direction:'tun'});save();
-  const r=$('ergebnis');r.className='result '+(ok?'ok':'no');r.innerHTML=ok?'<svg><use href="#i-ok"/></svg>Richtig'+(combo>=3?` <span class="combo">· ${combo} in Folge</span>`:''):'<svg><use href="#i-no"/></svg>Leider falsch – richtig ist <b>'+esc(type==='fa'?it.p:it.perf)+'</b>';r.hidden=false;
-  $('hinweis').hidden=true;
-  $('infoBox').innerHTML=`<div class="info-block"><div class="info-label">${type==='fa'?'Verb':'Phrase'}</div><div><b style="font-weight:400">${esc(it.p)}</b> · <span style="color:var(--hint)">${esc(it.perf)}</span></div>${type==='fa'?'':`<div class="info-fa" style="margin-top:4px">${esc(it.fa)}</div>`}</div><div class="info-block"><div class="info-label">Beispiel</div><div>${esc(it.ex)}</div><div class="info-fa" style="margin-top:4px">${esc(it.exFa)}</div></div>`;$('infoBox').hidden=false;
+  const r=$('ergebnis');r.className='result '+(ok?'ok':'no');r.innerHTML=ok?'<svg><use href="#i-ok"/></svg>Richtig'+(combo>=3?` <span class="combo">· ${combo} in Folge</span>`:''):'<svg><use href="#i-no"/></svg>Leider falsch – richtig ist <b>'+esc(right)+'</b>';r.hidden=false;
+  $('hinweis').hidden=true;$('infoBox').innerHTML=tunInfo(it,type);$('infoBox').hidden=false;
   $('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
+function showTunMatch(){const R=aktuell.t.round;$('modusTag').textContent='Zuordnen';const q=$('frage');q.classList.remove('sent','fa');q.dir='ltr';q.textContent='Ordne zu';
+  $('hinweis').hidden=false;$('hinweis').innerHTML='Tippe links eine Wendung, rechts die passende Bedeutung.';
+  const L=R.map((it,i)=>({i,t:it.p})),Rr=mischen(R.map((it,i)=>({i,t:it.fa})));const box=$('optionen');box.hidden=false;
+  box.innerHTML='<div class="tm"><div class="tm-c" id="tmL"></div><div class="tm-c" id="tmR"></div></div>';
+  const st={sel:null,done:0,miss:0,bad:new Set()};
+  const mk=(o,side)=>{const b=document.createElement('button');b.className='opt tm-b'+(side==='R'?' fa':'');if(side==='R')b.dir='rtl';b.innerHTML=`<span>${esc(o.t)}</span>`;b.dataset.i=o.i;b.dataset.s=side;b.addEventListener('click',()=>pick(b));return b};
+  const pick=b=>{if(b.disabled||antwort!==null)return;haptic.soft();
+    if(b.dataset.s==='L'){box.querySelectorAll('.tm-b[data-s="L"]').forEach(x=>x.classList.remove('sel'));st.sel=b;b.classList.add('sel');return}
+    if(!st.sel){toast('Tippe zuerst links eine Wendung');return}
+    const l=st.sel;if(l.dataset.i===b.dataset.i){[l,b].forEach(x=>{x.disabled=true;x.classList.remove('sel');x.classList.add('ok')});st.sel=null;st.done++;haptic.ok();if(st.done===R.length)fin()}
+    else{st.miss++;st.bad.add(+l.dataset.i);haptic.no();[l,b].forEach(x=>x.classList.add('no'));setTimeout(()=>{[l,b].forEach(x=>x.classList.remove('no'));l.classList.remove('sel')},420);st.sel=null}};
+  L.forEach(o=>$('tmL').append(mk(o,'L')));Rr.forEach(o=>$('tmR').append(mk(o,'R')));
+  const fin=()=>{antwort=true;const now=Date.now();daten.tun=daten.tun||{};R.forEach((it,i)=>{const ok=!st.bad.has(i),x=daten.tun[it.p]||[0,0];x[ok?0:1]++;daten.tun[it.p]=x;runde.n++;if(ok)runde.ok++;daten.stats.seen=(daten.stats.seen||0)+1;if(ok)daten.stats.correct=(daten.stats.correct||0)+1;else daten.stats.wrong=(daten.stats.wrong||0)+1;pushHist({ts:now,day:dayKey(now),kind:'answer',de:'tun:'+it.p,fa:it.fa,ok,direction:'tun'})});save();
+    $('hinweis').hidden=true;const r=$('ergebnis');r.className='result '+(st.miss?'no':'ok');r.innerHTML=(st.miss?'<svg><use href="#i-no"/></svg>':'<svg><use href="#i-ok"/></svg>')+(st.miss?`Geschafft – ${st.miss} Fehlversuch${st.miss>1?'e':''}`:'Perfekt – ohne Fehler');r.hidden=false;$('reveal').hidden=false;$('weiter').hidden=false};
+  speakSetup(false)}
 function tunListHtml(g){return g.items.map(it=>{const s=tunStat(it),st=s[0]+s[1]?`<span class="tn-s ${s[0]>=s[1]?'g':'b'}">${s[0]}✓ ${s[1]}✗</span>`:'';return `<div class="fx tn-it" data-say="${esc(it.ex)}"><div class="fx-top"><b style="font-weight:400">${esc(it.p)}</b><span class="mp-fa" style="font-family:var(--fa);direction:rtl;color:var(--hint)">${esc(it.fa)}</span></div><div class="mp-m">${esc(it.perf)}</div><div>${esc(it.ex)}</div><div class="info-fa" style="margin:0">${esc(it.exFa)}</div>${st}</div>`}).join('')}
 function openTunGroup(gid){const g=TUN.find(x=>x.id===gid);
-  openSheet(`${sheetHead(esc(g.title))}<p class="note" style="margin:0 4px 8px">${g.items.length} Handlungen · Tippe auf eine Karte, um den Beispielsatz zu hören.</p><button class="btn" id="tnGo" type="button" style="width:100%;margin-bottom:8px">Diese Gruppe üben (${Math.min(12,g.items.length)*2} Fragen${g.items.length>12?', zufällig':''})</button>${tunListHtml(g)}<button class="btn plain" id="tnBack" type="button" style="width:100%;margin-top:6px">‹ Alle Gruppen</button>`,()=>{wireClose();
-    $('tnGo').onclick=()=>{closeSheet();start({src:'tun',group:gid})};$('tnBack').onclick=()=>{closeSheet();openTun()};
+  openSheet(`${sheetHead(esc(g.title))}<p class="note" style="margin:0 4px 8px">${g.items.length} Handlungen · Tippe auf eine Karte, um den Beispielsatz zu hören.</p><button class="btn tinted" id="tnGoM" type="button" style="width:100%;margin-bottom:8px">Zuordnen-Spiel (${Math.min(15,g.items.length)} Wendungen)</button><button class="btn" id="tnGo" type="button" style="width:100%;margin-bottom:8px">Diese Gruppe üben (${Math.min(12,g.items.length)*2} Fragen${g.items.length>12?', zufällig':''})</button>${tunListHtml(g)}<button class="btn plain" id="tnBack" type="button" style="width:100%;margin-top:6px">‹ Alle Gruppen</button>`,()=>{wireClose();
+    $('tnGo').onclick=()=>{closeSheet();start({src:'tun',group:gid})};$('tnGoM').onclick=()=>{closeSheet();start({src:'tun',group:gid,match:true})};$('tnBack').onclick=()=>{closeSheet();openTun()};
     $('sheetBody').querySelectorAll('.tn-it').forEach(el=>el.addEventListener('click',()=>{speak(el.dataset.say);haptic.soft()}))})}
 const TUN_SEC=[['Zuhause & Haushalt',['Morgens & Abends','Küche & Essen','Haushalt & Putzen','Wäsche & Kleidung','Bad & Körperpflege','Möbel & Einrichten','Heimwerken & Werkzeug','Strom, Wasser & Heizung','Garten & Balkon','Haustiere','Müll & Recycling','Dinge & Sachen']],['Wohnen & Nachbarschaft',['Wohnung & Reparieren','Wohnungssuche & Vermieter','Nachbarn & Zusammenleben','Gäste & Feiern']],['Unterwegs & Besorgungen',['Einkaufen & Bezahlen','Restaurant & Café','Unterwegs & Verkehr','Auto & Fahrrad','Reisen & Urlaub','Bank & Geld','Behörden, Post & Verträge','Post & Pakete','Handy, Internet & Technik']],['Menschen, Gesundheit & Arbeit',['Familie & Kinder','Treffen & Kommunizieren','Sport & Freizeit','Arzt & Gesundheit','Arbeit & Uni','Lernen & Sprache']]];
 function openTun(){const n=tunAll().length;
-  openSheet(`${sheetHead('Alltagsverben')}<p class="note" style="margin:0 4px 8px">${n} Handlungen, die man im Alltag ständig braucht – als feste Wendung mit Perfekt und Beispielsatz. Wähle eine Situation.</p><button class="btn" id="tnAll" type="button" style="width:100%;margin-bottom:8px">Gemischt üben (30 Fragen)</button>`+TUN_SEC.map(([sn,ts])=>`<h3 class="fx-h">${esc(sn)}</h3>`+ts.map(t=>TUN.find(g=>g.title===t)).filter(Boolean).map(g=>{const d=g.items.reduce((a,it)=>{const s=tunStat(it);return [a[0]+s[0],a[1]+s[1]]},[0,0]),pc=d[0]+d[1]?Math.round(d[0]/(d[0]+d[1])*100):null;
+  openSheet(`${sheetHead('Alltagsverben')}<p class="note" style="margin:0 4px 8px">${n} Handlungen, die man im Alltag ständig braucht – als feste Wendung mit Perfekt und Beispielsatz. Wähle eine Situation.</p><button class="btn" id="tnAll" type="button" style="width:100%;margin-bottom:8px">Gemischt üben (30 Fragen)</button><div class="tn-act"><button class="btn tinted" id="tnTree" type="button">Baumansicht</button><button class="btn tinted" id="tnMatch" type="button">Zuordnen</button><button class="btn tinted" id="tnGram" type="button">Grammatik</button></div>`+TUN_SEC.map(([sn,ts])=>`<h3 class="fx-h">${esc(sn)}</h3>`+ts.map(t=>TUN.find(g=>g.title===t)).filter(Boolean).map(g=>{const d=g.items.reduce((a,it)=>{const s=tunStat(it);return [a[0]+s[0],a[1]+s[1]]},[0,0]),pc=d[0]+d[1]?Math.round(d[0]/(d[0]+d[1])*100):null;
     return `<button class="row tn-g" data-g="${g.id}" type="button" style="width:100%;margin-bottom:8px"><span style="display:grid;gap:2px;text-align:left"><b style="font-weight:400">${esc(g.title)}</b><small style="color:var(--hint);font-family:var(--fa);direction:rtl">${esc(g.fa)}</small></span><span class="val">${g.items.length}${pc==null?'':' · '+pc+'%'}</span><svg class="chev"><use href="#i-chev"/></svg></button>`}).join('')).join(''),()=>{wireClose();
-    $('tnAll').onclick=()=>{closeSheet();start({src:'tun',group:'alle'})};$('sheetBody').querySelectorAll('.tn-g').forEach(b=>b.onclick=()=>{closeSheet();openTunGroup(b.dataset.g)})})}
+    $('tnAll').onclick=()=>{closeSheet();start({src:'tun',group:'alle'})};$('tnTree').onclick=()=>{closeSheet();openTunTree('themen')};$('tnMatch').onclick=()=>{closeSheet();start({src:'tun',group:'alle',match:true})};$('tnGram').onclick=()=>{closeSheet();start({src:'tun',group:'alle',kinds:['aux','sep']})};$('sheetBody').querySelectorAll('.tn-g').forEach(b=>b.onclick=()=>{closeSheet();openTunGroup(b.dataset.g)})})}
+const trSt=it=>{const s=tunStat(it);return s[0]>=2&&s[0]>s[1]?'good':s[0]+s[1]>0?'learn':'new'};
+const TR_COL=['#4f8cff','#2fb67c','#ff8a3d','#e0508a','#8a63e8','#14b8a6'];
+function tunTreeModel(mode){
+  if(mode==='themen')return TUN_SEC.map(([sn,ts])=>({label:sn,kids:ts.map(t=>TUN.find(g=>g.title===t)).filter(Boolean).map(g=>({label:g.title,fa:g.fa,items:g.items.map(it=>Object.assign({g},it))}))}));
+  const all=tunAll().map(it=>Object.assign({},it,{f:tunFacets(it)})),order=['einfach','trennbar','untrennbar','ieren','lassen','?'];
+  const aux=a=>({label:a==='haben'?'Perfekt mit haben':'Perfekt mit sein',fa:a==='haben'?'بیشتر فعل‌ها':'حرکت و تغییر حالت',kids:order.map(t=>({label:t==='?'?'Sonstige':TUN_TYP[t],fa:t==='einfach'?'ge- در ابتدا':t==='trennbar'?'ge وسط':t==='untrennbar'?'بدون ge':t==='ieren'?'بدون ge':t==='lassen'?'مصدر به‌جای Partizip':'',items:all.filter(x=>x.f.aux===a&&x.f.typ===t)})).filter(k=>k.items.length)});
+  return [aux('haben'),aux('sein'),{label:'Reflexive Verben',fa:'فعل‌های با sich',kids:[{label:'sich + Verb',fa:'',items:all.filter(x=>x.f.refl)}]}]}
+function trCount(n){if(n._c)return n._c;let t=0,g=0;(n.items||[]).forEach(it=>{t++;if(trSt(it)==='good')g++});(n.kids||[]).forEach(k=>{const c=trCount(k);t+=c[0];g+=c[1]});return n._c=[t,g]}
+function trLeaves(n){return (n.items||[]).concat(...(n.kids||[]).map(trLeaves))}
+function openTunTree(mode){mode=mode||'themen';const nodes=[],leaves=[];
+  const node=(n,col,top)=>{const c=trCount(n),pc=c[0]?Math.round(c[1]/c[0]*100):0,id=nodes.push(n)-1;
+    const kids=(n.kids||[]).map(k=>node(k,col,false)).join('')+(n.items||[]).map(it=>{const li=leaves.push(it)-1;return `<div class="tr-leaf" data-k="${li}"><i class="tr-dot ${trSt(it)}"></i><span>${esc(it.p)}</span><em>${esc(it.fa)}</em></div><div class="tr-det" hidden></div>`}).join('');
+    return `<div class="tr-n${top?' open':''}" style="--c:${col}"><div class="tr-row"><i class="tr-ch"></i><span class="tr-l"><b>${esc(n.label)}</b>${n.fa?`<small>${esc(n.fa)}</small>`:''}</span><span class="tr-c">${c[1]}/${c[0]}</span>${c[0]>=3?`<button class="tr-go" data-go="${id}" type="button">Üben</button>`:''}</div><div class="tr-bar"><i style="width:${pc}%"></i></div><div class="tr-kids"><div>${kids}</div></div></div>`};
+  const M=tunTreeModel(mode),body=M.map((n,i)=>node(n,TR_COL[i%TR_COL.length],true)).join('');
+  openSheet(`${sheetHead('Baumansicht')}<div class="tr-seg"><button type="button" data-m="themen" class="${mode==='themen'?'on':''}">Nach Themen</button><button type="button" data-m="gram" class="${mode==='gram'?'on':''}">Nach Grammatik</button></div><p class="note" style="margin:6px 4px 8px">${mode==='themen'?'Alle Handlungen nach Lebensbereich. Tippe auf einen Ast, um ihn zu öffnen.':'Dieselben Verben nach Perfekt-Regel sortiert: haben/sein, dann Verbtyp. So erkennst du Muster.'} Grüner Punkt = sicher, oranger = in Übung.</p><div class="tr-tools"><button type="button" id="trOpen">Alles öffnen</button><button type="button" id="trShut">Alles schließen</button></div><div id="trRoot">${body}</div>`,()=>{wireClose();const root=$('trRoot');
+    root.addEventListener('click',e=>{const go=e.target.closest('.tr-go');if(go){e.stopPropagation();const n=nodes[+go.dataset.go];closeSheet();start({src:'tun',group:'alle',items:trLeaves(n),kinds:mode==='gram'?['aux','sep']:['fa','perf']});return}
+      const lf=e.target.closest('.tr-leaf');if(lf){const it=leaves[+lf.dataset.k],d=lf.nextElementSibling;if(d.hidden){const f=tunFacets(it);d.innerHTML=`<div><b style="font-weight:400">${esc(it.p)}</b> · <span style="color:var(--hint)">${esc(it.perf)}</span></div><div>${esc(it.ex)}</div><div class="info-fa" style="margin:0">${esc(it.exFa)}</div><div style="color:var(--hint);font-size:12px">${f.aux==='sein'?'sein':'haben'} · ${esc(f.typ==='?'?'sonstige':TUN_TYP[f.typ])}${f.refl?' · reflexiv':''}</div>`;d.hidden=false;speak(it.ex);haptic.soft()}else d.hidden=true;return}
+      const row=e.target.closest('.tr-row');if(row){row.parentElement.classList.toggle('open');haptic.soft()}});
+    $('trOpen').onclick=()=>root.querySelectorAll('.tr-n').forEach(n=>n.classList.add('open'));$('trShut').onclick=()=>root.querySelectorAll('.tr-n').forEach(n=>n.classList.remove('open'));
+    $('sheetBody').querySelectorAll('.tr-seg button').forEach(b=>b.onclick=()=>{closeSheet();openTunTree(b.dataset.m)})})}
+window.__tree={model:tunTreeModel,facets:tunFacets,count:trCount};
 $('openTun').addEventListener('click',openTun);
-window.__tun={TUN:()=>TUN,tunItems,tunDistract};
+window.__tun={TUN:()=>TUN,tunItems,tunDistract,tunFacets};
 
 /* ---------- Niveau-Check: Wortschatz-Einstufung (v123) ---------- */
 const LVL_BANDS=['A1/A2','B1','B2','C1/C2'],LVL_N=15,LVL_NAME={'A1/A2':'A1–A2','B1':'B1','B2':'B2','C1/C2':'C1–C2'},LVL_OK=0.6;
