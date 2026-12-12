@@ -468,6 +468,13 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .an-leg{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:11px;direction:ltr}.an-leg i{font-style:normal}
 .bd-line{min-height:58px;display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:14px;background:var(--soft);align-items:center;margin-bottom:12px;transition:background .2s}.bd-line.no{background:var(--bad-soft)}.bd-ph{color:var(--hint);font-size:14px}
 .bd-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.bd-chip{border:0;border-radius:12px;padding:10px 14px;font-size:17px;background:var(--section);color:var(--text);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}.bd-chip.bk{background:var(--section)}.bd-line .bd-chip{background:var(--btn);color:#fff}
+.irr-box{background:var(--section);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:14px;line-height:1.5}.irr-box p{margin:6px 0}
+.irr-fa{font-family:var(--fa);direction:rtl;text-align:right;color:var(--hint);font-size:13px;display:block}
+.irr-k{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;margin-right:4px;color:#fff}.irr-k.w{background:#2fb67c}.irr-k.s{background:#e0508a}.irr-k.m{background:#ff8a3d}
+.irr-t{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}.irr-t th{font-weight:400;font-size:12px;color:var(--hint);text-align:left;padding:4px 6px}.irr-t td{padding:7px 6px;border-top:1px solid var(--sep);vertical-align:top}.irr-t td small{display:block;color:var(--hint);font-size:12px}.irr-t td small.irr-fa{font-size:12px}.irr-t i{color:var(--warn);font-style:normal}
+.irr-tips{margin:6px 0 10px;padding-left:18px}.irr-tips li{margin-bottom:4px}
+.irr-g{background:var(--section);border-radius:14px;margin-bottom:8px;padding:2px 12px}.irr-g summary{display:flex;gap:8px;align-items:center;padding:12px 0;cursor:pointer;font-size:15px;list-style:none}.irr-g summary::-webkit-details-marker{display:none}.irr-g summary span:nth-child(2){flex:1;color:var(--hint);font-size:13px}.irr-g summary em{font-style:normal;color:var(--hint);font-size:12px}
+.irr-pat{background:var(--soft);border-radius:8px;padding:3px 8px;font-size:13px;white-space:nowrap}.irr-g p{margin:4px 0;font-size:14px}.irr-g[open]{padding-bottom:12px}
 .dw{display:inline-block;border-radius:8px;padding:2px 5px;margin:1px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .dw:active{background:var(--soft)}
 .dw.fix{background:var(--good-soft);color:var(--good);cursor:default}
@@ -9117,7 +9124,7 @@ function tunFacets(it){const w=it.perf.trim().split(/\s+/),part=w[w.length-1].to
   const PF='(ab|an|auf|aus|ein|mit|nach|vor|zu|zurück|zusammen|weg)';
   if(part==='lassen')typ='lassen';else if(/^ge/.test(part))typ='einfach';else if(TUN_SEPRE.test(part)||new RegExp('^'+PF+'(be|ver|ent|er|zer|emp)').test(part)||new RegExp('^'+PF+'[a-zäöüß]{3,}iert$').test(part))typ='trennbar';else if(/iert$/.test(part)||part==='recycelt')typ='ieren';else if(/^(be|ver|ent|er|zer|emp|miss|über|unter|um|durch|hinter|wider|wieder)/.test(part))typ='untrennbar';else typ='?';
   return {aux,refl,typ,part}}
-function tunItems(gid,o){o=o||{};let list;
+function tunItems(gid,o){o=o||{};if(o.irr)return irrItems(o);let list;
   if(o.items)list=o.items.slice();else if(gid==='alle')list=tunAll();else{const g=TUN.find(x=>x.id===gid)||TUN[0];list=g.items.map(it=>Object.assign({g},it))}
   const kinds=o.kinds||['fa','perf'];if(o.match){list=mischen(list.filter(it=>it.p.length<=30&&it.fa.length<=34)).slice(0,gid==='alle'?20:15);const R=[];for(let i=0;i<list.length;i+=5){const r=list.slice(i,i+5);if(r.length>=3)R.push({virt:true,de:'tun:match:'+i+':'+r[0].p,fa:r[0].fa,wortart:'Verb',topic:'Alltagsverben',level:'A2',t:{type:'match',round:r}})}return R}
   list=mischen(list);if(kinds.includes('sep'))list=list.filter(it=>tunFacets(it).typ!=='?');
@@ -9127,7 +9134,7 @@ function tunQ(it,t){return {virt:true,de:'tun:'+it.p+':'+t,fa:it.fa,wortart:'Ver
 function tunDistract(it,type){const all=tunAll().filter(x=>x.p!==it.p);const key=type==='fa'?'p':'perf',own=it[key];
   const sc=x=>{let s=Math.random();if(x.g===it.g)s+=3;if(type==='perf'){if(x.perf.split(' ')[0]===it.perf.split(' ')[0])s+=2;if(/ sich /.test(' '+x.perf+' ')===/ sich /.test(' '+it.perf+' '))s+=1}return s};
   const seen=new Set([own]),out=[];all.sort((a,b)=>sc(b)-sc(a)).forEach(x=>{if(out.length<3&&!seen.has(x[key])){seen.add(x[key]);out.push(x[key])}});return out}
-function showTun(){frameTop();if(aktuell.t.type==='match')return showTunMatch();if(aktuell.t.type==='pf'||aktuell.t.type==='sk')return showTunBuild();const {it,type}=aktuell.t;$('modusTag').textContent='Alltagsverben';const q=$('frage'),f=tunFacets(it);let right,opts;
+function showTun(){frameTop();if(aktuell.t.type==='match')return showTunMatch();if(IRRT.has(aktuell.t.type))return showIrr();if(aktuell.t.type==='pf'||aktuell.t.type==='sk')return showTunBuild();const {it,type}=aktuell.t;$('modusTag').textContent='Alltagsverben';const q=$('frage'),f=tunFacets(it);let right,opts;
   if(type==='fa'){q.classList.remove('sent');q.classList.add('fa');q.dir='rtl';q.textContent=it.fa;$('hinweis').hidden=false;$('hinweis').innerHTML='Wie sagt man das auf Deutsch?';right=it.p;opts=mischen([right,...tunDistract(it,type)])}
   else if(type==='perf'){q.classList.remove('fa','sent');q.dir='ltr';q.textContent=it.p;$('hinweis').hidden=false;$('hinweis').innerHTML='Welches Perfekt passt?<div class="hint-fa">'+esc(it.fa)+'</div>';right=it.perf;opts=mischen([right,...tunDistract(it,type)])}
   else if(type==='aux'){q.classList.remove('fa','sent');q.dir='ltr';q.textContent=it.p;$('hinweis').hidden=false;$('hinweis').innerHTML='Perfekt mit haben oder sein?<div class="hint-fa">'+esc(it.fa)+'</div>';right=f.aux==='sein'?'mit sein':'mit haben';opts=['mit haben','mit sein']}
@@ -9143,9 +9150,169 @@ function answerTun(btn){if(antwort!==null||runMode!=='tun')return;const {it,type
   runde.n++;daten.stats.seen=(daten.stats.seen||0)+1;if(ok){runde.ok++;combo++;daten.stats.correct=(daten.stats.correct||0)+1;haptic.ok()}else{combo=0;daten.stats.wrong=(daten.stats.wrong||0)+1;haptic.no()}
   daten.tun=daten.tun||{};const x=daten.tun[it.p]||[0,0];x[ok?0:1]++;daten.tun[it.p]=x;pushHist({ts:now,day:dayKey(now),kind:'answer',de:aktuell.de,fa:it.fa,ok,direction:'tun'});save();
   const r=$('ergebnis');r.className='result '+(ok?'ok':'no');r.innerHTML=ok?'<svg><use href="#i-ok"/></svg>Richtig'+(combo>=3?` <span class="combo">· ${combo} in Folge</span>`:''):'<svg><use href="#i-no"/></svg>Leider falsch – richtig ist <b>'+esc(right)+'</b>';r.hidden=false;
-  $('hinweis').hidden=true;$('infoBox').innerHTML=tunInfo(it,type);$('infoBox').hidden=false;
+  $('hinweis').hidden=true;$('infoBox').innerHTML=it.irr?irrInfo(it):tunInfo(it,type);$('infoBox').hidden=false;
   $('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
 
+
+const IRR_RAW=`§ei – ie – ie|Ablaut ei → ie|Im Infinitiv steht ei (Aussprache „ai“), im Präteritum und im Partizip II steht ie (langes „i“).|در مصدر ei (تلفظ «آی») و در Präteritum و Partizip II به ie (i بلند) تبدیل می‌شود.
+bleiben|blieb|geblieben|s|ماندن
+schreiben|schrieb|geschrieben|h|نوشتن
+steigen|stieg|gestiegen|s|بالا رفتن، سوار شدن
+schweigen|schwieg|geschwiegen|h|ساکت بودن
+treiben|trieb|getrieben|h|انجام دادن (ورزش)، راندن
+scheinen|schien|geschienen|h|تابیدن، به نظر رسیدن
+leihen|lieh|geliehen|h|قرض دادن / قرض گرفتن
+verzeihen|verzieh|verziehen|h|بخشیدن
+entscheiden|entschied|entschieden|h|تصمیم گرفتن
+vermeiden|vermied|vermieden|h|اجتناب کردن
+beweisen|bewies|bewiesen|h|اثبات کردن
+erscheinen|erschien|erschienen|s|ظاهر شدن، منتشر شدن
+reiben|rieb|gerieben|h|مالیدن
+schreien|schrie|geschrien|h|فریاد زدن
+§ei – i – i|Ablaut ei → i (kurz)|Das ei wird zu einem kurzen i, oft mit Doppelkonsonant oder ß → ss: beißen – biss.|ei به i کوتاه تبدیل می‌شود، اغلب با صامت مضاعف یا ß ← ss (beißen ← biss).
+greifen|griff|gegriffen|h|گرفتن، چنگ زدن
+schneiden|schnitt|geschnitten|h|بریدن
+leiden|litt|gelitten|h|رنج کشیدن
+reiten|ritt|geritten|s|سوارکاری کردن
+streiten|stritt|gestritten|h|دعوا کردن
+beißen|biss|gebissen|h|گاز گرفتن
+pfeifen|pfiff|gepfiffen|h|سوت زدن
+reißen|riss|gerissen|h|پاره کردن
+vergleichen|verglich|verglichen|h|مقایسه کردن
+§ie – o – o|Ablaut ie → o|Der Vokal wird zu o (kurz oder lang). Nach kurzem o steht oft ss: schließen – schloss.|مصوت به o تبدیل می‌شود. بعد از o کوتاه اغلب ss می‌آید (schließen ← schloss).
+fliegen|flog|geflogen|s|پرواز کردن
+ziehen|zog|gezogen|h|کشیدن
+schließen|schloss|geschlossen|h|بستن
+genießen|genoss|genossen|h|لذت بردن
+gießen|goss|gegossen|h|ریختن، آب دادن
+fließen|floss|geflossen|s|جاری شدن
+verlieren|verlor|verloren|h|گم کردن، باختن
+frieren|fror|gefroren|h|سردم بودن، یخ زدن
+riechen|roch|gerochen|h|بو کردن
+bieten|bot|geboten|h|پیشنهاد دادن
+schieben|schob|geschoben|h|هل دادن
+lügen|log|gelogen|h|دروغ گفتن
+wiegen|wog|gewogen|h|وزن کردن
+§i – a – u|Ablaut i → a → u|Typisch für Verben mit -nd-, -ng-, -nk-: Präteritum mit a, Partizip mit u.|فعل‌هایی با -nd-، -ng-، -nk-: در Präteritum حرف a و در Partizip حرف u.
+finden|fand|gefunden|h|پیدا کردن
+singen|sang|gesungen|h|آواز خواندن
+trinken|trank|getrunken|h|نوشیدن
+springen|sprang|gesprungen|s|پریدن
+binden|band|gebunden|h|بستن (گره)
+gelingen|gelang|gelungen|s|موفق شدن
+klingen|klang|geklungen|h|صدا دادن
+sinken|sank|gesunken|s|فرو رفتن
+zwingen|zwang|gezwungen|h|مجبور کردن
+verschwinden|verschwand|verschwunden|s|ناپدید شدن
+§i – a – o|Ablaut i → a → o|Wie i–a–u, aber das Partizip hat o.|مثل i–a–u ولی Partizip با o.
+beginnen|begann|begonnen|h|شروع کردن
+gewinnen|gewann|gewonnen|h|برنده شدن
+schwimmen|schwamm|geschwommen|s|شنا کردن
+§e – a – o|Ablaut e → a → o|Im Präsens wechselt e → i/ie bei du und er/sie/es (er hilft, er spricht, er nimmt).|در Präsens برای du و er/sie/es ، e به i/ie تغییر می‌کند (er hilft، er spricht).
+helfen|half|geholfen|h|کمک کردن|hilft
+sprechen|sprach|gesprochen|h|صحبت کردن|spricht
+treffen|traf|getroffen|h|ملاقات کردن|trifft
+nehmen|nahm|genommen|h|گرفتن|nimmt
+brechen|brach|gebrochen|h|شکستن|bricht
+stehlen|stahl|gestohlen|h|دزدیدن|stiehlt
+sterben|starb|gestorben|s|مردن|stirbt
+werfen|warf|geworfen|h|پرتاب کردن|wirft
+empfehlen|empfahl|empfohlen|h|پیشنهاد کردن|empfiehlt
+§e – a – e|Ablaut e → a → e|Das Partizip hat wieder den Vokal e. Im Präsens: e → i/ie (er isst, er gibt, er liest).|Partizip دوباره e دارد. در Präsens: e ← i/ie (er isst، er gibt، er liest).
+essen|aß|gegessen|h|خوردن|isst
+geben|gab|gegeben|h|دادن|gibt
+lesen|las|gelesen|h|خواندن|liest
+sehen|sah|gesehen|h|دیدن|sieht
+geschehen|geschah|geschehen|s|اتفاق افتادن|geschieht
+vergessen|vergaß|vergessen|h|فراموش کردن|vergisst
+messen|maß|gemessen|h|اندازه گرفتن|misst
+treten|trat|getreten|s|قدم گذاشتن، لگد زدن|tritt
+§i – a – e|Ablaut i/ie → a → e|Drei häufige Verben der Lage: sitzen, liegen und bitten.|سه فعل پرکاربرد: sitzen، liegen، bitten.
+bitten|bat|gebeten|h|خواهش کردن
+sitzen|saß|gesessen|h|نشسته بودن
+liegen|lag|gelegen|h|خوابیده بودن
+§a – u – a|Ablaut a → u → a|Präteritum mit u, Partizip wieder mit a. Im Präsens oft Umlaut: er fährt, er trägt.|Präteritum با u و Partizip دوباره a. در Präsens اغلب Umlaut: er fährt، er trägt.
+fahren|fuhr|gefahren|s|رفتن (با وسیله)، راندن|fährt
+tragen|trug|getragen|h|حمل کردن، پوشیدن|trägt
+schlagen|schlug|geschlagen|h|زدن|schlägt
+wachsen|wuchs|gewachsen|s|رشد کردن|wächst
+waschen|wusch|gewaschen|h|شستن|wäscht
+laden|lud|geladen|h|بار زدن، شارژ کردن|lädt
+graben|grub|gegraben|h|کندن|gräbt
+§Partizip = Infinitiv-Vokal|Präteritum mit ie/i, Partizip wie Infinitiv|Das Präteritum hat ie (oder i), das Partizip hat wieder den Vokal vom Infinitiv (schlafen – schlief – geschlafen). Im Präsens oft Umlaut.|Präteritum با ie (یا i) و Partizip دوباره همان مصوت مصدر (schlafen ← schlief ← geschlafen). در Präsens اغلب Umlaut.
+schlafen|schlief|geschlafen|h|خوابیدن|schläft
+laufen|lief|gelaufen|s|دویدن، راه رفتن|läuft
+rufen|rief|gerufen|h|صدا زدن
+fallen|fiel|gefallen|s|افتادن|fällt
+halten|hielt|gehalten|h|نگه داشتن|hält
+lassen|ließ|gelassen|h|گذاشتن، اجازه دادن|lässt
+raten|riet|geraten|h|حدس زدن، توصیه کردن|rät
+blasen|blies|geblasen|h|دمیدن|bläst
+braten|briet|gebraten|h|سرخ کردن|brät
+stoßen|stieß|gestoßen|h|هل دادن، ضربه زدن|stößt
+heißen|hieß|geheißen|h|نام داشتن
+fangen|fing|gefangen|h|گرفتن، شکار کردن|fängt
+gehen|ging|gegangen|s|رفتن
+hängen|hing|gehangen|h|آویزان بودن
+§gemischte Verben|Mischverben: -te + Vokalwechsel|Gemischte Verben: Präteritum mit -te wie bei regelmäßigen Verben, aber mit Vokalwechsel; Partizip auf -t.|فعل‌های مخلوط: پسوند te مثل فعل‌های باقاعده، ولی مصوت تغییر می‌کند. Partizip به t ختم می‌شود.
+bringen|brachte|gebracht|h|آوردن
+denken|dachte|gedacht|h|فکر کردن
+kennen|kannte|gekannt|h|شناختن
+nennen|nannte|genannt|h|نامیدن
+rennen|rannte|gerannt|s|دویدن (تند)
+brennen|brannte|gebrannt|h|سوختن
+wissen|wusste|gewusst|h|دانستن|weiß
+§Modalverben|Modalverben: -te ohne Umlaut|Modalverben bilden das Präteritum mit -te, aber ohne Umlaut: können – konnte, müssen – musste. Das Partizip ist selten (gekonnt, gemusst).|فعل‌های کمکی: Präteritum با پسوند te ولی بدون Umlaut (können ← konnte، müssen ← musste). Partizip کم‌کاربرد است.
+können|konnte|gekonnt|h|توانستن|kann
+müssen|musste|gemusst|h|باید، مجبور بودن|muss
+dürfen|durfte|gedurft|h|اجازه داشتن|darf
+wollen|wollte|gewollt|h|خواستن|will
+sollen|sollte|gesollt|h|باید (توصیه/دستور)|soll
+mögen|mochte|gemocht|h|دوست داشتن|mag
+§Sonderformen|Besondere Verben (auswendig lernen!)|Diese sehr häufigen Verben haben eigene Formen – einfach auswendig lernen.|این فعل‌های بسیار پرکاربرد فرم‌های مخصوص خودشان را دارند و باید حفظ شوند.
+sein|war|gewesen|s|بودن|ist
+haben|hatte|gehabt|h|داشتن|hat
+werden|wurde|geworden|s|شدن|wird
+tun|tat|getan|h|انجام دادن|tut
+stehen|stand|gestanden|h|ایستادن
+verstehen|verstand|verstanden|h|فهمیدن
+kommen|kam|gekommen|s|آمدن`;
+const IRR=(()=>{const G=[];IRR_RAW.split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]==='§'){const f=l.slice(1).split('|');G.push({id:G.length,pat:f[0],title:f[1],de:f[2],fa:f[3],ab:G.length<9,v:[]})}else{const f=l.split('|');G[G.length-1].v.push({inf:f[0],pr:f[1],pp:f[2],aux:f[3]==='s'?'ist':'hat',fa:f[4],er:f[5]||'',g:G.length-1})}});return G})();
+const irrAll=()=>IRR.flatMap(g=>g.v);
+const IRRT=new Set(['ip','ipp','ig']);
+function irrWeak(v){return v.inf.replace(/e?n$/,'')+'te'}
+function irrDis(v,t){const g=IRR[v.g],pool=irrAll().filter(x=>x!==v),key=t==='ip'?'pr':'pp',own=v[key];const seen=new Set([own]),out=[];
+  const add=s=>{if(s&&!seen.has(s)&&out.length<3){seen.add(s);out.push(s)}};
+  if(t==='ip'&&g.pat!=='Modalverben: -te ohne Umlaut'&&!/^Modal/.test(g.title))add(irrWeak(v));
+  if(t==='ipp'&&own.startsWith('ge')&&!/^Modal/.test(g.title))add('ge'+v.inf.replace(/e?n$/,'')+'t');
+  mischen(pool.filter(x=>x.g===v.g)).forEach(x=>add(x[key]));mischen(pool).forEach(x=>add(x[key]));return out}
+function irrQ(v,t){const it={irr:true,p:'irr:'+v.inf,fa:v.fa,perf:'',ex:v.inf+' – '+v.pr+' – '+v.aux+' '+v.pp,exFa:'',v};return {virt:true,de:'tun:irr:'+v.inf+':'+t,fa:v.fa,wortart:'Verb',topic:'Alltagsverben',level:'B1',t:{it,type:t}}}
+function irrItems(o){let vs=o.group!=null&&o.group!=='alle'?IRR[+o.group].v.slice():irrAll();vs=mischen(vs).slice(0,o.group!=null&&o.group!=='alle'?12:20);const kinds=o.kinds||['ip','ipp'],out=[];
+  vs.forEach(v=>{kinds.forEach(k=>{if(k==='ig'&&!IRR[v.g].ab)return;out.push(irrQ(v,k))})});return mischen(out)}
+function showIrr(){const {it,type}=aktuell.t,v=it.v,g=IRR[v.g];$('modusTag').textContent='Unregelmäßige Verben';const q=$('frage');q.classList.remove('fa','sent');q.dir='ltr';let right,opts;
+  if(type==='ig'){q.textContent=v.inf+' – '+v.pr+' – '+v.pp;$('hinweis').hidden=false;$('hinweis').innerHTML='Welches Ablaut-Muster ist das?<div class="hint-fa">'+esc(v.fa)+'</div>';right=g.pat;const others=mischen(IRR.filter(x=>x.ab&&x!==g).map(x=>x.pat)).slice(0,3);opts=mischen([right,...others])}
+  else{q.textContent=v.inf;$('hinweis').hidden=false;$('hinweis').innerHTML=(type==='ip'?'Präteritum (ich / er, sie, es)?':'Partizip II?')+'<div class="hint-fa">'+esc(v.fa)+'</div>';right=type==='ip'?v.pr:v.pp;opts=mischen([right,...irrDis(v,type)])}
+  aktuell.t.right=right;const box=$('optionen');box.innerHTML='';box.hidden=false;
+  opts.forEach(t=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span>${esc(t)}</span>`;b.dataset.right=t===right?'1':'0';b.addEventListener('click',()=>answerTun(b));box.append(b)});speakSetup(false)}
+function irrInfo(it){const v=it.v,g=IRR[v.g];return `<div class="info-block"><div class="info-label">Formen</div><div><b style="font-weight:400">${esc(v.inf)} – ${esc(v.pr)} – ${esc(v.aux+' '+v.pp)}</b></div>${v.er?`<div style="color:var(--hint)">er/sie/es: ${esc(v.er)}</div>`:''}<div class="info-fa" style="margin-top:4px">${esc(v.fa)}</div></div><div class="info-block"><div class="info-label">Muster: ${esc(g.pat)}</div><div>${esc(g.de)}</div><div class="info-fa" style="margin-top:4px">${esc(g.fa)}</div></div>`}
+function openIrr(){const rows=g=>`<table class="irr-t"><tr><th>Infinitiv</th><th>Präteritum</th><th>Partizip II</th></tr>`+g.v.map(v=>`<tr data-say="${esc(v.inf+', '+v.pr+', '+v.aux+' '+v.pp)}"><td><b style="font-weight:400">${esc(v.inf)}</b>${v.er?`<small>${esc(v.er)}</small>`:''}<small class="irr-fa">${esc(v.fa)}</small></td><td>${esc(v.pr)}</td><td>${v.aux==='ist'?'<i>ist</i> ':''}${esc(v.pp)}</td></tr>`).join('')+'</table>';
+  openSheet(`${sheetHead('Unregelmäßige Verben')}
+  <div class="irr-box"><b>3 Typen – so erkennst du sie</b>
+  <p><span class="irr-k w">schwach</span> machen – mach<b>te</b> – ge<b>mach</b>t · Stamm bleibt, Endung <b>-te</b>, Partizip auf <b>-t</b>.<br><span class="irr-fa">باقاعده: ریشه ثابت می‌ماند، پسوند te می‌گیرد و Partizip به t ختم می‌شود.</span></p>
+  <p><span class="irr-k s">stark</span> sch<b>rei</b>ben – sch<b>rie</b>b – ge­sch<b>rie</b>ben · <b>Vokalwechsel</b>, im Präteritum <b>keine</b> -te-Endung, Partizip auf <b>-en</b>.<br><span class="irr-fa">بی‌قاعده (قوی): مصوت عوض می‌شود، پسوند te نمی‌گیرد و Partizip به en ختم می‌شود.</span></p>
+  <p><span class="irr-k m">gemischt</span> br<b>ing</b>en – br<b>ach</b><b>te</b> – ge<b>brach</b>t · <b>Vokalwechsel + -te</b>, Partizip auf <b>-t</b>.<br><span class="irr-fa">مخلوط: هم مصوت عوض می‌شود، هم پسوند te می‌گیرد؛ Partizip به t ختم می‌شود.</span></p>
+  <b>Endungen im Präteritum</b>
+  <table class="irr-t e"><tr><th></th><th>stark</th><th>schwach</th></tr><tr><td>ich</td><td>fand</td><td>machte</td></tr><tr><td>du</td><td>fand<b>est</b></td><td>machte<b>st</b></td></tr><tr><td>er/sie/es</td><td>fand</td><td>machte</td></tr><tr><td>wir</td><td>fand<b>en</b></td><td>machte<b>n</b></td></tr><tr><td>ihr</td><td>fand<b>et</b></td><td>machte<b>t</b></td></tr><tr><td>sie/Sie</td><td>fand<b>en</b></td><td>machte<b>n</b></td></tr></table>
+  <p class="note">Merke: <b>ich</b> und <b>er/sie/es</b> sind im Präteritum immer gleich (ich ging, er ging). Bei trennbaren Verben geht das Präfix ans Ende: er stand <b>auf</b>.<br><span class="irr-fa">ich و er/sie/es در Präteritum همیشه یکسان‌اند. در فعل‌های جداشدنی پیشوند می‌رود آخر جمله.</span></p>
+  <b>Tipps zum Erkennen</b>
+  <ul class="irr-tips"><li>Partizip auf <b>-en</b> → fast immer stark (geschrieben, gefunden).</li><li>Ändert sich im Präsens der Vokal (e → i/ie oder a → ä)? Dann ist das Verb meistens stark (er spricht, er fährt).</li><li>Verben mit Präfix (be-, ver-, ent-, er-) gehen wie das Grundverb: nehmen → nahm, <b>ver</b>nehmen → vernahm; stehen → stand, <b>ver</b>stehen → verstand.</li><li>Nach kurzem Vokal steht ss: schließen – schloss, beißen – biss.</li><li>Auswendig lernen: <b>immer alle drei Formen</b> zusammen.</li></ul><p class="irr-fa" style="margin-top:-4px">اگر Partizip به en ختم شود تقریباً همیشه قوی است. فعل‌های پیشوندی مثل فعل پایه صرف می‌شوند. همیشه هر سه فرم را با هم حفظ کن.</p></div>
+  <div class="tn-act2" style="grid-template-columns:1fr 1fr 1fr"><button class="btn tinted" id="irP" type="button">Präteritum</button><button class="btn tinted" id="irPP" type="button">Partizip II</button><button class="btn tinted" id="irM" type="button">Muster</button></div>
+  <button class="btn" id="irAll" type="button" style="width:100%;margin-bottom:8px">Alles gemischt üben (${irrAll().length} Verben)</button>
+  ${IRR.map(g=>`<details class="irr-g"><summary><span class="irr-pat">${esc(g.pat)}</span><span>${esc(g.title)}</span><em>${g.v.length}</em></summary><p>${esc(g.de)}</p><p class="irr-fa">${esc(g.fa)}</p>${rows(g)}<button class="btn tinted irr-go" data-g="${g.id}" type="button" style="width:100%;margin-top:8px">Diese Gruppe üben</button></details>`).join('')}`,()=>{wireClose();
+    const go=o=>{closeSheet();start(Object.assign({src:'tun',irr:true},o))};
+    $('irP').onclick=()=>go({kinds:['ip']});$('irPP').onclick=()=>go({kinds:['ipp']});$('irM').onclick=()=>go({kinds:['ig']});$('irAll').onclick=()=>go({kinds:['ip','ipp','ig']});
+    $('sheetBody').querySelectorAll('.irr-go').forEach(b=>b.onclick=()=>go({group:b.dataset.g,kinds:IRR[+b.dataset.g].ab?['ip','ipp','ig']:['ip','ipp']}));
+    $('sheetBody').querySelectorAll('.irr-t tr[data-say]').forEach(r=>r.onclick=()=>speak(r.dataset.say))})}
 function tunPrefix(it){const f=tunFacets(it);if(f.typ!=='trennbar')return '';const m=/^(.*?)(en|et|t)$/.exec(f.part);if(!m)return '';const st=m[1];return TUN_PRE.find(x=>st.startsWith(x+'ge')&&st.length>x.length+2)||''}
 function tunReflPron(w){const rest=w.filter(x=>x!=='sich');if(rest.some(x=>/^(die|den|das|ein|eine|einen|dem|der|meine|meinen|meinem)$/i.test(x)))return 'mir';if(rest.every(x=>x===x.toLowerCase()))return 'mich';return null}
 function tunBuild(it,kind){const f=tunFacets(it);if(f.typ==='lassen'||f.typ==='?')return null;const w=it.p.trim().split(/\s+/),inf=w[w.length-1];let mid=w.slice(0,-1).filter(x=>x!=='sich'),pr=null;
@@ -9217,13 +9384,14 @@ function openTunGroup(gid){const g=TUN.find(x=>x.id===gid);
     $('sheetBody').querySelectorAll('.tn-it').forEach((el,k)=>el.addEventListener('click',()=>{closeSheet();openTunCard(g.items[k],g.items,()=>openTunGroup(gid))}))})}
 const TUN_SEC=[['Zuhause & Haushalt',['Morgens & Abends','Küche & Essen','Haushalt & Putzen','Wäsche & Kleidung','Bad & Körperpflege','Möbel & Einrichten','Heimwerken & Werkzeug','Strom, Wasser & Heizung','Garten & Balkon','Haustiere','Müll & Recycling','Dinge & Sachen']],['Wohnen & Nachbarschaft',['Wohnung & Reparieren','Wohnungssuche & Vermieter','Nachbarn & Zusammenleben','Gäste & Feiern']],['Unterwegs & Besorgungen',['Einkaufen & Bezahlen','Restaurant & Café','Unterwegs & Verkehr','Auto & Fahrrad','Reisen & Urlaub','Bank & Geld','Behörden, Post & Verträge','Post & Pakete','Handy, Internet & Technik']],['Menschen, Gesundheit & Arbeit',['Familie & Kinder','Treffen & Kommunizieren','Sport & Freizeit','Arzt & Gesundheit','Arbeit & Uni','Lernen & Sprache']]];
 function openTun(){const n=tunAll().length;
-  openSheet(`${sheetHead('Alltagsverben')}<p class="note" style="margin:0 4px 8px">${n} Handlungen, die man im Alltag ständig braucht – als feste Wendung mit Perfekt und Beispielsatz. Wähle eine Situation.</p><button class="btn" id="tnAll" type="button" style="width:100%;margin-bottom:8px">Gemischt üben (30 Fragen)</button><input id="tnQ" class="tn-q" type="search" placeholder="Suchen (Deutsch oder فارسی)" autocomplete="off"><div id="tnRes"></div><div class="tn-act2"><button class="btn tinted" id="tnWeak" type="button">Schwächen wiederholen</button><button class="btn tinted" id="tnFav" type="button">★ Merkliste</button><button class="btn tinted" id="tnPf" type="button">Satz bauen: Perfekt</button><button class="btn tinted" id="tnSk" type="button">Satzklammer (trennbar)</button></div><div id="tnGroups"><div class="tn-act"><button class="btn tinted" id="tnTree" type="button">Baumansicht</button><button class="btn tinted" id="tnMatch" type="button">Zuordnen</button><button class="btn tinted" id="tnGram" type="button">Grammatik</button></div>`+TUN_SEC.map(([sn,ts])=>`<h3 class="fx-h">${esc(sn)}</h3>`+ts.map(t=>TUN.find(g=>g.title===t)).filter(Boolean).map(g=>{const d=g.items.reduce((a,it)=>{const s=tunStat(it);return [a[0]+s[0],a[1]+s[1]]},[0,0]),pc=d[0]+d[1]?Math.round(d[0]/(d[0]+d[1])*100):null;
+  openSheet(`${sheetHead('Alltagsverben')}<p class="note" style="margin:0 4px 8px">${n} Handlungen, die man im Alltag ständig braucht – als feste Wendung mit Perfekt und Beispielsatz. Wähle eine Situation.</p><button class="btn" id="tnAll" type="button" style="width:100%;margin-bottom:8px">Gemischt üben (30 Fragen)</button><input id="tnQ" class="tn-q" type="search" placeholder="Suchen (Deutsch oder فارسی)" autocomplete="off"><div id="tnRes"></div><div class="tn-act2"><button class="btn tinted" id="tnWeak" type="button">Schwächen wiederholen</button><button class="btn tinted" id="tnFav" type="button">★ Merkliste</button><button class="btn tinted" id="tnPf" type="button">Satz bauen: Perfekt</button><button class="btn tinted" id="tnSk" type="button">Satzklammer (trennbar)</button><button class="btn tinted" id="tnIrr" type="button" style="grid-column:1/-1">Präteritum &amp; unregelmäßige Verben</button></div><div id="tnGroups"><div class="tn-act"><button class="btn tinted" id="tnTree" type="button">Baumansicht</button><button class="btn tinted" id="tnMatch" type="button">Zuordnen</button><button class="btn tinted" id="tnGram" type="button">Grammatik</button></div>`+TUN_SEC.map(([sn,ts])=>`<h3 class="fx-h">${esc(sn)}</h3>`+ts.map(t=>TUN.find(g=>g.title===t)).filter(Boolean).map(g=>{const d=g.items.reduce((a,it)=>{const s=tunStat(it);return [a[0]+s[0],a[1]+s[1]]},[0,0]),pc=d[0]+d[1]?Math.round(d[0]/(d[0]+d[1])*100):null;
     return `<button class="row tn-g" data-g="${g.id}" type="button" style="width:100%;margin-bottom:8px"><span style="display:grid;gap:2px;text-align:left"><b style="font-weight:400">${esc(g.title)}</b><small style="color:var(--hint);font-family:var(--fa);direction:rtl">${esc(g.fa)}</small></span><span class="val">${g.items.length}${pc==null?'':' · '+pc+'%'}</span><svg class="chev"><use href="#i-chev"/></svg></button>`}).join('')).join('')+'</div>',()=>{wireClose();
     const qEl=$('tnQ'),res=$('tnRes'),grp=$('tnGroups');qEl.oninput=()=>{const q=qEl.value.trim().toLowerCase();if(q.length<2){res.innerHTML='';grp.hidden=false;return}grp.hidden=true;const L=tunAll().filter(it=>(it.p+' '+it.fa+' '+it.ex).toLowerCase().includes(q)).slice(0,40);res.innerHTML=L.length?L.map((it,k)=>`<button class="row" data-k="${k}" type="button" style="width:100%;margin-bottom:6px"><span style="display:grid;gap:2px;text-align:left"><b style="font-weight:400">${esc(it.p)}</b><small style="color:var(--hint);font-family:var(--fa);direction:rtl">${esc(it.fa)}</small></span></button>`).join(''):'<p class="note">Nichts gefunden.</p>';res.querySelectorAll('button').forEach(b=>b.onclick=()=>{closeSheet();openTunCard(L[+b.dataset.k],L,openTun)})};
     $('tnWeak').onclick=()=>{const W=tunWeak();if(W.length<3){toast('Noch zu wenig Fehler gesammelt – übe erst ein paar Runden.');return}closeSheet();start({src:'tun',group:'alle',items:W.slice(0,30)})};
     $('tnFav').onclick=()=>{const F=tunFav(),L=tunAll().filter(it=>F[it.p]);if(!L.length){toast('Noch nichts gemerkt – tippe in einer Verbkarte auf ☆ Merken.');return}closeSheet();openTunCard(L[0],L,openTun)};
     $('tnPf').onclick=()=>{closeSheet();start({src:'tun',group:'alle',kinds:['pf'],items:mischen(tunAll().filter(it=>tunBuild(it,'pf'))).slice(0,10)})};
     $('tnSk').onclick=()=>{closeSheet();start({src:'tun',group:'alle',kinds:['sk'],items:mischen(tunAll().filter(it=>tunBuild(it,'sk'))).slice(0,10)})};
+    $('tnIrr').onclick=()=>{closeSheet();openIrr()};
     $('tnAll').onclick=()=>{closeSheet();start({src:'tun',group:'alle'})};$('tnTree').onclick=()=>{closeSheet();openTunTree('themen')};$('tnMatch').onclick=()=>{closeSheet();start({src:'tun',group:'alle',match:true})};$('tnGram').onclick=()=>{closeSheet();start({src:'tun',group:'alle',kinds:['aux','sep']})};$('sheetBody').querySelectorAll('.tn-g').forEach(b=>b.onclick=()=>{closeSheet();openTunGroup(b.dataset.g)})})}
 const trSt=it=>{const s=tunStat(it);return s[0]>=2&&s[0]>s[1]?'good':s[0]+s[1]>0?'learn':'new'};
 const TR_COL=['#4f8cff','#2fb67c','#ff8a3d','#e0508a','#8a63e8','#14b8a6'];
@@ -9247,7 +9415,7 @@ function openTunTree(mode){mode=mode||'themen';const nodes=[],leaves=[];
     $('sheetBody').querySelectorAll('.tr-seg button').forEach(b=>b.onclick=()=>{closeSheet();openTunTree(b.dataset.m)})})}
 window.__tree={model:tunTreeModel,facets:tunFacets,count:trCount};
 $('openTun').addEventListener('click',openTun);
-window.__tun={tunBuild,TUN:()=>TUN,tunItems,tunDistract,tunFacets,tunAnat};
+window.__tun={tunBuild,IRR:()=>IRR,irrItems,TUN:()=>TUN,tunItems,tunDistract,tunFacets,tunAnat};
 
 /* ---------- Niveau-Check: Wortschatz-Einstufung (v123) ---------- */
 const LVL_BANDS=['A1/A2','B1','B2','C1/C2'],LVL_N=15,LVL_NAME={'A1/A2':'A1–A2','B1':'B1','B2':'B2','C1/C2':'C1–C2'},LVL_OK=0.6;
