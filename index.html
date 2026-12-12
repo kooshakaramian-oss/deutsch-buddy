@@ -435,6 +435,7 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .mp-pick .mp-w b{font-weight:400;font-size:18px}
 .mp-pick .mp-fa{font-family:var(--fa);color:var(--hint);font-size:15px;direction:rtl}
 .mp-pick .mp-m{font-size:13px;color:var(--hint)}
+.tn-it{cursor:pointer}.tn-s{font-size:12px;color:var(--hint)}.tn-s.g{color:var(--good)}.tn-s.b{color:var(--bad)}
 .dw{display:inline-block;border-radius:8px;padding:2px 5px;margin:1px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .dw:active{background:var(--soft)}
 .dw.fix{background:var(--good-soft);color:var(--good);cursor:default}
@@ -1010,13 +1011,14 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
   </div>
 
   <div class="acc cat" id="c-words">
-    <button class="acc-h" type="button"><span class="c-t"><b>Wörter</b><small>Sortieren&nbsp;· Artikel&nbsp;· Wortfamilien&nbsp;· Wortbildung&nbsp;· Vorsilben&nbsp;· Minimalpaare</small></span><span class="c-n">6</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="acc-h" type="button"><span class="c-t"><b>Wörter</b><small>Sortieren&nbsp;· Artikel&nbsp;· Wortfamilien&nbsp;· Wortbildung&nbsp;· Vorsilben&nbsp;· Minimalpaare&nbsp;· Alltagsverben</small></span><span class="c-n">7</span><svg class="chev"><use href="#i-chev"/></svg></button>
     <div class="acc-b" hidden><div class="tiles">
       <button class="tile" id="openSort"><span class="t-i" style="--c1:#4f8cff;--c2:#7db0ff"><svg><use href="#i-c-sort"/></svg></span><b>Sortieren</b><small id="sortVal"></small></button>
       <button class="tile" id="openArt"><span class="t-i" style="--c1:#ff8a3d;--c2:#ffb06a"><svg><use href="#i-c-art"/></svg></span><b>Artikel</b><small id="artVal"></small></button>
       <button class="tile" id="openFam"><span class="t-i" style="--c1:#14b8a6;--c2:#62dccd"><svg><use href="#i-c-fam"/></svg></span><b>Wort&shy;fa&shy;mi&shy;lien</b><small id="famVal"></small></button>
       <button class="tile" id="openWort"><span class="t-i" style="--c1:#ff6fa3;--c2:#ffa0c3"><svg><use href="#i-c-wort"/></svg></span><b>Wort&shy;bil&shy;dung</b><small id="wortVal"></small></button>
       <button class="tile" id="openPrefix"><span class="t-i" style="--c1:#f2a90f;--c2:#ffd25f"><svg><use href="#i-c-pre"/></svg></span><b>Vorsilben</b><small>Übersicht</small></button>
+      <button class="tile" id="openTun"><span class="t-i" style="--c1:#2fb67c;--c2:#7fe0b4"><svg><use href="#i-c-wort"/></svg></span><b>Alltags&shy;verben</b><small>Handlungen</small></button>
       <button class="tile" id="openMinimal"><span class="t-i" style="--c1:#e0782f;--c2:#f5b27a"><svg><use href="#i-c-fehl"/></svg></span><b>Mi&shy;ni&shy;mal&shy;paa&shy;re</b><small>Ähnliche Wörter</small></button>
     </div></div>
   </div>
@@ -7238,6 +7240,7 @@ function start(o){o=o||{src:'custom'};lastOpts=o;RQ.clear();const now=Date.now()
   else if(o.src==='prep')pool=prepItems();
   else if(o.src==='det')pool=detItems();
   else if(o.src==='lvl')pool=lvlItems();
+  else if(o.src==='tun')pool=tunItems(o.group||'alle');
   else if(o.src==='pool')pool=o.pool.slice();
   else if(o.src==='satz'||o.src==='diktat'||o.src==='fach')pool=sentPool(o.src);
   else if(o.src==='mission'){const ms=buildMission();pool=ms.map(x=>x[0]);stepModes=ms.map(x=>x[1])}
@@ -7247,10 +7250,10 @@ function start(o){o=o||{src:'custom'};lastOpts=o;RQ.clear();const now=Date.now()
   else if(o.src==='luecke')pool=mischen(KARTEN.filter(k=>vis(k)&&clozeOf(k)));
   else{const basis=filterKarten(),a=$('auswahl').value;pool=a==='faellig'?basis.filter(k=>daten.due[k.de]&&daten.due[k.de]<=now):a==='neu'?basis.filter(k=>!daten.levels[k.de]):basis.slice();
     pool.sort((x,y)=>priority(y,now)-priority(x,now)||((daten.lastSeen[x.de]||0)-(daten.lastSeen[y.de]||0)));if($('zufall').checked||a!=='alle')pool=mischen(pool)}
-  const n=$('anzahl').value==='alle'||o.src==='review'||o.src==='favs'||o.src==='mission'||o.src==='lvl'?pool.length:Math.max(1,Number($('anzahl').value)||50);
+  const n=$('anzahl').value==='alle'||o.src==='review'||o.src==='favs'||o.src==='mission'||o.src==='lvl'||o.src==='tun'?pool.length:Math.max(1,Number($('anzahl').value)||50);
   stapel=pool.slice(0,(o.src==='satz'||o.src==='diktat'||o.src==='fach')?Math.min(n,12):n);
   if(!stapel.length){toast('Keine Wörter für diese Auswahl. Ändere Filter oder Auswahl.');return}
-  runMode=(o.src==='satz'||o.src==='fach')?'satz':o.src==='diktat'?'diktat':o.src==='artikel'?'artikel':o.src==='luecke'?'luecke':o.src==='wortbildung'?'wort':o.src==='sort'?'sort':o.src==='prep'?'prep':o.src==='det'?'det':o.src==='lvl'?'lvl':'std';if(o.mode)runMode=o.mode;dir=(famMode||hardMode)?'fa-de':$('richtung').value;pos=0;combo=0;runde={ok:0,n:0};daten.stats.sessions=(daten.stats.sessions||0)+1;save();
+  runMode=(o.src==='satz'||o.src==='fach')?'satz':o.src==='diktat'?'diktat':o.src==='artikel'?'artikel':o.src==='luecke'?'luecke':o.src==='wortbildung'?'wort':o.src==='sort'?'sort':o.src==='prep'?'prep':o.src==='det'?'det':o.src==='lvl'?'lvl':o.src==='tun'?'tun':'std';if(o.mode)runMode=o.mode;dir=(famMode||hardMode)?'fa-de':$('richtung').value;pos=0;combo=0;runde={ok:0,n:0};daten.stats.sessions=(daten.stats.sessions||0)+1;save();
   const s=$('session');s.hidden=false;s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');document.body.style.overflow='hidden';
   $('cardArea').hidden=false;$('ende').hidden=true;$('endeAktionen').hidden=true;
   if(inTg&&ver('6.2'))try{tg.enableClosingConfirmation()}catch(e){}
@@ -7259,7 +7262,7 @@ function closeSession(){$('session').hidden=true;document.body.style.overflow=''
 function renderCurrent(){const y=window.scrollY;tab(currentTab,true);window.scrollTo(0,y)}
 const front=k=>dir==='fa-de'?P(k).faShort:P(k).main, back=k=>dir==='fa-de'?P(k).main:P(k).faShort;
 function setText(el,txt,html){el.classList.toggle('fa',isFa(txt));if(html)el.innerHTML=html;else el.textContent=txt;el.dir=isFa(txt)?'rtl':'ltr'}
-function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='det')return showDet();if(runMode==='lvl')return showLvl();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=(lastOpts&&lastOpts.modus)||$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
+function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='det')return showDet();if(runMode==='lvl')return showLvl();if(runMode==='tun')return showTun();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=(lastOpts&&lastOpts.modus)||$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
   $('zaehler').textContent=`${pos+1} / ${stapel.length}`;$('balken').style.width=(pos/stapel.length*100)+'%';
   const am=P(aktuell).main.match(/^(der|die|das)\s/i);$('flash').dataset.art=am?am[1].toLowerCase():'';$('flash').classList.remove('flip');const f=front(aktuell);setText($('frage'),f,dir==='de-fa'?artHTML(f):null);
   $('modusTag').textContent={quiz:'Auswahl',tippen:'Eintippen',karte:'Karteikarte'}[modusAktuell];
@@ -7290,6 +7293,7 @@ function speakSetup(revealed){const b=$('speakBtn');let say='';
   else if(runMode==='diktat'){say=SENT.get(aktuell).de}
   else if(runMode==='prep'){if(revealed&&aktuell.p)say=aktuell.p.exDe}
   else if(runMode==='lvl'){say=''}
+  else if(runMode==='tun'){if(revealed&&aktuell.t)say=aktuell.t.it.ex}
   else if(runMode==='det'){if(revealed&&aktuell.d)say=aktuell.d.good.join(' ')}
   b.dataset.say=say;b.hidden=!(TTS&&say&&voiceOK());
   const first=runMode==='std'&&dir==='de-fa'&&!revealed;if(say&&$('autoSpeak').checked&&(revealed?!(runMode==='std'&&dir==='de-fa'):first))speak(say)}
@@ -8186,7 +8190,7 @@ applyScheme();applyFs();applyFonts();applyIcons();
   onSheetClose=()=>{nodes.forEach(n=>body.appendChild(n));showValues()}})})();
 
 /* ---------- Übungen anpassen + Übersetzung sofort ---------- */
-const TILE_GROUPS=[['Wörter',['openSort','openArt','openFam','openWort','openPrefix','openMinimal']],['Sätze & Grammatik',['openLuecke','openPrep','openDet','openKonj','openKoll','openSatz','openFach']],['Hören & Lesen',['openDiktat','openHoer','openScene','openLek']],['Mehr',['openFav','openHard','openFehler','openSyn','openText','openWeak','openQuick']]];
+const TILE_GROUPS=[['Wörter',['openSort','openArt','openFam','openWort','openPrefix','openMinimal','openTun']],['Sätze & Grammatik',['openLuecke','openPrep','openDet','openKonj','openKoll','openSatz','openFach']],['Hören & Lesen',['openDiktat','openHoer','openScene','openLek']],['Mehr',['openFav','openHard','openFehler','openSyn','openText','openWeak','openQuick']]];
 function tileName(id){const t=document.getElementById(id);return t?t.querySelector('b').textContent.replace(/­/g,''):id}
 function tileSub(id){const t=document.getElementById(id);const sm=t&&t.querySelector('small');return sm?sm.textContent.trim():''}
 const BOXES=[['weekCard','Wochenziel',()=>[$('weekCard')]],['rev','Wiederholen',()=>[$('openRev').closest('.group')]],['leitner','Lernbox',()=>[$('leitnerCard')]],['wotd','Wort des Tages',()=>[$('wotd')]],['themen','Themen für heute',()=>[...document.querySelectorAll('#view-lernen h2.sec'),$('planRow').closest('.group'),$('topics')]],['gram','Grammatik-Pfad (Üben)',()=>[$('openGram').closest('.group')]],['own','Eigene Runde (Üben)',()=>[document.querySelector('#view-ueben > .acc')]]];
@@ -8479,6 +8483,194 @@ function answerDet(i){if(antwort!==null||runMode!=='det')return;const d=aktuell.
 $('frage').addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.dw[data-i]');if(s&&runMode==='det'&&antwort===null)answerDet(+s.dataset.i)});
 $('openDet').addEventListener('click',()=>start({src:'det'}));
 window.__det={items:detItems,sites:detSites,cache:()=>DET_CACHE,cur:()=>aktuell&&aktuell.d,lv:()=>aktuell&&aktuell.v,runde:()=>runde,ans:answerDet};
+
+/* ---------- Alltagsverben: Handlungen im Alltag (v124) ---------- */
+const TUN_RAW=`§Morgens & Abends|صبح تا شب
+aufstehen|بلند شدن (از خواب)|ist aufgestanden|Ich stehe um sieben Uhr auf.|ساعت هفت بلند می‌شوم.
+den Wecker stellen|ساعت زنگ‌دار را تنظیم کردن|hat den Wecker gestellt|Ich stelle den Wecker auf sechs Uhr.|ساعت زنگ‌دار را روی شش می‌گذارم.
+duschen|دوش گرفتن|hat geduscht|Ich dusche jeden Morgen.|هر صبح دوش می‌گیرم.
+sich die Zähne putzen|مسواک زدن|hat sich die Zähne geputzt|Ich putze mir nach dem Essen die Zähne.|بعد از غذا مسواک می‌زنم.
+sich anziehen|لباس پوشیدن|hat sich angezogen|Ich ziehe mich schnell an.|سریع لباس می‌پوشم.
+frühstücken|صبحانه خوردن|hat gefrühstückt|Wir frühstücken um acht Uhr.|ساعت هشت صبحانه می‌خوریم.
+das Haus verlassen|از خانه بیرون رفتن|hat das Haus verlassen|Ich verlasse das Haus um halb acht.|ساعت هفت و نیم از خانه بیرون می‌روم.
+Feierabend machen|کار روزانه را تمام کردن|hat Feierabend gemacht|Um fünf Uhr mache ich Feierabend.|ساعت پنج کارم تمام می‌شود.
+sich entspannen|استراحت و آرامش کردن|hat sich entspannt|Abends entspanne ich mich auf dem Sofa.|عصرها روی مبل استراحت می‌کنم.
+das Licht ausmachen|چراغ را خاموش کردن|hat das Licht ausgemacht|Ich mache das Licht aus.|چراغ را خاموش می‌کنم.
+ins Bett gehen|به رختخواب رفتن|ist ins Bett gegangen|Ich gehe um elf Uhr ins Bett.|ساعت یازده به رختخواب می‌روم.
+einschlafen|به خواب رفتن|ist eingeschlafen|Ich schlafe schnell ein.|زود به خواب می‌روم.
+§Küche & Essen|آشپزخانه و غذا
+kochen|پختن (آشپزی کردن)|hat gekocht|Ich koche heute Nudeln.|امروز ماکارونی می‌پزم.
+schneiden|بریدن، خرد کردن|hat geschnitten|Ich schneide die Zwiebeln.|پیازها را خرد می‌کنم.
+braten|سرخ کردن (در تابه)|hat gebraten|Ich brate das Fleisch in der Pfanne.|گوشت را در تابه سرخ می‌کنم.
+backen|پختن (در فر)|hat gebacken|Wir backen einen Kuchen.|کیک می‌پزیم.
+umrühren|هم زدن|hat umgerührt|Ich rühre die Suppe um.|سوپ را هم می‌زنم.
+aufwärmen|گرم کردن (غذا)|hat aufgewärmt|Ich wärme das Essen in der Mikrowelle auf.|غذا را در مایکروویو گرم می‌کنم.
+einfrieren|فریز کردن|hat eingefroren|Ich friere den Rest ein.|باقی‌مانده را فریز می‌کنم.
+den Tisch decken|میز را چیدن|hat den Tisch gedeckt|Ich decke den Tisch für vier Personen.|میز را برای چهار نفر می‌چینم.
+abwaschen|ظرف شستن|hat abgewaschen|Nach dem Essen wasche ich ab.|بعد از غذا ظرف‌ها را می‌شویم.
+den Geschirrspüler einräumen|ظرف‌ها را در ماشین ظرفشویی چیدن|hat den Geschirrspüler eingeräumt|Ich räume den Geschirrspüler ein.|ظرف‌ها را در ماشین ظرفشویی می‌چینم.
+den Geschirrspüler ausräumen|ظرف‌ها را از ماشین ظرفشویی درآوردن|hat den Geschirrspüler ausgeräumt|Ich räume den Geschirrspüler aus.|ظرف‌ها را از ماشین ظرفشویی در می‌آورم.
+§Haushalt & Putzen|کارهای خانه و نظافت
+aufräumen|مرتب کردن|hat aufgeräumt|Ich räume mein Zimmer auf.|اتاقم را مرتب می‌کنم.
+putzen|تمیز کردن|hat geputzt|Ich putze das Bad.|حمام را تمیز می‌کنم.
+Staub saugen|جاروبرقی کشیدن|hat Staub gesaugt|Ich sauge jeden Samstag Staub.|هر شنبه جاروبرقی می‌کشم.
+den Boden wischen|زمین را (با زمین‌شوی) تمیز کردن|hat den Boden gewischt|Ich wische den Boden in der Küche.|کف آشپزخانه را تمیز می‌کنم.
+abstauben|گردگیری کردن|hat abgestaubt|Ich staube die Regale ab.|قفسه‌ها را گردگیری می‌کنم.
+lüften|هوا دادن (پنجره را باز کردن)|hat gelüftet|Ich lüfte das Zimmer jeden Morgen.|هر صبح اتاق را هوا می‌دهم.
+das Bett machen|تخت را مرتب کردن|hat das Bett gemacht|Ich mache jeden Morgen das Bett.|هر صبح تخت را مرتب می‌کنم.
+die Blumen gießen|گل‌ها را آب دادن|hat die Blumen gegossen|Ich gieße die Blumen am Wochenende.|آخر هفته گل‌ها را آب می‌دهم.
+den Müll trennen|زباله را تفکیک کردن|hat den Müll getrennt|In Deutschland trennt man den Müll.|در آلمان زباله را تفکیک می‌کنند.
+den Müll rausbringen|زباله را بیرون بردن|hat den Müll rausgebracht|Ich bringe den Müll raus.|زباله را بیرون می‌برم.
+die Fenster putzen|پنجره‌ها را تمیز کردن|hat die Fenster geputzt|Im Frühling putze ich die Fenster.|در بهار پنجره‌ها را تمیز می‌کنم.
+§Wäsche & Kleidung|لباس‌شویی و لباس
+Wäsche waschen|لباس شستن|hat Wäsche gewaschen|Ich wasche am Sonntag Wäsche.|یکشنبه لباس می‌شویم.
+die Wäsche aufhängen|لباس‌ها را پهن کردن|hat die Wäsche aufgehängt|Ich hänge die Wäsche auf dem Balkon auf.|لباس‌ها را روی بالکن پهن می‌کنم.
+die Wäsche zusammenlegen|لباس‌ها را تا کردن|hat die Wäsche zusammengelegt|Ich lege die Wäsche zusammen.|لباس‌ها را تا می‌کنم.
+bügeln|اتو کردن|hat gebügelt|Ich bügele das Hemd.|پیراهن را اتو می‌کنم.
+einen Knopf annähen|دکمه دوختن|hat einen Knopf angenäht|Ich nähe einen Knopf an die Jacke an.|یک دکمه به کت می‌دوزم.
+sich umziehen|لباس عوض کردن|hat sich umgezogen|Ich ziehe mich nach der Arbeit um.|بعد از کار لباسم را عوض می‌کنم.
+die Schuhe ausziehen|کفش‌ها را درآوردن|hat die Schuhe ausgezogen|Bitte zieh die Schuhe aus.|لطفاً کفش‌هایت را دربیاور.
+§Einkaufen & Bezahlen|خرید و پرداخت
+einkaufen|خرید کردن|hat eingekauft|Ich kaufe im Supermarkt ein.|از سوپرمارکت خرید می‌کنم.
+bezahlen|پرداخت کردن|hat bezahlt|Ich bezahle mit Karte.|با کارت پرداخت می‌کنم.
+bar bezahlen|نقدی پرداخت کردن|hat bar bezahlt|Kann ich bar bezahlen?|می‌توانم نقدی پرداخت کنم؟
+nach dem Preis fragen|قیمت را پرسیدن|hat nach dem Preis gefragt|Ich frage nach dem Preis.|قیمت را می‌پرسم.
+anprobieren|پرو کردن (لباس)|hat anprobiert|Darf ich die Jacke anprobieren?|می‌توانم این کت را پرو کنم؟
+umtauschen|عوض کردن (جنس خریداری‌شده)|hat umgetauscht|Ich möchte die Hose umtauschen.|می‌خواهم این شلوار را عوض کنم.
+zurückgeben|پس دادن|hat zurückgegeben|Ich gebe das Buch zurück.|کتاب را پس می‌دهم.
+reklamieren|شکایت کردن (از کالای معیوب)|hat reklamiert|Ich reklamiere das defekte Gerät.|از دستگاه معیوب شکایت می‌کنم.
+bestellen|سفارش دادن|hat bestellt|Ich bestelle das Buch online.|کتاب را آنلاین سفارش می‌دهم.
+ein Paket abholen|بسته را تحویل گرفتن|hat ein Paket abgeholt|Ich hole ein Paket bei der Post ab.|بسته‌ای را از پست تحویل می‌گیرم.
+Preise vergleichen|قیمت‌ها را مقایسه کردن|hat Preise verglichen|Ich vergleiche die Preise im Internet.|قیمت‌ها را در اینترنت مقایسه می‌کنم.
+§Unterwegs & Verkehr|رفت‌وآمد
+einsteigen|سوار شدن|ist eingestiegen|Ich steige in den Bus ein.|سوار اتوبوس می‌شوم.
+aussteigen|پیاده شدن|ist ausgestiegen|Ich steige am Bahnhof aus.|در ایستگاه قطار پیاده می‌شوم.
+umsteigen|عوض کردن خط/وسیله|ist umgestiegen|Ich muss in Köln umsteigen.|باید در کلن قطار (خط) را عوض کنم.
+ein Ticket kaufen|بلیت خریدن|hat ein Ticket gekauft|Ich kaufe ein Ticket am Automaten.|بلیت را از دستگاه می‌خرم.
+abfahren|حرکت کردن (قطار/اتوبوس)|ist abgefahren|Der Zug fährt um 8:15 Uhr ab.|قطار ساعت ۸:۱۵ حرکت می‌کند.
+ankommen|رسیدن|ist angekommen|Wir kommen um zehn Uhr an.|ساعت ده می‌رسیم.
+abbiegen|پیچیدن (به چپ یا راست)|ist abgebogen|Sie biegen an der Ampel links ab.|سر چراغ قرمز به چپ می‌پیچید.
+nach dem Weg fragen|راه را پرسیدن|hat nach dem Weg gefragt|Ich frage nach dem Weg.|راه را می‌پرسم.
+parken|پارک کردن|hat geparkt|Ich parke vor dem Haus.|جلوی خانه پارک می‌کنم.
+tanken|بنزین زدن|hat getankt|Ich tanke an der Tankstelle.|در پمپ بنزین بنزین می‌زنم.
+zu Fuß gehen|پیاده رفتن|ist zu Fuß gegangen|Ich gehe zu Fuß zur Uni.|پیاده به دانشگاه می‌روم.
+§Handy, Internet & Technik|موبایل، اینترنت و فناوری
+anrufen|تماس گرفتن|hat angerufen|Ich rufe meine Mutter an.|به مادرم زنگ می‌زنم.
+zurückrufen|پس‌زنگ زدن (دوباره تماس گرفتن)|hat zurückgerufen|Ich rufe Sie später zurück.|بعداً به شما زنگ می‌زنم.
+eine Nachricht schreiben|پیام نوشتن|hat eine Nachricht geschrieben|Ich schreibe dir eine Nachricht.|برایت پیام می‌نویسم.
+das Handy aufladen|گوشی را شارژ کردن|hat das Handy aufgeladen|Ich lade das Handy über Nacht auf.|شب گوشی را شارژ می‌کنم.
+herunterladen|دانلود کردن|hat heruntergeladen|Ich lade die App herunter.|برنامه را دانلود می‌کنم.
+hochladen|آپلود کردن|hat hochgeladen|Ich lade das Dokument hoch.|سند را آپلود می‌کنم.
+sich einloggen|وارد حساب کاربری شدن|hat sich eingeloggt|Ich logge mich ein.|وارد حساب می‌شوم.
+sich registrieren|ثبت‌نام کردن (ساخت حساب)|hat sich registriert|Ich registriere mich auf der Website.|در وب‌سایت ثبت‌نام می‌کنم.
+das Passwort ändern|رمز عبور را تغییر دادن|hat das Passwort geändert|Ich ändere mein Passwort.|رمز عبورم را تغییر می‌دهم.
+eine E-Mail schicken|ایمیل فرستادن|hat eine E-Mail geschickt|Ich schicke dir eine E-Mail.|برایت ایمیل می‌فرستم.
+ausdrucken|پرینت گرفتن|hat ausgedruckt|Ich drucke das Formular aus.|فرم را پرینت می‌گیرم.
+speichern|ذخیره کردن|hat gespeichert|Ich speichere die Datei.|فایل را ذخیره می‌کنم.
+aktualisieren|به‌روزرسانی کردن|hat aktualisiert|Ich aktualisiere die App.|برنامه را به‌روزرسانی می‌کنم.
+§Behörden, Post & Verträge|ادارات، پست و قرارداد
+einen Termin vereinbaren|وقت (ملاقات) گرفتن|hat einen Termin vereinbart|Ich vereinbare einen Termin beim Amt.|در اداره وقت می‌گیرم.
+einen Antrag stellen|درخواست رسمی دادن|hat einen Antrag gestellt|Ich stelle einen Antrag auf Wohngeld.|برای کمک‌هزینهٔ مسکن درخواست می‌دهم.
+ein Formular ausfüllen|فرم پر کردن|hat ein Formular ausgefüllt|Ich fülle das Formular aus.|فرم را پر می‌کنم.
+unterschreiben|امضا کردن|hat unterschrieben|Ich unterschreibe den Vertrag.|قرارداد را امضا می‌کنم.
+sich anmelden|ثبت‌نام کردن، ثبت اقامت کردن (در اداره)|hat sich angemeldet|Ich melde mich beim Einwohnermeldeamt an.|اقامتم را در اداره ثبت می‌کنم.
+sich abmelden|لغو ثبت کردن (اقامت/عضویت)|hat sich abgemeldet|Ich melde mich vom Kurs ab.|از دوره انصراف می‌دهم.
+Unterlagen einreichen|مدارک را تحویل دادن|hat Unterlagen eingereicht|Ich reiche die Unterlagen ein.|مدارک را تحویل می‌دهم.
+eine Kopie machen|کپی گرفتن|hat eine Kopie gemacht|Ich mache eine Kopie vom Pass.|از پاسپورت کپی می‌گیرم.
+verlängern|تمدید کردن|hat verlängert|Ich verlängere meinen Vertrag.|قراردادم را تمدید می‌کنم.
+kündigen|فسخ کردن (قرارداد)|hat gekündigt|Ich kündige das Abo.|اشتراک را لغو می‌کنم.
+überweisen|حواله کردن (پول)|hat überwiesen|Ich überweise das Geld heute.|پول را امروز حواله می‌کنم.
+einen Brief abschicken|نامه فرستادن|hat einen Brief abgeschickt|Ich schicke den Brief heute ab.|نامه را امروز می‌فرستم.
+die Rechnung bezahlen|صورتحساب را پرداخت کردن|hat die Rechnung bezahlt|Ich bezahle die Rechnung online.|صورتحساب را آنلاین پرداخت می‌کنم.
+§Arzt & Gesundheit|پزشک و سلامتی
+einen Arzttermin ausmachen|وقت دکتر گرفتن|hat einen Arzttermin ausgemacht|Ich mache einen Arzttermin aus.|وقت دکتر می‌گیرم.
+zum Arzt gehen|پیش دکتر رفتن|ist zum Arzt gegangen|Ich gehe morgen zum Arzt.|فردا پیش دکتر می‌روم.
+sich krankmelden|اعلام بیماری کردن (به محل کار)|hat sich krankgemeldet|Ich melde mich heute krank.|امروز بیماری‌ام را اطلاع می‌دهم.
+Symptome beschreiben|علائم را توضیح دادن|hat Symptome beschrieben|Ich beschreibe dem Arzt meine Symptome.|علائمم را برای دکتر توضیح می‌دهم.
+ein Rezept bekommen|نسخه گرفتن|hat ein Rezept bekommen|Ich bekomme ein Rezept vom Arzt.|از دکتر نسخه می‌گیرم.
+ein Medikament einnehmen|دارو خوردن|hat ein Medikament eingenommen|Ich nehme das Medikament dreimal täglich ein.|دارو را روزی سه بار می‌خورم.
+Tabletten nehmen|قرص خوردن|hat Tabletten genommen|Ich nehme abends eine Tablette.|شب‌ها یک قرص می‌خورم.
+Fieber messen|تب را اندازه گرفتن|hat Fieber gemessen|Ich messe Fieber.|تبم را اندازه می‌گیرم.
+sich ausruhen|استراحت کردن|hat sich ausgeruht|Ich ruhe mich am Wochenende aus.|آخر هفته استراحت می‌کنم.
+sich erholen|حال آمدن، بهبود یافتن|hat sich erholt|Ich erhole mich im Urlaub.|در تعطیلات حالم جا می‌آید.
+sich impfen lassen|واکسن زدن|hat sich impfen lassen|Ich lasse mich gegen Grippe impfen.|واکسن آنفلوانزا می‌زنم.
+§Arbeit & Uni|کار و دانشگاه
+anfangen|شروع کردن|hat angefangen|Die Vorlesung fängt um neun Uhr an.|کلاس ساعت نه شروع می‌شود.
+eine Pause machen|استراحت (وقفه) کردن|hat eine Pause gemacht|Wir machen eine kurze Pause.|یک استراحت کوتاه می‌کنیم.
+an einer Besprechung teilnehmen|در جلسه شرکت کردن|hat an einer Besprechung teilgenommen|Ich nehme an der Besprechung teil.|در جلسه شرکت می‌کنم.
+einen Termin verschieben|وقت را جابه‌جا کردن|hat einen Termin verschoben|Können wir den Termin verschieben?|می‌توانیم وقت را جابه‌جا کنیم؟
+einen Termin absagen|وقت را لغو کردن|hat einen Termin abgesagt|Ich muss den Termin leider absagen.|متأسفانه باید وقت را لغو کنم.
+sich bewerben|درخواست کار دادن (اپلای کردن)|hat sich beworben|Ich bewerbe mich um eine Stelle.|برای یک شغل درخواست می‌دهم.
+einen Lebenslauf schreiben|رزومه نوشتن|hat einen Lebenslauf geschrieben|Ich schreibe meinen Lebenslauf.|رزومه‌ام را می‌نویسم.
+sich vorstellen|خود را معرفی کردن|hat sich vorgestellt|Ich stelle mich kurz vor.|خودم را کوتاه معرفی می‌کنم.
+erledigen|انجام دادن (کار)|hat erledigt|Ich erledige zuerst die E-Mails.|اول به ایمیل‌ها رسیدگی می‌کنم.
+abgeben|تحویل دادن|hat abgegeben|Ich gebe die Hausarbeit morgen ab.|تکلیف را فردا تحویل می‌دهم.
+vorbereiten|آماده کردن|hat vorbereitet|Ich bereite die Präsentation vor.|ارائه را آماده می‌کنم.
+sich zur Prüfung anmelden|برای امتحان ثبت‌نام کردن|hat sich zur Prüfung angemeldet|Ich melde mich zur Prüfung an.|برای امتحان ثبت‌نام می‌کنم.
+notieren|یادداشت کردن|hat notiert|Ich notiere die Hausaufgaben.|تکلیف را یادداشت می‌کنم.
+wiederholen|تکرار کردن، مرور کردن|hat wiederholt|Ich wiederhole die Vokabeln.|واژه‌ها را مرور می‌کنم.
+§Wohnung & Reparieren|خانه و تعمیرات
+umziehen|اسباب‌کشی کردن|ist umgezogen|Wir ziehen nächsten Monat um.|ماه بعد اسباب‌کشی می‌کنیم.
+einziehen|به خانهٔ جدید آمدن (وارد شدن)|ist eingezogen|Wir ziehen am Ersten ein.|اول ماه وارد خانه می‌شویم.
+ausziehen|از خانه رفتن (تخلیه کردن)|ist ausgezogen|Ich ziehe Ende des Monats aus.|آخر ماه از خانه می‌روم.
+Kartons packen|کارتن بستن|hat Kartons gepackt|Ich packe die Kartons.|کارتن‌ها را می‌بندم.
+auspacken|باز کردن (بسته یا کارتن)|hat ausgepackt|Ich packe die Kartons aus.|کارتن‌ها را باز می‌کنم.
+aufbauen|سرهم کردن، برپا کردن|hat aufgebaut|Ich baue das Regal auf.|قفسه را سرهم می‌کنم.
+bohren|سوراخ کردن (با دریل)|hat gebohrt|Ich bohre ein Loch in die Wand.|در دیوار سوراخ می‌کنم.
+aufhängen|آویزان کردن|hat aufgehängt|Ich hänge das Bild auf.|عکس را آویزان می‌کنم.
+reparieren|تعمیر کردن|hat repariert|Ich repariere den Wasserhahn.|شیر آب را تعمیر می‌کنم.
+einen Handwerker rufen|تعمیرکار خبر کردن|hat einen Handwerker gerufen|Ich rufe einen Handwerker.|تعمیرکار خبر می‌کنم.
+den Zählerstand ablesen|عدد کنتور را خواندن|hat den Zählerstand abgelesen|Ich lese den Zählerstand ab.|عدد کنتور را می‌خوانم.
+die Miete überweisen|اجاره را واریز کردن|hat die Miete überwiesen|Ich überweise die Miete am Ersten.|اول ماه اجاره را واریز می‌کنم.
+§Treffen & Kommunizieren|دیدار و ارتباط
+sich verabreden|قرار گذاشتن|hat sich verabredet|Wir verabreden uns für Samstag.|برای شنبه قرار می‌گذاریم.
+einladen|دعوت کردن|hat eingeladen|Ich lade dich zum Essen ein.|تو را به غذا دعوت می‌کنم.
+zusagen|قبول کردن (دعوت)|hat zugesagt|Ich sage für die Party zu.|دعوت مهمانی را قبول می‌کنم.
+absagen|رد کردن، لغو کردن|hat abgesagt|Leider muss ich absagen.|متأسفانه باید قرار را لغو کنم.
+besuchen|دیدار رفتن|hat besucht|Ich besuche meine Freunde.|به دیدار دوستانم می‌روم.
+vorbeikommen|سر زدن|ist vorbeigekommen|Komm doch morgen vorbei!|فردا بیا یک سر بزن!
+mitbringen|همراه آوردن|hat mitgebracht|Ich bringe Kuchen mit.|کیک می‌آورم.
+sich entschuldigen|عذرخواهی کردن|hat sich entschuldigt|Ich entschuldige mich für die Verspätung.|بابت تأخیر عذرخواهی می‌کنم.
+sich bedanken|تشکر کردن|hat sich bedankt|Ich bedanke mich für die Hilfe.|بابت کمک تشکر می‌کنم.
+gratulieren|تبریک گفتن|hat gratuliert|Ich gratuliere dir zum Geburtstag.|تولدت را تبریک می‌گویم.
+um Hilfe bitten|کمک خواستن|hat um Hilfe gebeten|Ich bitte meinen Nachbarn um Hilfe.|از همسایه‌ام کمک می‌خواهم.
+erklären|توضیح دادن|hat erklärt|Können Sie das bitte erklären?|می‌توانید لطفاً این را توضیح دهید؟
+nachfragen|دوباره پرسیدن، بیشتر پرسیدن|hat nachgefragt|Ich frage noch einmal nach.|یک بار دیگر می‌پرسم.
+sich beschweren|شکایت کردن|hat sich beschwert|Ich beschwere mich über den Lärm.|از سروصدا شکایت می‌کنم.`;
+const TUN=(()=>{const G=[];TUN_RAW.split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]==='§'){const [t,f]=l.slice(1).split('|');G.push({id:'g'+G.length,title:t,fa:f,items:[]});return}
+  const [p,fa,perf,ex,exFa]=l.split('|');G[G.length-1].items.push({p,fa,perf,ex,exFa})});return G})();
+const tunAll=()=>TUN.flatMap(g=>g.items.map(it=>Object.assign({g},it)));
+const tunStat=it=>daten.tun&&daten.tun[it.p]||[0,0];
+function tunItems(gid,type){let list=gid==='alle'?mischen(tunAll()).slice(0,30):(TUN.find(g=>g.id===gid)||TUN[0]).items.map(it=>Object.assign({g:TUN.find(g=>g.id===gid)},it));const out=[];
+  list.forEach(it=>{if(gid==='alle')out.push(tunQ(it,Math.random()<.5?'fa':'perf'));else{out.push(tunQ(it,'fa'));out.push(tunQ(it,'perf'))}});return mischen(out)}
+function tunQ(it,t){return {virt:true,de:'tun:'+it.p+':'+t,fa:it.fa,wortart:'Verb',topic:'Alltagsverben',level:'A2',t:{it,type:t}}}
+function tunDistract(it,type){const all=tunAll().filter(x=>x.p!==it.p);const key=type==='fa'?'p':'perf',own=it[key];
+  const sc=x=>{let s=Math.random();if(x.g===it.g)s+=3;if(type==='perf'){if(x.perf.split(' ')[0]===it.perf.split(' ')[0])s+=2;if(/ sich /.test(' '+x.perf+' ')===/ sich /.test(' '+it.perf+' '))s+=1}return s};
+  const seen=new Set([own]),out=[];all.sort((a,b)=>sc(b)-sc(a)).forEach(x=>{if(out.length<3&&!seen.has(x[key])){seen.add(x[key]);out.push(x[key])}});return out}
+function showTun(){frameTop();const {it,type}=aktuell.t;$('modusTag').textContent='Alltagsverben';const q=$('frage');
+  if(type==='fa'){q.classList.remove('sent');q.classList.add('fa');q.dir='rtl';q.textContent=it.fa;$('hinweis').hidden=false;$('hinweis').innerHTML='Wie sagt man das auf Deutsch?'}
+  else{q.classList.remove('fa','sent');q.dir='ltr';q.textContent=it.p;$('hinweis').hidden=false;$('hinweis').innerHTML='Perfekt: Ich … '+'<div class="hint-fa">'+esc(it.fa)+'</div>'}
+  const right=type==='fa'?it.p:it.perf,opts=mischen([right,...tunDistract(it,type)]);
+  const box=$('optionen');box.innerHTML='';box.hidden=false;
+  opts.forEach(t=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span>${esc(t)}</span>`;b.dataset.right=t===right?'1':'0';b.addEventListener('click',()=>answerTun(b));box.append(b)});speakSetup(false)}
+function answerTun(btn){if(antwort!==null||runMode!=='tun')return;const {it,type}=aktuell.t,ok=btn.dataset.right==='1',now=Date.now();antwort=ok;
+  $('optionen').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.right==='1'){x.classList.add('ok');x.insertAdjacentHTML('beforeend','<svg><use href="#i-ok"/></svg>')}else if(x===btn){x.classList.add('no');x.insertAdjacentHTML('beforeend','<svg><use href="#i-no"/></svg>')}else x.classList.add('dim')});
+  runde.n++;daten.stats.seen=(daten.stats.seen||0)+1;if(ok){runde.ok++;combo++;daten.stats.correct=(daten.stats.correct||0)+1;haptic.ok()}else{combo=0;daten.stats.wrong=(daten.stats.wrong||0)+1;haptic.no()}
+  daten.tun=daten.tun||{};const x=daten.tun[it.p]||[0,0];x[ok?0:1]++;daten.tun[it.p]=x;pushHist({ts:now,day:dayKey(now),kind:'answer',de:aktuell.de,fa:it.fa,ok,direction:'tun'});save();
+  const r=$('ergebnis');r.className='result '+(ok?'ok':'no');r.innerHTML=ok?'<svg><use href="#i-ok"/></svg>Richtig'+(combo>=3?` <span class="combo">· ${combo} in Folge</span>`:''):'<svg><use href="#i-no"/></svg>Leider falsch – richtig ist <b>'+esc(type==='fa'?it.p:it.perf)+'</b>';r.hidden=false;
+  $('hinweis').hidden=true;
+  $('infoBox').innerHTML=`<div class="info-block"><div class="info-label">${type==='fa'?'Verb':'Phrase'}</div><div><b style="font-weight:400">${esc(it.p)}</b> · <span style="color:var(--hint)">${esc(it.perf)}</span></div>${type==='fa'?'':`<div class="info-fa" style="margin-top:4px">${esc(it.fa)}</div>`}</div><div class="info-block"><div class="info-label">Beispiel</div><div>${esc(it.ex)}</div><div class="info-fa" style="margin-top:4px">${esc(it.exFa)}</div></div>`;$('infoBox').hidden=false;
+  $('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
+function tunListHtml(g){return g.items.map(it=>{const s=tunStat(it),st=s[0]+s[1]?`<span class="tn-s ${s[0]>=s[1]?'g':'b'}">${s[0]}✓ ${s[1]}✗</span>`:'';return `<div class="fx tn-it" data-say="${esc(it.ex)}"><div class="fx-top"><b style="font-weight:400">${esc(it.p)}</b><span class="mp-fa" style="font-family:var(--fa);direction:rtl;color:var(--hint)">${esc(it.fa)}</span></div><div class="mp-m">${esc(it.perf)}</div><div>${esc(it.ex)}</div><div class="info-fa" style="margin:0">${esc(it.exFa)}</div>${st}</div>`}).join('')}
+function openTunGroup(gid){const g=TUN.find(x=>x.id===gid);
+  openSheet(`${sheetHead(esc(g.title))}<p class="note" style="margin:0 4px 8px">${g.items.length} Handlungen · Tippe auf eine Karte, um den Beispielsatz zu hören.</p><button class="btn" id="tnGo" type="button" style="width:100%;margin-bottom:8px">Diese Gruppe üben (${g.items.length*2} Fragen)</button>${tunListHtml(g)}<button class="btn plain" id="tnBack" type="button" style="width:100%;margin-top:6px">‹ Alle Gruppen</button>`,()=>{wireClose();
+    $('tnGo').onclick=()=>{closeSheet();start({src:'tun',group:gid})};$('tnBack').onclick=()=>{closeSheet();openTun()};
+    $('sheetBody').querySelectorAll('.tn-it').forEach(el=>el.addEventListener('click',()=>{speak(el.dataset.say);haptic.soft()}))})}
+function openTun(){const n=tunAll().length;
+  openSheet(`${sheetHead('Alltagsverben')}<p class="note" style="margin:0 4px 8px">${n} Handlungen, die man im Alltag ständig braucht – als feste Wendung mit Perfekt und Beispielsatz. Wähle eine Situation.</p><button class="btn" id="tnAll" type="button" style="width:100%;margin-bottom:8px">Gemischt üben (30 Fragen)</button>`+TUN.map(g=>{const d=g.items.reduce((a,it)=>{const s=tunStat(it);return [a[0]+s[0],a[1]+s[1]]},[0,0]),pc=d[0]+d[1]?Math.round(d[0]/(d[0]+d[1])*100):null;
+    return `<button class="row tn-g" data-g="${g.id}" type="button" style="width:100%;margin-bottom:8px"><span style="display:grid;gap:2px;text-align:left"><b style="font-weight:400">${esc(g.title)}</b><small style="color:var(--hint);font-family:var(--fa);direction:rtl">${esc(g.fa)}</small></span><span class="val">${g.items.length}${pc==null?'':' · '+pc+'%'}</span><svg class="chev"><use href="#i-chev"/></svg></button>`}).join(''),()=>{wireClose();
+    $('tnAll').onclick=()=>{closeSheet();start({src:'tun',group:'alle'})};$('sheetBody').querySelectorAll('.tn-g').forEach(b=>b.onclick=()=>{closeSheet();openTunGroup(b.dataset.g)})})}
+$('openTun').addEventListener('click',openTun);
 
 /* ---------- Niveau-Check: Wortschatz-Einstufung (v123) ---------- */
 const LVL_BANDS=['A1/A2','B1','B2','C1/C2'],LVL_N=15,LVL_NAME={'A1/A2':'A1–A2','B1':'B1','B2':'B2','C1/C2':'C1–C2'},LVL_OK=0.6;
