@@ -799,6 +799,11 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 .g-ms{background:var(--soft);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.5;font-weight:300}
 .g-ms>span:first-child{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
 .g-ms.big{font-size:19px;line-height:1.4;padding:16px}
+.r-v,.r-a,.r-d,.r-e,.r-s{border-radius:5px;padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.r-s{background:rgba(128,128,140,.18)}.r-v{background:rgba(217,138,0,.20)}.r-a{background:rgba(139,124,246,.20)}.r-d{background:rgba(29,158,150,.20)}.r-e{background:rgba(232,116,84,.18)}
+html[data-roles="off"] .r-v,html[data-roles="off"] .r-a,html[data-roles="off"] .r-d,html[data-roles="off"] .r-e,html[data-roles="off"] .r-s{background:none;padding:0}
+.rl-i{border:0;background:var(--soft,rgba(128,128,128,.14));color:var(--hint);font-size:11px;padding:2px 8px;border-radius:99px;margin-left:6px;cursor:pointer;vertical-align:middle}
+.rl-lg{display:flex;flex-wrap:wrap;gap:8px;padding:6px 4px}.rl-lg span{padding:3px 10px;border-radius:7px;font-size:15px}.r-ex{padding:8px 4px 12px;font-size:17px;line-height:1.9}
 .c-der{color:var(--der)}.c-die{color:var(--die)}.c-das{color:var(--das)}
 .g-flip div{cursor:pointer;position:relative}
 .g-flip div b{padding-right:36px}.g-flip div .spk{position:absolute;right:0;top:8px}
@@ -7457,7 +7462,7 @@ function answerArt(btn){if(antwort!==null)return;const k=aktuell,main=P(k).main,
   const pp=P(k),ex=exampleFor(k);let html='';
   if(pp.plural)html+=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`;
   {const rg=artikelRegel(main,k.verbOf);if(rg)html+=`<div class="info-block"><div class="info-label">Artikel-Regel</div><div class="info-de">${esc(rg)}</div></div>`}
-  if(ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div></div>`;
+  if(ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${rlBtn()}${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div></div>`;
   html+=noteBlock(k);html+=ex2Block(k);html+=wkBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;$('reveal').hidden=false;$('weiter').hidden=false;speakSetup(true)}
 $('artikelBox').addEventListener('click',e=>{const b=e.target.closest('.art-btn');if(b)answerArt(b)});
 function showLuecke(){frameTop();const c=clozeOf(aktuell);$('modusTag').textContent='Lückentext';$('frage').textContent=c.pre+'_____'+c.post;$('frage').classList.add('sent');
@@ -7523,7 +7528,7 @@ function reveal(state){const k=aktuell,pp=P(k),deShown=runMode==='luecke'||runMo
   html+=famInfo(k);
   if(runMode==='wort'){const rg=artikelRegel(pp.main,k.verbOf);html+=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(pp.faShort)}</div></div>`+(rg?`<div class="info-block"><div class="info-label">Artikel-Regel</div><div class="info-de">${esc(rg)}</div></div>`:'')}
   if(runMode==='luecke'){html+=`<div class="info-block"><div class="info-label">Bedeutung</div><div class="info-fa" style="margin-top:0">${esc(pp.faShort)}</div></div>`;if(ex&&ex.fa)html+=`<div class="info-block"><div class="info-label">Satz</div><button class="reveal-link" type="button" style="margin:0" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button></div>`}
-  else if(runMode!=='satz'&&ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
+  else if(runMode!=='satz'&&ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${rlBtn()}${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
   html+=noteBlock(k);html+=ex2Block(k);html+=wkBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;
   $('infoBox').querySelectorAll('.reveal-link').forEach(rl=>rl.addEventListener('click',()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)}));
   $('reveal').hidden=false;$('tippenBox').hidden=true;$('pruefen').hidden=true;$('antwortZeigen').hidden=true;$('bewertung').hidden=runMode!=='std';$('weiter').hidden=runMode==='std';if(runMode==='std')updateRateLabels(k);speakSetup(true);
@@ -7680,8 +7685,93 @@ function favReadSheet(sel){const items=favItems(sel).sort((a,b)=>P(a).main.local
 
 $('openFavHub').addEventListener('click',()=>{haptic.tap();openFavHub('alle')});
 /* antippbare Wörter in Beispielsätzen */
-const WRE=/[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
-function tapW(s){s=String(s||'');let o='',i=0,m;WRE.lastIndex=0;while((m=WRE.exec(s))){o+=esc(s.slice(i,m.index))+(m[0].length>1?`<span class="tw" role="button" tabindex="0" data-tw="${esc(m[0])}">${esc(m[0])}</span>`:esc(m[0]));i=m.index+m[0].length}return o+esc(s.slice(i))}
+const WRE=/[A-Za-zÄÖÜäöüßéèêàâçñ]+(?:-[A-Za-zÄÖÜäöüßéèêàâçñ]+)*/g;
+function tapW(s){s=String(s||'');let o='',i=0,m,k=0;const R=RL.tag(s);WRE.lastIndex=0;while((m=WRE.exec(s))){const rc=R[k++];o+=esc(s.slice(i,m.index))+(m[0].length>1?`<span class="tw${rc?' r-'+rc:''}" role="button" tabindex="0" data-tw="${esc(m[0])}">${esc(m[0])}</span>`:esc(m[0]));i=m.index+m[0].length}return o+esc(s.slice(i))}
+/* ---------- Satzrollen: Farben für Subjekt, Verb, Akkusativ, Dativ, Angaben ---------- */
+const RL=(()=>{
+  let ready=false;const V=new Set(),NG=new Map();
+  const STOP=new Set('der die das den dem des ein eine einen einem einer und oder aber nicht mit für von bei aus nach seit wie was wer wo wann warum wenn dass ob weil als am im um zu zur zum an auf in ich du er sie es wir ihr man mich dich mir dir ihm ihn uns euch ihnen mein meine meinen meinem dein deine deinen deinem kein keine keinen keinem hier da dort nur noch schon auch sehr gern gerne viel mehr so ja nein bitte danke hallo gut seine seinen seinem sein ihre ihren ihrem eure euren eurem unser unsere unseren unserem dies diese diesen diesem jede jeden jedem welche welchen sich dann denn doch mal ganz oft nie immer dabei dafür davon dazu damit darauf daran darin einige eben gegen rate nähe gleiche dar her hin bestimmt'.split(' '));
+  const AUX='bin bist ist sind seid war warst waren wart habe hast hat haben habt hatte hattest hatten hattet werde wirst wird werden werdet wurde wurdest wurden wurdet kann kannst können könnt konnte konnten könnte könnten muss musst müssen müsst musste mussten will willst wollen wollt wollte wollten soll sollst sollen sollt sollte sollten darf darfst dürfen dürft durfte durften mag magst mögen mögt mochte mochten möchte möchtest möchten möchtet gewesen gehabt geworden gekonnt gemusst gewollt gesollt gedurft'.split(' ');
+  const SEIN=new Set('bin bist ist sind seid war warst waren wart werde wirst wird werden werdet wurde wurden bleibe bleibst bleibt bleiben blieb heiße heißt heißen hieß'.split(' '));
+  const PREF='zusammen zurück heraus hinaus herein hinein vorbei weiter wieder statt nieder fest fort los mit nach vor weg zu ab an auf aus bei dar ein her hin um teil fern raus rein'.split(' ');
+  const INSEP=/^(be|ver|er|ent|zer|ge|miss|emp)/;
+  const ADV=new Set('heute morgen gestern jetzt später früh spät oft immer nie manchmal selten bald dann danach vorher schon noch gerade bereits endlich plötzlich täglich montags dienstags mittwochs donnerstags freitags samstags sonntags abends morgens nachts mittags nachmittags vormittags hier dort da drüben draußen drinnen oben unten links rechts geradeaus überall nirgends zuhause drinnen gern gerne leider vielleicht wirklich zusammen allein genau fast ziemlich besonders kaum nicht sehr ziemlich total dort hierher dorthin heim weg zurück bestimmt natürlich eigentlich übrigens meistens normalerweise zuerst zuletzt wieder wieso'.split(' '));
+  const ZEIT=new Set('Tag Morgen Abend Woche Monat Jahr Nacht Mittag Wochenende Sonntag Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sommer Winter Frühling Herbst Stunde Minute Mal'.split(' '));
+  const ZEITDET=new Set('jeden jede jedes nächste nächsten nächstes letzte letzten letztes diese diesen dieses ganze ganzen'.split(' '));
+  const PREPS=new Set('in im am beim zum zur nach vor seit bei um bis zwischen mit aus ins neben hinter unter'.split(' '));
+  const PRON=new Set('mir dir ihm ihr ihnen uns euch mich dich ihn sie es'.split(' '));
+  const CONJ=new Set('und oder aber dass ob weil wenn als wie denn sondern obwohl damit während bevor nachdem'.split(' '));
+  const DAT=new Set('dem einem keinem meinem deinem seinem ihrem unserem eurem diesem jedem welchem manchem'.split(' '));
+  const AKK=new Set('einen keinen meinen deinen seinen ihren unseren euren diesen welchen manchen'.split(' '));
+  const NOMDET=new Set('ein eine das die mein meine dein deine sein seine unser unsere euer eure kein keine ihre dieses diese dieser'.split(' '));
+  function addInf(w,part){
+    if(!/^[a-zäöüß]{3,}n$/.test(w))return;V.add(w);
+    const st=w.replace(/e?n$/,'');if(st.length<2)return;
+    ['e','st','t','en','et','est','te','test','ten','tet'].forEach(s=>V.add(st+s));
+    const ge=INSEP.test(w)&&!part?'':'ge';V.add(ge+st+'t');V.add(ge+st+'et');
+    const p=PREF.find(x=>w.startsWith(x)&&w.length>x.length+3);
+    if(p&&!part){const b=w.slice(p.length);addInf(b,true);const bs=b.replace(/e?n$/,'');V.add(p+'ge'+bs+'t');V.add(p+'ge'+bs+'et');V.add(p+'zu'+b)}
+  }
+  function build(){ready=true;AUX.forEach(w=>V.add(w));
+    try{KARTEN.forEach(k=>{const g=String(k.de||'');
+      if(k.wortart==='Nomen'){const m=g.match(/^(der|die|das)\s+([A-Za-zÄÖÜäöüß-]+)/);if(m)NG.set(m[2].toLowerCase(),m[1]);return}
+      if(k.wortart!=='Verb')return;
+      const w=g.replace(/^sich\s+/,'').split(/[\s,+(]/)[0].toLowerCase();addInf(w);
+      if(k.p2){const t=String(k.p2).trim().split(/\s+/).pop().toLowerCase();if(/^[a-zäöüß]{3,}$/.test(t))V.add(t)}
+      if(k.pr){const t=String(k.pr).trim().split(/\s+/)[0].toLowerCase();if(/^[a-zäöüß]{3,}$/.test(t)&&t!=='hat'&&t!=='ist')V.add(t)}})}catch(e){}
+    try{IRR.forEach(g=>g.v.forEach(v=>{const add=x=>String(x||'').toLowerCase().split(/[\s,\/()]+/).forEach(t=>{if(/^[a-zäöüß]{3,}$/.test(t)&&!/^(er|sie|es|hat|ist|sich)$/.test(t))V.add(t)});
+      addInf(String(v.inf||'').toLowerCase().replace(/^sich\s+/,''));add(v.pr);add(v.pp);add(v.er);
+      String(v.er||'').toLowerCase().split(/[\s,\/]+/).forEach(t=>{if(/^[a-zäöüß]{3,}t$/.test(t)){V.add(t.replace(/t$/,'st'));V.add(t.replace(/t$/,'est'))}})}))}catch(e){}
+    STOP.forEach(w=>{if(!AUX.includes(w))V.delete(w)});['seit','sei','seid'].forEach(w=>V.delete(w))}
+  function tag(s){
+    s=String(s||'');if(!s||/[؀-ۿ]/.test(s))return [];
+    if(!ready)build();
+    const T=[];let m,cl=0,prev=0;WRE.lastIndex=0;
+    while((m=WRE.exec(s))){const gap=s.slice(prev,m.index);if(/[,;:]/.test(gap))cl++;const first=!T.length||/[.!?]/.test(gap);prev=m.index+m[0].length;T.push({w:m[0],l:m[0].toLowerCase(),cap:/^[A-ZÄÖÜ]/.test(m[0]),cl,first})}
+    const n=T.length,R=new Array(n).fill('');if(!n)return R;
+    const phrase=(i,role,maxLen)=>{let j=i;const e=Math.min(n-1,i+(maxLen||4));for(;j<=e;j++){if(T[j].cl!==T[i].cl||(j>i&&(R[j]||CONJ.has(T[j].l))))return false;if(T[j].cap&&j>i||(T[j].cap&&j===i&&i>0))break;if(j>i&&V.has(T[j].l)&&!T[j].cap)return false}
+      if(j>e||!T[j].cap)return false;for(let q=i;q<=j;q++)R[q]=role;return true};
+    // Verben
+    for(let i=0;i<n;i++){const t=T[i];if(t.cap&&!t.first)continue;if(STOP.has(t.l))continue;if(V.has(t.l))R[i]='v'}
+    // Subjekt
+    for(let i=0;i<n;i++)if(!R[i]&&/^(ich|du|er|wir|man)$/.test(T[i].l)&&!(i===0&&false))R[i]='s';
+    // Zeit/Ort/Art
+    for(let i=0;i<n;i++){const t=T[i];if(R[i])continue;
+      if(ZEITDET.has(t.l)&&i+1<n&&ZEIT.has(T[i+1].w)&&!R[i+1]){R[i]=R[i+1]='e';continue}
+      if(ADV.has(t.l)&&!(t.cap&&!t.first)&&!(t.l==='morgen'&&t.cap&&!t.first)){R[i]='e'}}
+    // Präpositionalgruppen
+    for(let i=0;i<n;i++){const t=T[i];if(R[i]||(t.cap&&!t.first)||!PREPS.has(t.l))continue;
+      if(i+1<n&&PRON.has(T[i+1].l)&&!R[i+1]&&T[i+1].cl===t.cl){R[i]=R[i+1]='e';continue}
+      phrase(i,'e',4)}
+    // Dativ / Akkusativ (eindeutige Formen)
+    for(let i=0;i<n;i++){const t=T[i];if(R[i])continue;
+      if(/^(mir|dir|ihm|ihnen)$/.test(t.l)&&!(t.l==='ihnen'&&t.cap&&!t.first)){R[i]='d';continue}
+      if(/^(mich|dich|ihn)$/.test(t.l)){R[i]='a';continue}
+      if(DAT.has(t.l)){phrase(i,'d',4);continue}
+      if(AKK.has(t.l)){phrase(i,'a',4);continue}
+      if(t.l==='den'&&i+1<n){let j=i+1;while(j<n&&!T[j].cap&&j<i+3)j++;if(j<n&&T[j].cap&&NG.get(T[j].l.toLowerCase())==='der')phrase(i,'a',4)}}
+    // Akkusativ nach Subjekt-Pronomen + Verb (nur wenn das Subjekt schon feststeht)
+    const cls=[...new Set(T.map(t=>t.cl))];
+    cls.forEach(c=>{const idx=T.map((t,i)=>i).filter(i=>T[i].cl===c);
+      const si=idx.find(i=>R[i]==='s'),vi=idx.find(i=>R[i]==='v'&&!SEIN.has(T[i].l));if(si===undefined||vi===undefined)return;
+      const fv=idx.find(i=>R[i]==='v');
+      idx.forEach(i=>{if(R[i]||i<fv||!NOMDET.has(T[i].l)||T[i].cap&&!T[i].first)return;const pv=i>0?T[i-1].l:'';if(CONJ.has(pv)||(i>0&&R[i-1]==='e'&&T[i-1].l!=='nicht'&&T[i-1].l!=='dann'))return;
+        if(/^(dieses|diese|dieser)$/.test(T[i].l)&&false)return;phrase(i,'a',4)})});
+    // Verbzusatz am Satzende
+    const L=n-1;if(L>0&&!R[L]&&!T[L].cap&&PREF.includes(T[L].l)&&/^(mit|nach|vor|zu|aus|an|um|auf|ein|ab|weg|fest|los|zurück|weiter|vorbei|heraus|hinaus|zusammen)$/.test(T[L].l)&&R.some(r=>r==='v')&&!/[?!]/.test(s.slice(-2,-1)||'')){const first=R.indexOf('v');if(first>=0&&first<L&&T[L].cl===T[first].cl)R[L]='v'}
+    return R}
+  return {tag,legend:[['s','Subjekt'],['v','Verb'],['a','Akkusativ'],['d','Dativ'],['e','Zeit · Ort · Art']]};
+})();
+const rlOn=()=>document.documentElement.dataset.roles!=='off';
+function rlHtml(s){/* Text mit **fett** → HTML mit Rollenfarben */
+  s=String(s||'');const R=RL.tag(s.replace(/\*\*/g,''));if(!R.some(Boolean))return gmd(s);
+  let o='',i=0,k=0,m;WRE.lastIndex=0;while((m=WRE.exec(s))){o+=s.slice(i,m.index);const r=R[k++];o+=r?`\u0001${r}\u0002${m[0]}\u0003`:m[0];i=m.index+m[0].length}
+  o+=s.slice(i);return gmd(o).replace(/\u0001(\w)\u0002/g,'<span class="r-$1">').replace(/\u0003/g,'</span>')}
+function rlBtn(){return `<button class="rl-i" type="button" aria-label="Farben erklärt" data-rl="1">Farben</button>`}
+function openRoleLegend(){openSheet(sheetHead('Satzfarben')+`<div class="rl-lg">${RL.legend.map(([r,t])=>`<span class="r-${r}">${t}</span>`).join('')}</div><p class="note" style="margin:10px 4px">Gefärbt wird nur, was sicher erkennbar ist (z. B. dem / einen / mir / mich, gängige Verben, Zeit- und Ortsangaben). Artikel behalten ihre Farbe für das Geschlecht: <span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>.</p><div class="r-ex">${rlHtml('Ich gebe **dem Kind** einen Apfel. Morgen fahre ich mit dem Zug nach Berlin.')}</div><div class="stack"><button class="btn tinted" id="rlTog">${rlOn()?'Farben ausschalten':'Farben einschalten'}</button></div>`,()=>{$('rlTog').onclick=()=>{const off=rlOn();document.documentElement.dataset.roles=off?'off':'on';try{localStorage.setItem('db_roles',off?'off':'on')}catch(e){}closeSheet();toast(off?'Satzfarben aus':'Satzfarben an')}})}
+try{if(localStorage.getItem('db_roles')==='off')document.documentElement.dataset.roles='off'}catch(e){}
+window.RL=RL;window.rlHtml=rlHtml;window.tapW=tapW;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rl]');if(b){e.preventDefault();e.stopPropagation();openRoleLegend()}},true);
 function twFind(w){const q=nA(w);const lem=[...(formIdx.get(q)||[])];const out=[];KARTEN.forEach(k=>{if(!vis(k))return;const d=stripArt(nA(P(k).main).replace(/\s*[,\/].*$/,'')).trim();if(d===q||lem.includes(d))out.push(k)});return out}
 function openWordTap(w,sentence){const found=twFind(w);
   if(found.length){const k=found[0],p=P(k);
@@ -7712,7 +7802,7 @@ function openDetail(k,keepTrail){if(!keepTrail)dTrail=[];dCur=k;const ex=example
   let info='';
   if(p2)info+=`<div class="info-block"><div class="info-label">Perfekt</div><div class="info-de">${esc(p2)}</div></div>`;
   info+=famInfo(k);info+=noteBlock(k);
-  if(ex&&ex.de&&!NO_EX.test(ex.de))info+=`<div class="info-block"><div class="info-label">Beispielsatz${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
+  if(ex&&ex.de&&!NO_EX.test(ex.de))info+=`<div class="info-block"><div class="info-label">Beispielsatz${rlBtn()}${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
   if(sa&&sa.syn&&sa.syn.length)info+=`<div class="info-block"><div class="info-label">Synonyme</div><div class="info-de">${wordLinks(sa.syn)}</div></div>`;
   if(sa&&sa.ant&&sa.ant.length)info+=`<div class="info-block"><div class="info-label">Gegenteil</div><div class="info-de">${wordLinks(sa.ant)}</div></div>`;
   info+=ex2Block(k);info+=wkBlock(k);
@@ -9684,7 +9774,7 @@ function gramPuzzle(u){const st=gramState,P=window.GPUZ[u.id],box=$('gPz');if(!b
   <div class="g-pool" id="pzPool">${pool.map(i=>`<button class="g-chip" data-c="${i}">${esc(toks[i])}</button>`).join('')}</div>
   <div id="pzFb"></div>
   <div class="g-gap"></div><button class="btn tinted" id="pzBtn">${pz.res===null?'Prüfen':pz.res?(last?'Fertig':'Nächster Satz'):'Nochmal'}</button>`;
-  if(pz.res!==null){const ok=pz.res;$('pzFb').innerHTML=`<div class="g-fb ${ok?'ok':'no'}"><b>${ok?gpick(GOOD):gpick(BAD)}</b>${ok?'':'So geht es: '}${esc(p[1])} ${spkBtn(p[1])}</div>`}
+  if(pz.res!==null){const ok=pz.res;$('pzFb').innerHTML=`<div class="g-fb ${ok?'ok':'no'}"><b>${ok?gpick(GOOD):gpick(BAD)}</b>${ok?'':'So geht es: '}${rlHtml(p[1])} ${spkBtn(p[1])}</div>`}
   box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(pz.res!==null)return;pz.placed.push(+b.dataset.c);haptic.soft();gramPuzzle(u)});
   box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(pz.res!==null)return;pz.placed=pz.placed.filter(x=>x!==+b.dataset.r);haptic.soft();gramPuzzle(u)});
   $('pzBtn').onclick=()=>{haptic.tap();if(pz.res===null){if(pz.placed.length<toks.length){toast('Setze erst alle Wörter');return}const mine=gpNorm(pz.placed.map(i=>toks[i])),ok=[p[1]].concat(p.slice(2)).some(v=>gpNorm(v.split(' '))===mine);pz.res=ok;haptic[ok?'soft':'tap']();return gramPuzzle(u)}
@@ -9696,11 +9786,11 @@ function gramLesson(){const u=gramUnit();if(!u)return gramList();$('gramBack').t
   if(cur.k==='idee'){const e=u.ex[0];
     h=`<h1 class="g-h">${esc(u.title)}</h1><p class="g-meta" style="direction:rtl;text-align:left;font-family:var(--fa)">${esc(u.fa)}</p>
     <div class="g-fa">${gfaP(u.faText[0]||'')}</div>
-    ${e?`<div class="g-hook"><div class="g-hk-l">Beispiel</div><div class="g-hk">${gcol(gmd(e[0]),u)} ${spkBtn(e[0])}</div><small>${esc(e[1])}</small></div>`:''}
+    ${e?`<div class="g-hook"><div class="g-hk-l">Beispiel</div><div class="g-hk">${gcol(rlHtml(e[0]),u)} ${spkBtn(e[0])}</div><small>${esc(e[1])}</small></div>`:''}
     ${T?`<div class="g-ms"><span>Merksatz</span>${gcol(gmd(T.m),u)}</div>`:''}`}
   else if(cur.k==='regel'){h=`<h2 class="g-sec" style="margin-top:6px">Die Regel</h2><p class="g-p">${gcol(gmd(u.de),u)}</p><div class="g-fa">${u.faText.slice(1).map(p=>gfaP(p)).join('')||''}</div>`}
   else if(cur.k==='tab'){h=(u.tables||[]).map(t=>`<table class="g-tbl">${t.h?`<tr>${t.h.map(c=>`<th>${gcol(gmd(c),u)}</th>`).join('')}</tr>`:''}${t.r.map(r=>`<tr>${r.map(c=>`<td>${gcol(gmd(c),u)}</td>`).join('')}</tr>`).join('')}</table>${t.c?`<p class="g-cap">${gmd(t.c)}</p>`:'<div class="g-gap"></div>'}`).join('')}
-  else if(cur.k==='bsp'){h=`<p class="g-meta">Tippe auf einen Satz: erst denken, dann die Übersetzung sehen.</p><div class="g-ex g-flip">${u.ex.map((e,i)=>`<div data-fl="${i}"><b>${gcol(gmd(e[0]),u)}</b>${spkBtn(e[0])}<small hidden>${esc(e[1])}</small></div>`).join('')}</div>`}
+  else if(cur.k==='bsp'){h=`<p class="g-meta">Tippe auf einen Satz: erst denken, dann die Übersetzung sehen. ${rlBtn()}</p><div class="g-ex g-flip">${u.ex.map((e,i)=>`<div data-fl="${i}"><b>${gcol(rlHtml(e[0]),u)}</b>${spkBtn(e[0])}<small hidden>${esc(e[1])}</small></div>`).join('')}</div>`}
   else if(cur.k==='trick'){
     h=(T?`<div class="g-ms big"><span>Merksatz</span>${gcol(gmd(T.m),u)}</div><div class="g-fa">${T.x.map(p=>gfaP(p)).join('')}</div>`:'')
      +(F?`<h2 class="g-sec">Falle für Persischsprachige</h2><div class="g-fa g-fal">${F.x.map(p=>gfaP(p)).join('')}</div>${F.e.map(e=>`<div class="g-err"><div class="w">${esc(e[0])}</div><div class="r">${esc(e[1])}</div></div>`).join('')}`:'')
