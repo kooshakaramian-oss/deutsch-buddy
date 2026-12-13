@@ -735,6 +735,7 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 .g-k b{color:var(--btn);margin-right:4px;font-weight:600}
 .g-mk{color:var(--btn);font-weight:600;font-size:15px;white-space:nowrap}
 .g-d1{display:inline-block;direction:ltr;unicode-bidi:isolate;font-weight:500;font-size:14.5px;line-height:1.5;padding:0 6px;margin:0 1px;border-radius:7px;background:var(--section);box-shadow:0 1px 0 var(--sep)}
+.g-d1.long{display:block;text-align:left;margin:5px 0;padding:6px 10px;border-radius:10px;max-width:100%;box-sizing:border-box}
 .g-sec{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--hint);margin:18px 4px 6px}
 .g-tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--section);border-radius:14px;overflow:hidden;margin:0 0 4px;box-shadow:0 1px 0 var(--sep)}
 .g-tbl th,.g-tbl td{padding:8px 10px;text-align:left;border-bottom:.5px solid var(--sep);font-weight:300;vertical-align:top}
@@ -9586,18 +9587,20 @@ const gfaP=t=>{
     let x=fa.join(' ').replace(/^[\s.،,؛]+/,'').replace(/[\(«„]\s*[\)»“]/g,'').replace(/[(«„]\s+/g,'').replace(/\s+[)»“]/g,'').replace(/\s+([،.؟:؛!])/g,'$1').trim();
     const bare=x.replace(/\u0001\d+\u0002/g,'').replace(/[\s،.؟:؛!\-–()«»]/g,'');
     if(bare&&(x.match(/\*\*/g)||[]).length%2)x=x.replace(/\*\*/g,'');
-    if(bare)out.push('<p>'+gmd(x).replace(/\u0001(\d+)\u0002/g,(m,i)=>'<b class="g-mk">'+(CIR[i]||('('+(+i+1)+')'))+'</b>')+'</p>');
-    if(items.length)out.push('<div class="g-key" dir="ltr">'+items.map((tx,i)=>'<span class="g-k'+(tx.split(' ').length>3?' long':'')+'">'+(bare?'<b>'+(CIR[i]||('('+(i+1)+')'))+'</b> ':'')+esc(tx)+'</span>').join('')+'</div>');
+    if(bare||items.length){
+      items.forEach((t,i)=>{if(t.split(' ').length>=4)x=x.replace(new RegExp('[(«„]\\s*(\\u0001'+i+'\\u0002)\\s*[)»“]','g'),'$1')});
+      const h=gmd(x).replace(/\u0001(\d+)\u0002/g,(m,i)=>{const t=items[+i]||'';const lg=t.split(' ').length>=4;return '<span class="g-d1'+(lg?' long':'')+'">'+esc(lg?t:t.replace(/\.$/,''))+'</span>'});
+      out.push('<p>'+h+'</p>')}
     fa=[];items=[]};
   for(let k=0;k<tk.length;){
-    if(!tk[k].g){fa.push(tk[k].w);const ends=/[.؟!؛]$/.test(tk[k].c);k++;if(ends)flush();continue}
+    if(!tk[k].g){fa.push(tk[k].w);k++;continue}
     let e=k;while(e<tk.length&&tk[e].g)e++;
     const run=tk.slice(k,e),first=run[0].c,last=run[run.length-1].c;
     const l=(first.match(LEAD)||[''])[0].replace(/\*/g,''),rm=last.match(/[\)»“"”'\]]*([،,:;؛؟.!]*)$/);
     let txt=run.map(x=>x.c).join(' ').replace(LEAD,'').replace(/[\)»“"”'\]]+([،,:;؛؟.!]*)$/,'$1').replace(/،/g,',');
     const tail=(txt.match(/[,:;؛؟]+$/)||[''])[0];txt=txt.slice(0,txt.length-tail.length);
     const sent=/[.?!]$/.test(txt);
-    const wrapL=l.replace(/[^(«„]/g,''),wrapR=(last.match(/[\)»“"”'\]]+/)||[''])[0].replace(/[^)»“]/g,'');
+    const wrapL=l.replace(/[^(«„]/g,''),wrapR=(last.match(/[\)»“"”'\]]+[،,:;؛؟.!]*$/)||[''])[0].replace(/[^)»“]/g,'');
     items.push(txt);fa.push(wrapL+'\u0001'+(items.length-1)+'\u0002'+wrapR+tail.replace(/,/g,'،'));
     k=e;if(sent&&k>=tk.length)break}
   flush();return out.join('')};
