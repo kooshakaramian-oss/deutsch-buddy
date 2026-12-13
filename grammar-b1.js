@@ -92,7 +92,7 @@ ex:[["Wenn ich Zeit hätte, würde ich reisen.","اگر وقت داشتم، سف
 tips:["**wäre, hätte, könnte, müsste, dürfte, sollte** kommen vor allem ohne würde.","Bei vielen Verben: **würde + Infinitiv** (statt der eigenen Form)."],
 q:[
 {q:"Wenn ich Zeit ___, würde ich reisen.",o:["hätte","habe","hatte"],a:0,w:"unreale Bedingung: hätte."},
-{q:"___ Sie mir bitte helfen?",o:["Könnten","Können","Konnten"],a:0,w:"höflich: Könnten."},
+{q:"___ Sie mir bitte helfen? (besonders höflich, Konjunktiv II)",o:["Könnten","Können","Konnten"],a:0,w:"höflich im Konjunktiv II: Könnten."},
 {q:"Ich ___ gern reich. (sein)",o:["wäre","bin","war"],a:0,w:"Wunsch: wäre."},
 {q:"Wenn er reich wäre, ___ er ein Haus kaufen.",o:["würde","wird","wurde"],a:0,w:"würde + Infinitiv."},
 {q:"Du ___ mehr schlafen. (Rat, sollen)",o:["solltest","sollst","solltet"],a:0,w:"du solltest."},
@@ -229,7 +229,7 @@ tips:["**ob** für Ja/Nein-Fragen, **Fragewort** für W-Fragen.","Der Nebensatz 
 q:[
 {q:"Ich weiß nicht, ___ er kommt. (Ja/Nein)",o:["ob","dass","wann"],a:0,w:"Ja/Nein-Frage: ob."},
 {q:"Können Sie mir sagen, ___ der Bahnhof ist?",o:["wo","ob","dass"],a:0,w:"W-Frage: wo."},
-{q:"Weißt du, ___ sie müde ist?",o:["warum","ob","wo"],a:0,w:"warum."},
+{q:"Weißt du, ___ sie so müde ist? (Grund)",o:["warum","wo","wann"],a:0,w:"Frage nach dem Grund: warum."},
 {q:"Welcher Satz ist richtig?",o:["Ich weiß nicht, wann kommt er.","Ich weiß nicht, wann er kommt.","Ich weiß nicht, wann er kommen."],a:1,w:"Verb am Ende."},
 {q:"Ich frage mich, ___ du Zeit hast.",o:["ob","wo","wer"],a:0,w:"ob."},
 {q:"Direkt: „Wie spät ist es?“ → Können Sie mir sagen, wie spät es ___?",o:["ist","wird","hat"],a:0,w:"Verb am Ende: ist."},

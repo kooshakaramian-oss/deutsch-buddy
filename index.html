@@ -773,7 +773,7 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 .gh-tx{min-width:0}.gh-tx small{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}.gh-tx b{display:block;font-size:19px;font-weight:300;line-height:1.25}.gh-tx span{display:block;font-size:12.5px;color:var(--hint);font-family:var(--fa);direction:rtl;text-align:left;margin-top:3px}
 .gh-go{width:100%;margin:0 0 12px}
 .gh-stats{display:flex;gap:8px;margin:0 0 10px}.gh-stats>div{flex:1;background:var(--section);border-radius:14px;padding:10px 6px;text-align:center;box-shadow:0 1px 0 var(--sep)}.gh-stats b{display:block;font-size:20px;font-weight:200}.gh-stats b i{font-style:normal;font-size:12px;color:var(--hint)}.gh-stats span{font-size:11px;color:var(--hint)}
-.gh-act{display:flex;gap:8px;margin:0 0 4px}.gh-act button{flex:1;text-align:left;background:var(--section);border-radius:14px;padding:11px 13px;box-shadow:0 1px 0 var(--sep)}.gh-act b{display:block;font-size:14.5px;font-weight:400}.gh-act span{font-size:12px;color:var(--hint)}.gh-act .off{opacity:.55}
+.gh-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}.gh-act .wide{grid-column:1/-1}.gh-act button{flex:1;text-align:left;background:var(--section);border-radius:14px;padding:11px 13px;box-shadow:0 1px 0 var(--sep)}.gh-act b{display:block;font-size:14.5px;font-weight:400}.gh-act span{font-size:12px;color:var(--hint)}.gh-act .off{opacity:.55}
 .gh-lv{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:4px 0 12px}
 .gh-lv button{background:var(--section);border-radius:14px;padding:10px 8px 9px;text-align:left;box-shadow:0 1px 0 var(--sep)}
 .gh-lv b{display:block;font-size:17px;font-weight:300}.gh-lv em{display:block;font-style:normal;font-size:11px;color:var(--hint);margin-bottom:7px}
@@ -787,6 +787,7 @@ p,.note,.w-sub,.section-f{text-wrap:pretty}
 .gp-c{flex:1;min-width:0}.gp-c b{display:block;font-size:15px;font-weight:300;line-height:1.3}.gp-c small{display:block;font-size:12px;color:var(--hint);font-family:var(--fa);direction:rtl;text-align:left;margin-top:1px}
 .gp-s{flex:none;font-size:12px;color:var(--hint)}.gp-s em{font-style:normal;color:var(--accent)}.gp-st{font-style:normal;letter-spacing:1px;font-size:12px;color:var(--btn)}
 .gh-place{margin-top:14px}.gh-place button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--section);border-radius:16px;padding:12px 14px;box-shadow:0 1px 0 var(--sep)}.gh-place .pi{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-size:16px}.gh-place b{display:block;font-weight:300;font-size:15px}.gh-place small{font-size:12px;color:var(--hint)}.gh-place .chev{margin-left:auto}
+.g-fal{border-right:3px solid var(--btn);padding:2px 12px 2px 0;margin:0 0 10px}
 .g-seg{display:flex;gap:4px;margin:12px 0 8px}.g-seg i{flex:1;height:4px;border-radius:2px;background:var(--section);box-shadow:inset 0 0 0 .5px var(--sep)}.g-seg i.sd{background:var(--btn);opacity:.45}.g-seg i.so{background:var(--btn)}
 .g-card{background:transparent;margin:6px 0 0}
 .g-nav{display:flex;gap:10px;margin:18px 0 10px}.g-nav .btn{flex:1}.g-nav #gPrev{flex:0 0 34%}
@@ -9573,7 +9574,7 @@ $('revBack').addEventListener('click',()=>{haptic.tap();tab('lernen')});
 
 /* ---------- Grammatik ---------- */
 let gramLoaded=null,gramState={view:'list',unit:null,i:0,score:0,answers:[],checked:false};
-const GRAM_FILES=['grammar-a1.js','grammar-a2.js','grammar-b1.js','grammar-b2.js','grammar-tricks.js','grammar-puzzle.js','grammar-more-a.js','grammar-more-b.js','grammar-more-c.js'];
+const GRAM_FILES=['grammar-a1.js','grammar-a2.js','grammar-b1.js','grammar-b2.js','grammar-tricks.js','grammar-puzzle.js','grammar-more-a.js','grammar-more-b.js','grammar-more-c.js','grammar-more-d.js','grammar-fa.js'];
 function loadGram(){if(gramLoaded)return gramLoaded;gramLoaded=Promise.all(GRAM_FILES.map(f=>new Promise(res=>{const sc=document.createElement('script');sc.src=f;sc.onload=()=>res(true);sc.onerror=()=>res(false);document.head.appendChild(sc)})));return gramLoaded}
 const gmd=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const gfaP=t=>{
@@ -9615,6 +9616,7 @@ function gramList(){const all=gramUnits(),lv=ui.gramLevel||(gramNext()||all[0]||
   const nx=gramNext(),due=gramDueIds().length,tot=all.length,dn=all.filter(isDone).length,pct=tot?Math.round(dn/tot*100):0;
   const bests=all.map(x=>(daten.gram[x.id]||{}).best).filter(v=>v!=null),avg=bests.length?Math.round(bests.reduce((x,y)=>x+y,0)/bests.length):null;
   const pl=ui.gramPlace,R=30,C=2*Math.PI*R;
+  const weak=all.map(x=>{const g=daten.gram[x.id]||{};return {id:x.id,title:x.title,fa:x.fa,level:x.level,qa:g.qa||0,r:g.qa?Math.round((g.qe||0)/g.qa*100):0}}).filter(x=>x.qa>=4&&x.r>=25).sort((a,b)=>b.r-a.r).slice(0,3);
   $('gramBack').textContent='‹ Üben';
   $('gramBody').innerHTML=`<h1 class="g-h" style="margin-top:10px">Grammatik</h1><p class="g-meta">Dein Weg von A1 bis B2</p>
   <div id="gTop">
@@ -9624,8 +9626,9 @@ function gramList(){const all=gramUnits(),lv=ui.gramLevel||(gramNext()||all[0]||
   </div>
   ${nx?`<button class="btn primary gh-go" id="gGoNext">${dn?'Weiter lernen':'Erste Lektion starten'} · ${nx.level}</button>`:''}
   <div class="gh-stats"><div><b>${dn}<i>/${tot}</i></b><span>Lektionen</span></div><div><b>${avg==null?'–':avg+'<i>%</i>'}</b><span>Ø Treffer</span></div><div><b>${due}</b><span>fällig</span></div></div>
-  <div class="gh-act"><button id="gMix"><b>Mix-Training</b><span>10 gemischte Fragen</span></button><button id="gRev"${due?'':' class="off"'}><b>Wiederholen</b><span>${due?due+' fällig':'heute nichts'}</span></button></div>
+  <div class="gh-act"><button id="gMix"><b>Mix-Training</b><span>10 gemischte Fragen</span></button><button id="gRev"${due?'':' class="off"'}><b>Wiederholen</b><span>${due?due+' fällig':'heute nichts'}</span></button><button id="gFeh" class="wide"><b>Fehlerjagd</b><span>Finde den falschen Satz. Typische Fehler von Lernenden</span></button></div>
   </div>
+  ${weak.length?`<h2 class="g-sec" style="margin-top:14px">Hier machst du die meisten Fehler</h2><div class="gh-path">${weak.map(x=>`<button class="gp-n" data-w="${x.id}"><span class="gp-dot">${x.level}</span><span class="gp-c"><b>${esc(x.title)}</b><small>${esc(x.fa)}</small></span><span class="gp-s">${x.r} % Fehler</span></button>`).join('')}</div>`:''}
   <input class="g-search" id="gSearch" type="search" placeholder="Thema suchen, z. B. Dativ oder weil" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div id="gLvW"><div class="gh-lv">${levels.map(l=>{const [dd,nn]=cnt(l);return `<button data-lv="${l}" class="${l===lv?'on':''}"><b>${l}</b><em>${LN[l]}</em><div class="mb"><i style="width:${nn?dd/nn*100:0}%"></i></div><small>${dd} von ${nn}</small></button>`}).join('')}</div></div>
   <div class="gh-path" id="gUl"></div>
@@ -9639,9 +9642,21 @@ function gramList(){const all=gramUnits(),lv=ui.gramLevel||(gramNext()||all[0]||
   $('gramBody').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ui.gramLevel=b.dataset.lv;store(UI,ui);haptic.soft();gramList()});
   $('gPlace').onclick=()=>{haptic.tap();gramStartPlace()};
   if($('gGoNext'))$('gGoNext').onclick=()=>{haptic.tap();gramState={view:'lesson',unit:nx.id,step:0,i:0,score:0,answers:[],checked:false};window.scrollTo(0,0);renderGram()};
+  $('gFeh').onclick=()=>{haptic.tap();gramStartFehler()};
+  $('gramBody').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{haptic.tap();gramState={view:'lesson',unit:b.dataset.w,step:0,i:0,score:0,answers:[],checked:false};window.scrollTo(0,0);renderGram()});
   $('gMix').onclick=()=>{haptic.tap();gramStartMix()};
   $('gRev').onclick=()=>{if(!due){toast('Heute nichts fällig');return}haptic.tap();gramStartReview()};
   paint()}
+function gramStartFehler(){const pool=[],clean=t=>String(t).replace(/\*\*/g,'');
+  Object.keys(window.GTRICK||{}).forEach(id=>(window.GTRICK[id].e||[]).forEach(e=>pool.push({u:id,w:e[0],r:e[1],fa:e[2]||''})));
+  Object.keys(window.GFAP||{}).forEach(id=>(window.GFAP[id].e||[]).forEach(e=>pool.push({u:id,w:e[0],r:e[1],fa:''})));
+  const units=gramUnits(),qs=[];
+  gramShuffle(pool).forEach(it=>{if(qs.length>=10)return;const u=units.find(x=>x.id===it.u);if(!u)return;
+    const others=pool.filter(x=>x.u===it.u&&x.r!==it.r&&!/…/.test(x.r)).map(x=>x.r);let d=others.length?gramShuffle(others)[0]:(u.ex[0]?clean(u.ex[0][0]):null);
+    if(!d||d===it.r||d===it.w)return;
+    qs.push({q:'Welche Version ist falsch?',o:[it.w,it.r,d],a:0,w:'Falsch: „'+it.w.replace(/[.!?]+$/,'')+'“. Richtig: „'+it.r.replace(/[.!?]+$/,'')+'“.',_u:it.u})});
+  if(qs.length<3){toast('Noch zu wenig Fehler-Beispiele');return}
+  gramState={view:'quiz',unit:qs[0]._u,qs,i:0,score:0,answers:[],checked:false,streak:0,best:0,wrong:[],review:true,ids:[],mix:true,fehler:true};renderGram()}
 function gramStartMix(){const all=gramUnits(),dn=all.filter(x=>daten.gram[x.id]&&daten.gram[x.id].done),src=dn.length>=3?dn:all.filter(x=>x.level==='A1'||x.level==='A2'),qs=[];
   gramShuffle(src).slice(0,10).forEach(u=>{const q=gramShuffle(u.q)[0];qs.push(gramMake(q,u.id))});
   if(!qs.length){toast('Noch keine Fragen');return}
@@ -9654,7 +9669,7 @@ const GOOD=['Richtig','Stark','Genau','Sauber','Top'],BAD=['Nicht ganz','Knapp',
 const gpick=a=>a[Math.floor(Math.random()*a.length)];
 const GREV=[2,7,21,60],DAY=864e5;
 function gramDueIds(){const now=Date.now();return Object.entries(daten.gram||{}).filter(([id,g])=>g&&g.rev&&g.rev.due&&g.rev.due<=now).sort((x,y)=>x[1].rev.due-y[1].rev.due).map(e=>e[0])}
-function gramSteps(u){const t=gTrick(u),s=[{k:'idee',n:'Idee'},{k:'regel',n:'Regel'}];if((u.tables||[]).length)s.push({k:'tab',n:'Übersicht'});s.push({k:'bsp',n:'Beispiele'});if(t||(u.tips&&u.tips.length))s.push({k:'trick',n:'Trick'});if(window.GPUZ&&window.GPUZ[u.id])s.push({k:'puz',n:'Satz bauen'});if(u.q.some(q=>q.o))s.push({k:'check',n:'Probier’s'});return s}
+function gramSteps(u){const t=gTrick(u),s=[{k:'idee',n:'Idee'},{k:'regel',n:'Regel'}];if((u.tables||[]).length)s.push({k:'tab',n:'Übersicht'});s.push({k:'bsp',n:'Beispiele'});if(t||(u.tips&&u.tips.length)||(window.GFAP&&window.GFAP[u.id]))s.push({k:'trick',n:'Trick'});if(window.GPUZ&&window.GPUZ[u.id])s.push({k:'puz',n:'Satz bauen'});if(u.q.some(q=>q.o))s.push({k:'check',n:'Probier’s'});return s}
 function gramShuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
 const gpNorm=a=>a.map(t=>t.toLowerCase().replace(/[.,;:!?]/g,'')).join(' ');
 function gramPuzzle(u){const st=gramState,P=window.GPUZ[u.id],box=$('gPz');if(!box)return;const pz=st.pz||(st.pz={i:0,placed:[],order:null,res:null});const p=P[pz.i];
@@ -9672,7 +9687,7 @@ function gramPuzzle(u){const st=gramState,P=window.GPUZ[u.id],box=$('gPz');if(!b
   $('pzBtn').onclick=()=>{haptic.tap();if(pz.res===null){if(pz.placed.length<toks.length){toast('Setze erst alle Wörter');return}const mine=gpNorm(pz.placed.map(i=>toks[i])),ok=[p[1]].concat(p.slice(2)).some(v=>gpNorm(v.split(' '))===mine);pz.res=ok;haptic[ok?'soft':'tap']();return gramPuzzle(u)}
     if(pz.res){st.pz={i:pz.i+1,placed:[],order:null,res:null}}else{pz.placed=[];pz.res=null}gramPuzzle(u)}}
 function gramLesson(){const u=gramUnit();if(!u)return gramList();$('gramBack').textContent='‹ Grammatik';
-  const S=gramSteps(u),st=gramState;st.step=Math.min(st.step||0,S.length-1);const cur=S[st.step],T=gTrick(u),own=(daten.gram[u.id]||{}).own||[];
+  const S=gramSteps(u),st=gramState,F=window.GFAP&&window.GFAP[u.id];st.step=Math.min(st.step||0,S.length-1);const cur=S[st.step],T=gTrick(u),own=(daten.gram[u.id]||{}).own||[];
   const bar=`<div class="g-seg">${S.map((x,i)=>`<i class="${i<st.step?'sd':i===st.step?'so':''}"></i>`).join('')}</div><p class="g-meta" style="margin-top:2px">${u.level} · ${esc(u.title)} · ${cur.n}</p>`;
   let h='';
   if(cur.k==='idee'){const e=u.ex[0];
@@ -9685,6 +9700,7 @@ function gramLesson(){const u=gramUnit();if(!u)return gramList();$('gramBack').t
   else if(cur.k==='bsp'){h=`<p class="g-meta">Tippe auf einen Satz: erst denken, dann die Übersetzung sehen.</p><div class="g-ex g-flip">${u.ex.map((e,i)=>`<div data-fl="${i}"><b>${gcol(gmd(e[0]),u)}</b>${spkBtn(e[0])}<small hidden>${esc(e[1])}</small></div>`).join('')}</div>`}
   else if(cur.k==='trick'){
     h=(T?`<div class="g-ms big"><span>Merksatz</span>${gcol(gmd(T.m),u)}</div><div class="g-fa">${T.x.map(p=>gfaP(p)).join('')}</div>`:'')
+     +(F?`<h2 class="g-sec">Falle für Persischsprachige</h2><div class="g-fa g-fal">${F.x.map(p=>gfaP(p)).join('')}</div>${F.e.map(e=>`<div class="g-err"><div class="w">${esc(e[0])}</div><div class="r">${esc(e[1])}</div></div>`).join('')}`:'')
      +((u.tips&&u.tips.length)?`<h2 class="g-sec">Merke</h2>${u.tips.map(t=>`<div class="g-tip">${gmd(t)}</div>`).join('')}`:'')
      +((T&&T.e&&T.e.length)?`<h2 class="g-sec">Typische Fehler</h2>${T.e.map(e=>`<div class="g-err"><div class="w">${esc(e[0])}</div><div class="r">${esc(e[1])}</div><div class="fa">${gfaP(e[2])}</div></div>`).join('')}`:'')
      +(own.length?`<h2 class="g-sec">Deine Sätze</h2><div class="g-ex">${own.map(o=>`<div><b>${esc(o.s)}</b>${spkBtn(o.s)}</div>`).join('')}</div>`:'')}
@@ -9708,12 +9724,12 @@ function gramQuiz(){const st=gramState,Q=st.qs||gramUnit().q,q=Q[st.i];if(!q)ret
   const blank=t=>esc(t).replace('___','<span class="bl">&nbsp;&nbsp;&nbsp;</span>');
   let inp;if(q.o){if(!q._o){q._o=gramShuffle(q.o.map((t,i)=>({t,ok:i===q.a})))}inp=`<div class="g-opts">${q._o.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o.t)}</button>`).join('')}</div>`}
   else inp=`<input class="g-in" id="gIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Antwort eintippen"><div class="g-gap"></div><button class="btn primary" id="gCheck">Prüfen</button>`;
-  const label=st.place?'Einstufungstest':st.mix?'Mix-Training':st.review?'Wiederholung · '+esc(u.title):st.retry?'Fehler üben':esc(u.title);
+  const label=st.place?'Einstufungstest':st.fehler?'Fehlerjagd':st.mix?'Mix-Training':st.review?'Wiederholung · '+esc(u.title):st.retry?'Fehler üben':esc(u.title);
   $('gramBody').innerHTML=`<div class="g-bar" style="margin-top:14px"><i style="width:${st.i/Q.length*100}%"></i></div><p class="g-meta"><span>${label} · ${st.i+1} von ${Q.length}</span>${st.streak>=2?`<span class="g-streak">Serie ${st.streak}</span>`:''}</p><div class="g-q">${blank(q.q)}</div>${inp}${T?'<button class="g-hint" id="gHint">Tipp</button><div id="gHintBox"></div>':''}<div id="gFb"></div>`;
   if($('gHint'))$('gHint').onclick=()=>{$('gHintBox').innerHTML=`<div class="g-ms"><span>Tipp</span>${gmd(T.m)}</div>`;$('gHint').hidden=true;haptic.soft()};
-  const fin=ok=>{st.checked=true;if(ok){st.score++;st.streak++;st.best=Math.max(st.best,st.streak)}else{st.streak=0;st.wrong.push(q)}st.answers.push(ok);haptic[ok?'soft':'tap']();if($('gHint'))$('gHint').hidden=true;
+  const fin=ok=>{st.checked=true;if(ok){st.score++;st.streak++;st.best=Math.max(st.best,st.streak)}else{st.streak=0;st.wrong.push(q)}st.answers.push(ok);{const uid=q._u||st.unit,gg=daten.gram[uid]||(daten.gram[uid]={});gg.qa=(gg.qa||0)+1;if(!ok)gg.qe=(gg.qe||0)+1}haptic[ok?'soft':'tap']();if($('gHint'))$('gHint').hidden=true;
     const mood=ok?(st.streak>=3?'Serie '+st.streak+'. Weiter so':gpick(GOOD)):gpick(BAD);
-    $('gFb').innerHTML=`<div class="g-fb ${ok?'ok':'no'}"><b>${mood}</b>${ok?'':('Richtig wäre: '+esc(q.o?q.o[q.a]:q.t[0])+'. ')}${gmd(q.w||'')}</div><button class="btn primary" id="gNext">${st.i+1>=Q.length?'Ergebnis':'Weiter'}</button>`;
+    $('gFb').innerHTML=`<div class="g-fb ${ok?'ok':'no'}"><b>${mood}</b>${ok?'':(st.fehler?'':('Richtig wäre: '+esc(q.o?q.o[q.a]:q.t[0])+'. '))}${gmd(q.w||'')}</div><button class="btn primary" id="gNext">${st.i+1>=Q.length?'Ergebnis':'Weiter'}</button>`;
     $('gNext').onclick=()=>{st.i++;st.checked=false;window.scrollTo(0,0);renderGram()};$('gNext').scrollIntoView({block:'nearest'})};
   if(q.o)$('gramBody').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(st.checked)return;const o=q._o[+b.dataset.o];b.classList.add(o.ok?'ok':'no');if(!o.ok)$('gramBody').querySelectorAll('[data-o]').forEach((x,i)=>{if(q._o[i].ok)x.classList.add('ok')});$('gramBody').querySelectorAll('[data-o]').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('no'))x.classList.add('dim')});fin(o.ok)});
   else{const chk=()=>{if(st.checked)return;const v=gnorm($('gIn').value);if(!v){$('gIn').focus();return}const ok=q.t.some(t=>gnorm(t)===v);$('gIn').disabled=true;$('gCheck').hidden=true;fin(ok)};$('gCheck').onclick=chk;$('gIn').addEventListener('keydown',e=>{if(e.key==='Enter')chk()})}}
@@ -9726,7 +9742,7 @@ function gramFinish(){const st=gramState,Q=st.qs||gramUnit().q,pct=Math.round(st
   if(!st.retry){const g=daten.gram[u.id]||{};g.best=Math.max(g.best||0,pct);g.last=pct;g.n=(g.n||0)+1;g.ts=Date.now();if(pct>=70&&!g.done)g.done=Date.now();if(pct>=70&&!g.rev)g.rev={s:0,due:Date.now()+GREV[0]*DAY};daten.gram[u.id]=g;save();daten.history.push({kind:'gram',ts:Date.now(),id:u.id,pct});save()}
   st.view='done';st.pct=pct;renderGram()}
 function gramDone(){const st=gramState,Q=st.qs||gramUnit().q;$('gramBack').textContent='‹ Grammatik';
-  if(st.review){$('gramBody').innerHTML=`<div class="g-sc"><b>${st.pct} %</b><span>${st.score} von ${Q.length} richtig</span></div><p class="g-p" style="text-align:center">${st.mix?(st.pct===100?'Alles gesessen, quer durch alle Themen.':'Schau dir die Themen mit Fehlern nochmal an.'):st.pct===100?'Alles gesessen. Die nächste Wiederholung kommt später.':'Was falsch war, kommt morgen nochmal. So bleibt es hängen.'}</p><div class="g-gap"></div><button class="btn primary" id="gFin">Fertig</button>`;$('gFin').onclick=()=>{gramState={view:'list'};tab('lernen')};return}
+  if(st.review){$('gramBody').innerHTML=`<div class="g-sc"><b>${st.pct} %</b><span>${st.score} von ${Q.length} richtig</span></div><p class="g-p" style="text-align:center">${st.fehler?(st.pct===100?'Kein Fehler übersehen. Stark.':'Merk dir die falschen Formen. Genau die machen die meisten.'):st.mix?(st.pct===100?'Alles gesessen, quer durch alle Themen.':'Schau dir die Themen mit Fehlern nochmal an.'):st.pct===100?'Alles gesessen. Die nächste Wiederholung kommt später.':'Was falsch war, kommt morgen nochmal. So bleibt es hängen.'}</p><div class="g-gap"></div><button class="btn primary" id="gFin">Fertig</button>`;$('gFin').onclick=()=>{gramState={view:'list'};tab('lernen')};return}
   if(st.place){const lv=st.lv||{},names=['A1','A2','B1','B2'];$('gramBody').innerHTML=`<h1 class="g-h" style="margin-top:14px">Dein Stand</h1><p class="g-meta">Jeweils 4 Fragen pro Niveau</p>
     <div class="group" style="background:var(--section);padding:6px 14px">${names.map(l=>{const v=lv[l]||[0,4],pc=v[1]?Math.round(v[0]/v[1]*100):0;return `<div class="g-pl"><span>${l}</span><div class="g-bar" style="flex:1;margin:0"><i style="width:${pc}%"></i></div><small>${v[0]}/${v[1]}</small></div>`}).join('')}</div>
     <p class="g-p" style="margin-top:14px">${st.rec==='B2'&&(lv.B2||[0,1])[0]/(lv.B2||[0,1])[1]>=.75?'Stark. Du kannst überall einsteigen, B2 ist ein guter Start.':`Start bei <b>${st.rec}</b>. Die Lücken liegen dort.`}</p>

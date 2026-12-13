@@ -112,7 +112,7 @@ q:[
 {q:"Er schenkt ___ Freundin Blumen.",o:["seine","seiner","seinen"],a:1,w:"Dativ feminin: seiner Freundin."},
 {q:"Sie zeigt ___ Gästen das Zimmer.",o:["die","den","dem"],a:1,w:"Dativ Plural: den Gästen."},
 {q:"Ich gebe ___ das Buch. (er)",o:["ihn","ihm","er"],a:1,w:"Dativ von er: ihm."},
-{q:"Ich gebe das Buch ___. (sie, Dativ)",o:["sie","ihr","ihnen"],a:1,w:"Dativ von sie (Singular): ihr."},
+{q:"Ich gebe das Buch ___. (sie, Singular, Dativ)",o:["sie","ihr","ihnen"],a:1,w:"Dativ von sie (Singular): ihr."},
 {q:"Ich schenke ___ Blumen. (meine Mutter)",o:["sie","ihr","ihm"],a:1,w:"Pronomen im Dativ: ihr."},
 {q:"Ich gebe ___ dem Kind. (das Buch)",o:["es","ihm","ihn"],a:0,w:"das Buch → es (Akkusativ), vor dem Nomen."},
 {q:"Welcher Satz ist richtig?",o:["Ich gebe es ihm.","Ich gebe ihm es.","Ich gebe es ihn."],a:0,w:"Zwei Pronomen: Akkusativ vor Dativ."}
@@ -147,7 +147,7 @@ q:[
 {q:"___ du mir bitte das Salz geben?",o:["Würdest","Würde","Würden"],a:0,w:"du → würdest."},
 {q:"___ Sie bitte das Fenster schließen?",o:["Würden","Würdest","Würde"],a:0,w:"Sie → würden."},
 {q:"Wir ___ gern zwei Tische reservieren.",o:["möchte","möchten","möchtet"],a:1,w:"wir → möchten."},
-{q:"Ich ___ gern ein Glas Wasser.",t:["hätte"],w:"Höflich: ich hätte gern."},
+{q:"Ich ___ gern ein Glas Wasser. (haben, höflich)",t:["hätte"],w:"Höflich: ich hätte gern."},
 {q:"Würden Sie bitte langsamer ___?",o:["sprechen","sprichst","gesprochen"],a:0,w:"Infinitiv am Satzende."},
 {q:"Welche Bitte ist am höflichsten?",o:["Gib mir Wasser!","Ich will Wasser.","Könnten Sie mir bitte Wasser bringen?"],a:2,w:"Könnten Sie … bitte …? ist höflich."}
 ]}

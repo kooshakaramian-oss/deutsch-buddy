@@ -64,7 +64,7 @@ q:[
 {q:"In dem Film geht ___ um Liebe.",t:["es"],w:"es geht um + Akkusativ."},
 {q:"Es tut mir ___.",o:["leid","Leid","leidet"],a:0,w:"Es tut mir leid (Wendung)."},
 {q:"Welcher Satz ist richtig?",o:["Regnet heute.","Es regnet heute.","Das regnet heute."],a:1,w:"Ohne Subjekt geht es nicht: Es regnet."},
-{q:"___ kommen viele Gäste zur Party.",t:["es"],w:"es als Platzhalter am Satzanfang."}
+{q:"Welcher Satz ist richtig?",o:["Es kommen viele Gäste zur Party.","Es kommt viele Gäste zur Party.","Kommen es viele Gäste zur Party."],a:0,w:"es steht als Platzhalter am Satzanfang, das Verb richtet sich nach „viele Gäste“: kommen."}
 ]},
 
 {id:"a2-15b",level:"A2",title:"jemand, niemand, etwas, nichts, alle, irgend-",fa:"ضمیرهای نامعین",
@@ -96,7 +96,7 @@ q:[
 {q:"Welcher Satz ist richtig?",o:["Ich weiß, dass er ist gekommen.","Ich weiß, dass er gekommen ist.","Ich weiß, dass er ist gekommen ist."],a:1,w:"Im Nebensatz: Partizip + ist am Ende."},
 {q:"Sie ist müde, weil sie früh ___ ist.",o:["aufgestanden","aufstehen","aufgestehen"],a:0,w:"aufstehen → ist aufgestanden."},
 {q:"Er sagt, dass er morgen nicht kommen ___.",o:["kann","können","konnte"],a:0,w:"er kann (Präsens)."},
-{q:"Ich lerne Deutsch, weil ich in Deutschland arbeiten ___.",t:["will","möchte"],w:"Modalverb am Ende: will / möchte."},
+{q:"Ich lerne Deutsch, weil ich in Deutschland arbeiten ___. (wollen)",t:["will"],w:"Modalverb am Ende: will / möchte."},
 {q:"Er fragt, ob ich Zeit ___.",o:["habe","haben","hab"],a:0,w:"Konjugiert am Ende: ich habe."},
 {q:"Wo steht das konjugierte Verb im Nebensatz?",o:["Am Ende","Auf Position 2","Am Anfang"],a:0,w:"Nebensatz: Verb am Ende."}
 ]},
