@@ -980,13 +980,14 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
 
 .bk-nudge{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--card,rgba(127,127,127,.12));font-size:13px;color:var(--hint)}.bk-nudge[hidden]{display:none}
 .lbx{padding:10px 12px 11px;margin-top:10px}.lb-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.lb-top b{font-size:14.5px}.lb-hint{font-size:11.5px;color:var(--hint)}
-.lb-row{display:grid;grid-template-columns:1.45fr repeat(4,1fr);gap:7px;align-items:end}
-.lb-box{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:10px 2px 8px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent);background:var(--bg,transparent);color:inherit;font:inherit;cursor:pointer;height:92px;overflow:hidden;-webkit-tap-highlight-color:transparent}
-.lb-box .lb-fill{display:block;position:absolute;left:0;right:0;bottom:0;height:100%;z-index:0;pointer-events:none}
-.lb-box .lb-fill i{position:absolute;left:0;right:0;bottom:0;display:block;min-height:14%;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 42%,transparent),color-mix(in srgb,var(--c) 20%,transparent));border-top:2px solid color-mix(in srgb,var(--c) 70%,transparent);transition:height .5s}
-.lb-box>*:not(.lb-fill){position:relative;z-index:1}
-.lb-box:active{transform:scale(.96)}.lb-box .n{font-size:18px;letter-spacing:-.3px;font-weight:700;line-height:1.1;margin-top:4px}.lb-box .t{font-size:10px;color:var(--hint);text-align:center;line-height:1.1;margin-top:auto;font-weight:600}
-.lb-box .d{position:absolute;top:5px;right:5px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--c);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.lb-row{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:6px;align-items:end;height:136px}
+.lb-box{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;height:100%;-webkit-tap-highlight-color:transparent}
+.lb-box .n{font-size:13px;font-weight:600;line-height:1.1;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.lb-box .lb-fill{display:block;width:100%;height:var(--h);background:var(--c);border-radius:8px 8px 0 0}
+.lb-box .lb-fill i{display:none}
+.lb-box .t{font-size:11px;color:var(--hint);text-align:center;line-height:1.2;margin-top:2px}
+.lb-box:active .lb-fill{opacity:.8}
+.lb-box .d{position:absolute;right:-2px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--text);color:var(--page);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;bottom:calc(var(--h) + 20px)}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -7272,7 +7273,7 @@ const LBX=[{l:0,name:'Neu',sub:'noch nicht gelernt',c:'#8e99a8',txt:'Wörter, di
 function lbxData(){const now=Date.now(),b=LBX.map(()=>({n:0,due:0,items:[]}));KARTEN.forEach(k=>{if(!vis(k))return;const l=Math.min(4,daten.levels[k.de]||0),o=b[l];o.n++;if(l&&daten.due[k.de]&&daten.due[k.de]<=now)o.due++;o.items.push(k)});return b}
 function renderLbx(){const el=$('lbRow');if(!el)return;const d=lbxData(),tot=d.reduce((a,o)=>a+o.n,0)||1,dueAll=d.reduce((a,o)=>a+o.due,0);
   $('lbHint').textContent=dueAll?`${fmt(dueAll)} fällig`:'nichts fällig';
-  el.innerHTML=LBX.map((m,i)=>`<button class="lb-box" type="button" data-lb="${i}" style="--c:${m.c}" aria-label="${m.name}: ${d[i].n} Wörter${d[i].due?', '+d[i].due+' fällig':''}">${d[i].due?`<span class="d num">${fmt(d[i].due)}</span>`:''}<span class="n num">${fmt(d[i].n)}</span><span class="t">${m.l?m.name:m.name}</span><span class="lb-fill"><i style="height:${Math.max(14,Math.round(100*d[i].n/tot))}%"></i></span></button>`).join('');
+  el.innerHTML=LBX.map((m,i)=>`<button class="lb-box" type="button" data-lb="${i}" style="--c:${m.c};--h:${26+i*18}px" aria-label="${m.name}: ${d[i].n} Wörter${d[i].due?', '+d[i].due+' fällig':''}">${d[i].due?`<span class="d num">${fmt(d[i].due)}</span>`:''}<span class="n num">${fmt(d[i].n)}</span><span class="lb-fill"><i></i></span><span class="t">${m.name}</span></button>`).join('');
   el.querySelectorAll('[data-lb]').forEach(b=>b.onclick=()=>{haptic.tap();openLbx(+b.dataset.lb)})}
 function openLbx(i){const m=LBX[i],d=lbxData()[i],now=Date.now(),due=d.items.filter(k=>daten.due[k.de]&&daten.due[k.de]<=now);
   const list=d.items.slice().sort((a,b)=>(daten.due[a.de]||0)-(daten.due[b.de]||0)).slice(0,80);
