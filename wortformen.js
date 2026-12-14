@@ -242,5 +242,22 @@ Zurück,zurück=zurück|عقب؛ برگشت
 Zusammen,zusammen=zusammen|با هم
 Selbst,selbst=selbst|خود؛ حتی
 Schon einmal=schon einmal|قبلاً یک بار
+Straße,Straßen=die Straße|خیابان
+Mutter,Mütter=die Mutter|مادر
+Frist,Fristen=die Frist|مهلت
+Urteil,Urteile,Urteils,Urteilen=das Urteil|حکم؛ قضاوت
+Fahrbahn,Fahrbahnen=die Fahrbahn|سطح راه؛ خط عبور
+Nebenkosten=die Nebenkosten|هزینه‌های جانبی (آب و برق و …)
+Führerschein,Führerscheine=der Führerschein|گواهینامهٔ رانندگی
+Tempo=das Tempo|سرعت؛ آهنگ
+Geschwindigkeit,Geschwindigkeiten=die Geschwindigkeit|سرعت
+Gehweg,Gehwege=der Gehweg|پیاده‌رو
+Kredit,Kredite,Krediten=der Kredit|وام
+Staub=der Staub|گرد و غبار
+Publikum=das Publikum|حضار؛ تماشاگران
+befahren=befahren|رانندگی کردن در (جاده)
+klären,klärt,kläre,klärte=klären|روشن کردن؛ حل کردن
+nennen,nennt,nenne,nannte=nennen|نام بردن؛ نامیدن
+ansehen,sieht an,sehe an=ansehen|نگاه کردن به
 `;
 (function(){var m={};window.FW_RAW.split('\n').forEach(function(l){var i=l.indexOf('=');if(i<1)return;var forms=l.slice(0,i).split(','),v=l.slice(i+1).split('|');forms.forEach(function(f){m[f.toLowerCase()]=v});});window.FW=m})();
