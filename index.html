@@ -275,6 +275,26 @@ html[data-skin="macos"] .schemebtn{border-radius:11px;box-shadow:none}
 
 html[data-skin="glow"][data-scheme="light"]{--page:#f3f0ff;--section:#ffffff;--text:#1b1740;--hint:#6f6a9b;--sub:#6f6a9b;--link:#6a4cff;--accent:#6a4cff;--btn:#7c5cff;--btn-text:#ffffff;--head:#5a45d6;--sep:rgba(100,80,220,.16);color-scheme:light}
 html[data-skin="glow"][data-scheme="light"] body{background:radial-gradient(900px 500px at 15% -10%,rgba(124,92,255,.18),transparent 60%),radial-gradient(700px 480px at 100% 10%,rgba(0,200,255,.12),transparent 60%),var(--page)}
+/* Skin: Weich (Neumorph) */
+html[data-skin="neu"]{--nu-l:#ffffff;--nu-d:#c5cbda}
+html[data-skin="neu"][data-scheme="light"]{--nu-l:#ffffff;--nu-d:#c5cbda;--page:#e6eaf2;--section:#e6eaf2;--text:#2c3550;--hint:#6b7590;--sub:#6b7590;--link:#5b7fe6;--accent:#5b7fe6;--btn:#7c9aee;--btn-text:#ffffff;--head:#5b7fe6;--sep:rgba(60,75,120,.1);--soft:#dfe4ef;color-scheme:light}
+html[data-skin="neu"][data-scheme="dark"],html[data-skin="neu"]:not([data-scheme]){--nu-l:#2f3650;--nu-d:#151a29;--page:#232a3d;--section:#232a3d;--text:#e8ecf8;--hint:#8f99b8;--sub:#8f99b8;--link:#8aa8ff;--accent:#8aa8ff;--btn:#5f82ea;--btn-text:#ffffff;--head:#8aa8ff;--sep:rgba(255,255,255,.07);--soft:#1c2233;color-scheme:dark}
+html[data-skin="neu"] body{background:var(--page)}
+html[data-skin="neu"] .dcard,html[data-skin="neu"] .card,html[data-skin="neu"] .group,html[data-skin="neu"] .stat,html[data-skin="neu"] .acc,html[data-skin="neu"] .tile,html[data-skin="neu"] .wk,html[data-skin="neu"] .lbx{border:0!important;background:var(--page);box-shadow:7px 7px 15px var(--nu-d),-7px -7px 15px var(--nu-l)!important}
+html[data-skin="neu"] .dcard,html[data-skin="neu"] .card,html[data-skin="neu"] .group,html[data-skin="neu"] .acc,html[data-skin="neu"] .wk,html[data-skin="neu"] .lbx{border-radius:24px}
+html[data-skin="neu"] .tile,html[data-skin="neu"] .stat{border-radius:20px}
+html[data-skin="neu"] .acc.cat{background:transparent;box-shadow:none!important}
+html[data-skin="neu"] .group .row{background:transparent;box-shadow:none}
+html[data-skin="neu"] .btn.primary{border-radius:22px;background:var(--btn);box-shadow:5px 5px 12px var(--nu-d),-4px -4px 10px var(--nu-l)}
+html[data-skin="neu"] .btn.primary:active{box-shadow:inset 3px 3px 7px rgba(0,0,0,.25),inset -2px -2px 6px rgba(255,255,255,.2)}
+html[data-skin="neu"] .tile:active,html[data-skin="neu"] .dcard:active{box-shadow:inset 4px 4px 9px var(--nu-d),inset -4px -4px 9px var(--nu-l)!important}
+html[data-skin="neu"] .tabbar{background:var(--page);border-top:0;box-shadow:0 -6px 14px var(--nu-d)}
+html[data-skin="neu"] .sheet{background:var(--page);border-radius:28px 28px 0 0;box-shadow:0 -8px 24px var(--nu-d)}
+html[data-skin="neu"] .ring-bg{stroke:var(--soft)}
+html[data-skin="neu"] .niv-big{font-size:58px;font-weight:300;letter-spacing:-.03em;line-height:1}
+html[data-skin="neu"] .niv-dots i{background:var(--page);border:0;box-shadow:inset 2px 2px 4px var(--nu-d),inset -2px -2px 4px var(--nu-l)}
+html[data-skin="neu"] .niv-dots i.d{background:var(--btn);color:#fff;box-shadow:none}
+html[data-skin="neu"] .niv-dots i.c{color:var(--accent)}
 html[data-skin="glas"]{--gl-b:rgba(255,255,255,.14);--gl-s:rgba(18,27,51,.82)}
 html[data-skin="glas"][data-scheme="light"]{--gl-b:rgba(255,255,255,.75);--gl-s:rgba(232,238,251,.86);--page:#d4dff3;--section:rgba(255,255,255,.46);--text:#1f2a44;--hint:#5d6b8a;--sub:#5d6b8a;--link:#3b6fe0;--accent:#3b6fe0;--btn:#3b6fe0;--btn-text:#ffffff;--head:#3b6fe0;--sep:rgba(60,80,130,.14);--soft:rgba(59,111,224,.14);color-scheme:light}
 html[data-skin="glas"][data-scheme="dark"],html[data-skin="glas"]:not([data-scheme]){--page:#0f172b;--section:rgba(255,255,255,.07);--text:#eef2ff;--hint:#98a4c4;--sub:#98a4c4;--link:#6b9bff;--accent:#6b9bff;--btn:#4f82f0;--btn-text:#ffffff;--head:#8fb2ff;--sep:rgba(255,255,255,.1);--soft:rgba(107,155,255,.18);color-scheme:dark}
@@ -1202,7 +1222,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
       <p class="section-h" style="margin-top:6px">Aussehen</p>
       <div class="group">
         <label class="row"><span>Sprache der Oberfläche</span><span class="val" data-show="uilang"></span><svg class="chev"><use href="#i-chev"/></svg><select id="uilang" aria-label="Sprache der Oberfläche"><option value="de" selected>Deutsch</option><option value="fa">فارسی</option></select></label>
-        <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Klar (Telegram)</option><option value="chatgpt">Tinte</option><option value="macos">Himmel</option><option value="glow">Aurora</option><option value="glas">Glas</option><option value="wald">Wald</option><option value="wueste">Wüste</option><option value="sakura">Sakura</option><option value="mitternacht">Mitternacht</option><option value="kaffee">Kaffee</option><option value="schiefer">Schiefer</option></select></label>
+        <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Klar (Telegram)</option><option value="chatgpt">Tinte</option><option value="macos">Himmel</option><option value="glow">Aurora</option><option value="glas">Glas</option><option value="neu">Weich</option><option value="wald">Wald</option><option value="wueste">Wüste</option><option value="sakura">Sakura</option><option value="mitternacht">Mitternacht</option><option value="kaffee">Kaffee</option><option value="schiefer">Schiefer</option></select></label>
         <label class="row"><span>Darstellung</span><span class="val" data-show="scheme"></span><svg class="chev"><use href="#i-chev"/></svg><select id="scheme" aria-label="Darstellung"><option value="auto" selected>Automatisch (wie Telegram)</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
         <label class="row"><span>Schrift Deutsch</span><span class="val" data-show="fontde"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontde" aria-label="Schrift Deutsch"><option value="system" selected>System</option><option value="inter">Inter (klar)</option><option value="lora">Lora (Serif)</option><option value="nunito">Nunito (rund)</option><option value="atkinson">Atkinson (gut lesbar)</option></select></label>
         <label class="row"><span>Schrift Persisch</span><span class="val" data-show="fontfa"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontfa" aria-label="Schrift Persisch"><option value="vazir" selected>Vazirmatn</option><option value="sans">Noto Sans Arabic</option><option value="naskh">Noto Naskh (Buchschrift)</option><option value="system">System (Tahoma)</option></select></label>
