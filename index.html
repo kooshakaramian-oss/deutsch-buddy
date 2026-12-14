@@ -7729,7 +7729,7 @@ const RL=(()=>{
       addInf(String(v.inf||'').toLowerCase().replace(/^sich\s+/,''));add(v.pr);add(v.pp);add(v.er);
       String(v.er||'').toLowerCase().split(/[\s,\/]+/).forEach(t=>{if(/^[a-zäöüß]{3,}t$/.test(t)){V.add(t.replace(/t$/,'st'));V.add(t.replace(/t$/,'est'))}})}))}catch(e){}
     STOP.forEach(w=>{if(!AUX.includes(w))V.delete(w)});['seit','sei','seid'].forEach(w=>V.delete(w))}
-  function tag(s){
+  function tag(s){return [];
     s=String(s||'');if(!s||/[؀-ۿ]/.test(s))return [];
     if(!ready)build();
     const T=[];let m,cl=0,prev=0;WRE.lastIndex=0;
@@ -7773,7 +7773,7 @@ function rlHtml(s){/* Text mit **fett** → HTML mit Rollenfarben */
   s=String(s||'');const R=RL.tag(s.replace(/\*\*/g,''));if(!R.some(Boolean))return gmd(s);
   let o='',i=0,k=0,m;WRE.lastIndex=0;while((m=WRE.exec(s))){o+=s.slice(i,m.index);const r=R[k++];o+=r?`\u0001${r}\u0002${m[0]}\u0003`:m[0];i=m.index+m[0].length}
   o+=s.slice(i);return gmd(o).replace(/\u0001(\w)\u0002/g,'<span class="r-$1">').replace(/\u0003/g,'</span>')}
-function rlBtn(){return `<button class="rl-i" type="button" aria-label="Farben erklärt" data-rl="1">Farben</button>`}
+function rlBtn(){return ""}
 function openRoleLegend(){openSheet(sheetHead('Satzfarben')+`<div class="rl-lg">${RL.legend.map(([r,t])=>`<span class="r-${r}">${t}</span>`).join('')}</div><p class="note" style="margin:10px 4px">Gefärbt wird nur, was sicher erkennbar ist (z. B. dem / einen / mir / mich, gängige Verben, Zeit- und Ortsangaben). Artikel behalten ihre Farbe für das Geschlecht: <span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>.</p><div class="r-ex">${rlHtml('Ich gebe **dem Kind** einen Apfel. Morgen fahre ich mit dem Zug nach Berlin.')}</div><div class="stack"><button class="btn tinted" id="rlTog">${rlOn()?'Farben ausschalten':'Farben einschalten'}</button></div>`,()=>{$('rlTog').onclick=()=>{const off=rlOn();document.documentElement.dataset.roles=off?'off':'on';try{localStorage.setItem('db_roles',off?'off':'on')}catch(e){}closeSheet();toast(off?'Satzfarben aus':'Satzfarben an')}})}
 try{if(localStorage.getItem('db_roles')==='off')document.documentElement.dataset.roles='off'}catch(e){}
 function openUnknownWord(w){const q=encodeURIComponent(w);
