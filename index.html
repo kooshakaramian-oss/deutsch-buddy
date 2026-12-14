@@ -275,6 +275,23 @@ html[data-skin="macos"] .schemebtn{border-radius:11px;box-shadow:none}
 
 html[data-skin="glow"][data-scheme="light"]{--page:#f3f0ff;--section:#ffffff;--text:#1b1740;--hint:#6f6a9b;--sub:#6f6a9b;--link:#6a4cff;--accent:#6a4cff;--btn:#7c5cff;--btn-text:#ffffff;--head:#5a45d6;--sep:rgba(100,80,220,.16);color-scheme:light}
 html[data-skin="glow"][data-scheme="light"] body{background:radial-gradient(900px 500px at 15% -10%,rgba(124,92,255,.18),transparent 60%),radial-gradient(700px 480px at 100% 10%,rgba(0,200,255,.12),transparent 60%),var(--page)}
+html[data-skin="glas"]{--gl-b:rgba(255,255,255,.14);--gl-s:rgba(18,27,51,.82)}
+html[data-skin="glas"][data-scheme="light"]{--gl-b:rgba(255,255,255,.75);--gl-s:rgba(232,238,251,.86);--page:#d4dff3;--section:rgba(255,255,255,.46);--text:#1f2a44;--hint:#5d6b8a;--sub:#5d6b8a;--link:#3b6fe0;--accent:#3b6fe0;--btn:#3b6fe0;--btn-text:#ffffff;--head:#3b6fe0;--sep:rgba(60,80,130,.14);--soft:rgba(59,111,224,.14);color-scheme:light}
+html[data-skin="glas"][data-scheme="dark"],html[data-skin="glas"]:not([data-scheme]){--page:#0f172b;--section:rgba(255,255,255,.07);--text:#eef2ff;--hint:#98a4c4;--sub:#98a4c4;--link:#6b9bff;--accent:#6b9bff;--btn:#4f82f0;--btn-text:#ffffff;--head:#8fb2ff;--sep:rgba(255,255,255,.1);--soft:rgba(107,155,255,.18);color-scheme:dark}
+html[data-skin="glas"][data-scheme="light"] body{background:radial-gradient(460px 460px at -8% -2%,#b6c7f0,transparent 70%),radial-gradient(420px 420px at 108% 62%,#e6eefe,transparent 70%),linear-gradient(160deg,#e3eaf8,#c7d4ee);background-attachment:fixed}
+html[data-skin="glas"][data-scheme="dark"] body,html[data-skin="glas"]:not([data-scheme]) body{background:radial-gradient(460px 460px at -8% -2%,#2a3a6a,transparent 70%),radial-gradient(420px 420px at 108% 62%,#18264a,transparent 70%),linear-gradient(160deg,#0e1526,#1b2644);background-attachment:fixed}
+html[data-skin="glas"] .dcard,html[data-skin="glas"] .card,html[data-skin="glas"] .group,html[data-skin="glas"] .stat,html[data-skin="glas"] .acc,html[data-skin="glas"] .tile,html[data-skin="glas"] .wk,html[data-skin="glas"] .lbx{border:1px solid var(--gl-b);box-shadow:none;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
+html[data-skin="glas"] .dcard,html[data-skin="glas"] .card,html[data-skin="glas"] .group,html[data-skin="glas"] .acc,html[data-skin="glas"] .wk,html[data-skin="glas"] .lbx{border-radius:24px}
+html[data-skin="glas"] .tile,html[data-skin="glas"] .stat{border-radius:20px}
+html[data-skin="glas"] .tabbar{background:var(--gl-s);border-top:1px solid var(--gl-b);box-shadow:none;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html[data-skin="glas"] .sheet{background:var(--gl-s);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid var(--gl-b);border-bottom:0;border-radius:28px 28px 0 0}
+html[data-skin="glas"] .acc.cat{background:transparent;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-skin="glas"] .btn.primary{border-radius:22px;box-shadow:none}
+html[data-skin="glas"] .dcard.niv{padding:18px}
+html[data-skin="glas"] .niv-big{font-size:58px;font-weight:300;letter-spacing:-.03em;line-height:1}
+html[data-skin="glas"] .niv-dots i{background:transparent;border-color:var(--gl-b)}
+html[data-skin="glas"] .niv-dots i.d{background:var(--btn);border-color:var(--btn)}
+html[data-skin="glas"] .niv-dots i.c{border-color:var(--btn)}
 .wl{display:inline;border:0;background:none;padding:0;margin:0;font:inherit;color:var(--link);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 .wl.off{color:inherit;text-decoration:none;cursor:default}
 .backlink{display:inline-block;margin:0 0 8px;padding:0;border:0;background:none;color:var(--link);font-size:15px;cursor:pointer}
@@ -1172,7 +1189,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
     <div class="stat"><b id="stArt" class="num">–</b><span>Artikel richtig</span></div>
     <div class="stat"><b id="stStreak" class="num">0</b><span>Tage in Folge</span></div>
   </div>
-  <div class="group" style="margin:14px 0 4px"><button class="row" id="openLvl"><span>Niveau-Check</span><span class="val">Wortschatz einstufen</span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" id="openMap"><span>Wissenskarte</span><span class="val">alle Wörter als Punkte</span><svg class="chev"><use href="#i-chev"/></svg></button></div>
+  <div class="group" style="margin:14px 0 4px"><button class="row" id="openNiv2"><span>Dein Niveau</span><span class="val">Test und Wähler</span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" id="openLvl"><span>Wortschatz-Check</span><span class="val">nur Wörter</span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" id="openMap"><span>Wissenskarte</span><span class="val">alle Wörter als Punkte</span><svg class="chev"><use href="#i-chev"/></svg></button></div>
   <h2 class="section-h">Letzte 7 Tage</h2>
   <div class="card" style="padding:0"><div class="week" id="week"></div></div>
   <h2 class="section-h">Lernkalender</h2>
@@ -1199,7 +1216,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
       <p class="section-h" style="margin-top:6px">Aussehen</p>
       <div class="group">
         <label class="row"><span>Sprache der Oberfläche</span><span class="val" data-show="uilang"></span><svg class="chev"><use href="#i-chev"/></svg><select id="uilang" aria-label="Sprache der Oberfläche"><option value="de" selected>Deutsch</option><option value="fa">فارسی</option></select></label>
-        <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Klar (Telegram)</option><option value="chatgpt">Tinte</option><option value="macos">Himmel</option><option value="glow">Aurora</option><option value="wald">Wald</option><option value="wueste">Wüste</option><option value="ozean">Ozean</option><option value="sakura">Sakura</option><option value="mitternacht">Mitternacht</option><option value="terminal">Terminal</option><option value="kaffee">Kaffee</option><option value="schiefer">Schiefer</option></select></label>
+        <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Klar (Telegram)</option><option value="chatgpt">Tinte</option><option value="macos">Himmel</option><option value="glow">Aurora</option><option value="glas">Glas</option><option value="wald">Wald</option><option value="wueste">Wüste</option><option value="ozean">Ozean</option><option value="sakura">Sakura</option><option value="mitternacht">Mitternacht</option><option value="terminal">Terminal</option><option value="kaffee">Kaffee</option><option value="schiefer">Schiefer</option></select></label>
         <label class="row"><span>Darstellung</span><span class="val" data-show="scheme"></span><svg class="chev"><use href="#i-chev"/></svg><select id="scheme" aria-label="Darstellung"><option value="auto" selected>Automatisch (wie Telegram)</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
         <label class="row"><span>Schrift Deutsch</span><span class="val" data-show="fontde"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontde" aria-label="Schrift Deutsch"><option value="system" selected>System</option><option value="inter">Inter (klar)</option><option value="lora">Lora (Serif)</option><option value="nunito">Nunito (rund)</option><option value="atkinson">Atkinson (gut lesbar)</option></select></label>
         <label class="row"><span>Schrift Persisch</span><span class="val" data-show="fontfa"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontfa" aria-label="Schrift Persisch"><option value="vazir" selected>Vazirmatn</option><option value="sans">Noto Sans Arabic</option><option value="naskh">Noto Naskh (Buchschrift)</option><option value="system">System (Tahoma)</option></select></label>
@@ -7362,6 +7379,7 @@ ex='<div id="nvWh" style="margin-top:18px"></div><p id="nvInf2" dir="rtl" class=
 else ex='<p dir="rtl" class="nv-p">هنوز سطحت سنجیده نشده. آزمون حدود ۴۰ سؤال و ۱۰ دقیقه است و از واژه، آرتیکل، فعل، گرامر، خواندن و شنیدن می‌پرسد.</p>';
 const h='<div style="font-size:20px;font-weight:600;margin-bottom:12px">Dein Niveau</div><div id="nvDw"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:stretch"><button type="button" class="btn" id="nvUp" aria-label="Zurück" style="background:var(--soft);margin:0;height:48px;min-height:48px">Zurück</button><button type="button" class="btn" id="nvDn" aria-label="Weiter" style="background:var(--soft);margin:0;height:48px;min-height:48px">Weiter</button></div><p id="nvInf" dir="rtl" class="nv-p"></p>'+ex+'<button type="button" class="btn primary" id="nvGo" style="margin-top:16px">'+(r?'Test wiederholen':'Einstufungstest starten')+'</button>';
 onSheetClose=()=>{nivTok++;renderNiv()};openSheet(h,()=>{nivDial(r);nivWheel(r);$('nvGo').onclick=nivIntro})}
+$('openNiv2')&&($('openNiv2').onclick=()=>openNiv());
 function nivIntro(){const hear=TTS&&voiceOK(),h='<div style="font-size:20px;font-weight:600;margin-bottom:10px">Einstufungstest</div><p dir="rtl" class="nv-p">حدود ۴۰ سؤال و ۱۰ دقیقه. سؤال‌ها خودشان را با جواب‌هایت تنظیم می‌کنند: درست بزنی سخت‌تر می‌شوند، غلط بزنی ساده‌تر.<br>اگر جواب را نمی‌دانی «Weiß nicht» بزن؛ حدس‌زدن نتیجه را خراب می‌کند.'+(hear?'':'<br>بخش Hören رد می‌شود چون این دستگاه صدای آلمانی ندارد.')+'</p><button type="button" class="btn primary" id="nvBegin" style="margin-top:12px">Los geht’s</button>';
 openSheet(h,()=>{$('nvBegin').onclick=nivStart})}
 
