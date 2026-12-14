@@ -551,6 +551,23 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .hello h1{font-size:28px;font-weight:400;letter-spacing:-.02em}
 .streak{box-shadow:none;background:var(--section);height:34px;padding:0 12px 0 10px;font-size:15px}
 .sec{margin:28px 6px 10px;font-size:12.5px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--hint)}
+/* Heute-Layout: Widgets */
+html[data-hl="widgets"] #view-lernen{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+html[data-hl="widgets"] #view-lernen>*{grid-column:1/-1;margin-top:0!important;margin-bottom:0}
+html[data-hl="widgets"] #view-lernen>#missionCard,html[data-hl="widgets"] #view-lernen>#nivCard{grid-column:auto;min-height:196px}
+html[data-hl="widgets"] #view-lernen>.hello{order:-2}html[data-hl="widgets"] #view-lernen>#missionCard,html[data-hl="widgets"] #view-lernen>#nivCard{order:-1}
+html[data-hl="widgets"] #missionCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 12px}
+html[data-hl="widgets"] #missionCard .dc-top{flex-direction:column;gap:0}
+html[data-hl="widgets"] #missionCard .ring{width:92px;height:92px}
+html[data-hl="widgets"] #missionCard .dc-info{display:none}
+html[data-hl="widgets"] #missionCard .btn{width:100%;margin:0;height:40px}
+html[data-hl="widgets"] #missionCard .btn[hidden]{display:none}
+html[data-hl="widgets"] #nivCard{display:flex;padding:14px 12px}
+html[data-hl="widgets"] #nivCard .niv-b{flex-direction:column-reverse;justify-content:center;align-items:center;text-align:center;gap:6px;flex:1}
+html[data-hl="widgets"] #nivCard .niv-l{align-items:center;text-align:center}
+html[data-hl="widgets"] #nivCard .niv-big{font-size:56px}
+html[data-hl="widgets"] #nivCard .niv-dots{display:none}
+html[data-hl="widgets"] #nivCard{flex-direction:column}
 .dcard.niv{padding:13px 16px 14px;margin-top:10px}.niv-b{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;color:inherit;padding:0}.niv-l{display:flex;flex-direction:column;gap:4px}.niv-l b{font-size:17px;font-weight:600}.niv-l span{font-size:13px;color:var(--hint)}.niv-big{font-size:40px;font-weight:600;color:var(--btn)}.niv-dots{display:flex;justify-content:space-between;position:relative;margin-top:14px}.niv-dots::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:2px;background:var(--sep)}.niv-dots i{position:relative;width:28px;height:28px;border-radius:50%;background:var(--section);border:2px solid var(--sep);display:flex;align-items:center;justify-content:center;font-size:10px;font-style:normal;color:var(--hint)}.niv-dots i.d{background:var(--btn);border-color:var(--btn);color:var(--btn-text)}.niv-dots i.c{border-color:var(--btn);color:var(--btn);box-shadow:0 0 0 4px var(--soft)}
 .nv-top{display:flex;justify-content:space-between;font-size:13px;color:var(--hint)}.nv-bar{height:6px;border-radius:3px;background:var(--sep);overflow:hidden;margin:8px 0 18px}.nv-bar i{display:block;height:100%;background:var(--btn);transition:width .25s}.nv-q{font-size:19px;line-height:1.5;margin-bottom:16px}.nv-o{display:block;width:100%;text-align:left;min-height:50px;padding:12px 16px;margin-bottom:10px;border-radius:14px;background:var(--soft);color:var(--text);font-size:16px}.nv-o.fa{direction:rtl;text-align:right;font-family:var(--fa)}.nv-o.idk{background:transparent;border:1px dashed var(--sep);color:var(--hint)}.nv-o:active{transform:scale(.99)}.nv-p{font-size:14px;line-height:1.8;font-family:var(--fa);margin:10px 0}
 .dcard{background:var(--section);border-radius:22px;padding:18px;box-shadow:0 1px 0 var(--sep)}
@@ -1203,6 +1220,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
       <div class="group">
         <label class="row"><span>Sprache der Oberfläche</span><span class="val" data-show="uilang"></span><svg class="chev"><use href="#i-chev"/></svg><select id="uilang" aria-label="Sprache der Oberfläche"><option value="de" selected>Deutsch</option><option value="fa">فارسی</option></select></label>
         <label class="row"><span>Design</span><span class="val" data-show="design"></span><svg class="chev"><use href="#i-chev"/></svg><select id="design" aria-label="Design"><option value="standard" selected>Klar (Telegram)</option><option value="chatgpt">Tinte</option><option value="macos">Himmel</option><option value="glow">Aurora</option><option value="glas">Glas</option><option value="wald">Wald</option><option value="wueste">Wüste</option><option value="sakura">Sakura</option><option value="mitternacht">Mitternacht</option><option value="kaffee">Kaffee</option><option value="schiefer">Schiefer</option></select></label>
+        <label class="row"><span>Heute-Layout</span><span class="val" data-show="hlayout"></span><svg class="chev"><use href="#i-chev"/></svg><select id="hlayout" aria-label="Heute-Layout"><option value="standard" selected>Standard</option><option value="widgets">Widgets</option></select></label>
         <label class="row"><span>Darstellung</span><span class="val" data-show="scheme"></span><svg class="chev"><use href="#i-chev"/></svg><select id="scheme" aria-label="Darstellung"><option value="auto" selected>Automatisch (wie Telegram)</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
         <label class="row"><span>Schrift Deutsch</span><span class="val" data-show="fontde"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontde" aria-label="Schrift Deutsch"><option value="system" selected>System</option><option value="inter">Inter (klar)</option><option value="lora">Lora (Serif)</option><option value="nunito">Nunito (rund)</option><option value="atkinson">Atkinson (gut lesbar)</option></select></label>
         <label class="row"><span>Schrift Persisch</span><span class="val" data-show="fontfa"></span><svg class="chev"><use href="#i-chev"/></svg><select id="fontfa" aria-label="Schrift Persisch"><option value="vazir" selected>Vazirmatn</option><option value="sans">Noto Sans Arabic</option><option value="naskh">Noto Naskh (Buchschrift)</option><option value="system">System (Tahoma)</option></select></label>
@@ -7198,8 +7216,8 @@ function updateRateLabels(k){document.querySelectorAll('[data-level]').forEach(b
 const STUFEN={4:{name:'Sehr sicher',tage:30},3:{name:'Gut',tage:7},2:{name:'Teilweise',tage:3},1:{name:'Nicht gewusst',tage:1}};
 
 /* ---------- UI settings ---------- */
-const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','scheme','fs','iconset','autotrans','tempo','fontde','fontfa','uilang'];
-function applyDesign(){const v=($('design')&&$('design').value)||'standard',h=document.documentElement;if(v==='standard')delete h.dataset.skin;else h.dataset.skin=v;try{const c=getComputedStyle(h).getPropertyValue('--page').trim();const m=document.querySelector('meta[name=theme-color]');if(m&&c)m.setAttribute('content',c);if(inTg&&ver('6.1')&&/^#/.test(c)){tg.setHeaderColor(c);tg.setBackgroundColor(c)}}catch(e){}}
+const SETTINGS=['filterThema','filterNiveau','filterWortart','auswahl','modus','richtung','anzahl','schwierigkeit','tagesziel','design','hlayout','scheme','fs','iconset','autotrans','tempo','fontde','fontfa','uilang'];
+function applyDesign(){const v=($('design')&&$('design').value)||'standard',h=document.documentElement;{const hl=$('hlayout');if(hl&&hl.value!=='standard')h.dataset.hl=hl.value;else delete h.dataset.hl}if(v==='standard')delete h.dataset.skin;else h.dataset.skin=v;try{const c=getComputedStyle(h).getPropertyValue('--page').trim();const m=document.querySelector('meta[name=theme-color]');if(m&&c)m.setAttribute('content',c);if(inTg&&ver('6.1')&&/^#/.test(c)){tg.setHeaderColor(c);tg.setBackgroundColor(c)}}catch(e){}}
 let ui=load(UI,{})||{};if(ui.design==='terminal'||ui.design==='ozean'){ui.design='standard';try{store(UI,ui)}catch(e){}}
 const hiddenT=new Set(Array.isArray(ui.hiddenTopics)?ui.hiddenTopics:[]);
 const TGROUPS=[
@@ -7262,7 +7280,7 @@ function updateFilterInfo(){const items=filterKarten();const a=$('auswahl').valu
 SETTINGS.forEach(id=>{const s=$(id);if(ui[id]!=null&&[...s.options].some(o=>o.value===ui[id]))s.value=ui[id]});
 $('zufall').checked=!!ui.zufall;$('autoSpeak').checked=!!ui.autoSpeak;
 function persistUI(){SETTINGS.forEach(id=>ui[id]=$(id).value);ui.zufall=$('zufall').checked;ui.autoSpeak=$('autoSpeak').checked;store(UI,ui);try{cloudDirty()}catch(e){}}
-SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design'||id==='scheme'){applyScheme();applyDesign()}if(id==='fs')applyFs();if(id==='iconset')applyIcons();if(id==='uilang')applyUiLang($('uilang').value);if(id==='fontde'||id==='fontfa'){applyFonts();updFontPrev()}}));
+SETTINGS.concat(['zufall','autoSpeak']).forEach(id=>$(id).addEventListener('change',()=>{haptic.tap();persistUI();showValues();updateFilterInfo();if(id==='design'||id==='scheme'){applyScheme();applyDesign()}if(id==='hlayout')applyDesign();if(id==='fs')applyFs();if(id==='iconset')applyIcons();if(id==='uilang')applyUiLang($('uilang').value);if(id==='fontde'||id==='fontfa'){applyFonts();updFontPrev()}}));
 
 /* ---------- Tabs ---------- */
 let currentTab='lernen';
@@ -8568,7 +8586,7 @@ const CS=(inTg&&ver('6.9')&&tg.CloudStorage)?tg.CloudStorage:null;
 const cloud={state:CS?'bereit':'aus',last:0,busy:false,err:''};
 const m60=x=>Math.round((x||0)/6e4);
 const asciiEsc=s=>s.replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
-const UI_KEYS=['design','scheme','fs','iconset','autotrans','tempo','fontde','fontfa','uilang','tagesziel','schwierigkeit','hiddenTiles','hiddenBoxes','hiddenAny','hiddenAnyNames'];
+const UI_KEYS=['design','hlayout','scheme','fs','iconset','autotrans','tempo','fontde','fontfa','uilang','tagesziel','schwierigkeit','hiddenTiles','hiddenBoxes','hiddenAny','hiddenAnyNames'];
 function uiPack(){const o={};UI_KEYS.forEach(k=>{if(ui[k]!=null)o[k]=ui[k]});return o}
 function uiAdopt(r){if(!r||typeof r!=='object'||ui.design!=null||ui.fs!=null)return false;let c=false;UI_KEYS.forEach(k=>{if(r[k]!=null){ui[k]=r[k];c=true}});if(!c)return false;store(UI,ui);
   try{SETTINGS.forEach(id=>{const e=$(id);if(ui[id]!=null&&[...e.options].some(o=>o.value===ui[id]))e.value=ui[id]});showValues();applyScheme();applyDesign();try{applyUiLang($('uilang').value)}catch(e){}applyFs();applyFonts();applyIcons();applyTiles()}catch(e){}return true}
