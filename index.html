@@ -20,6 +20,8 @@
 <script src="wortschatz-glossar.js"></script>
 <script src="wortschatz-gegenstaende.js"></script>
 <script src="wortschatz-syn.js"></script>
+<script src="wortschatz-satz.js"></script>
+<script src="wortformen.js"></script>
 <script src="beispiele-challenge.js"></script>
 <script src="beispiele-besser.js"></script>
 <script src="beispiele-fix.js"></script>
@@ -7779,15 +7781,37 @@ try{if(localStorage.getItem('db_roles')==='off')document.documentElement.dataset
 function openUnknownWord(w){const q=encodeURIComponent(w);
   openSheet(`${sheetHead(esc(w)+spkBtn(w))}<p class="note" style="margin:0 4px 10px">Dieses Wort hat noch keine Karte in deinem Wortschatz.</p><div class="stack"><button class="btn primary" id="unkAdd">Zu meinen Wörtern hinzufügen</button><a class="btn tinted" style="margin-top:8px;display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://translate.google.com/?sl=de&tl=fa&text=${q}&op=translate">Bedeutung auf Persisch ansehen (online)</a><a class="btn tinted" style="margin-top:8px;display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.dict.cc/?s=${q}">Im Wörterbuch nachschlagen (online)</a></div>`,()=>{$('unkAdd').onclick=()=>{closeSheet();setTimeout(()=>openEditor(null,w),60)}})}
 document.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('[data-unk]');if(u){e.preventDefault();e.stopPropagation();haptic.tap();openUnknownWord(u.dataset.unk)}},true);
-window.RL=RL;window.rlHtml=rlHtml;window.tapW=tapW;
+window.RL=RL;window.rlHtml=rlHtml;window.tapW=tapW;window.twFind=twFind;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rl]');if(b){e.preventDefault();e.stopPropagation();openRoleLegend()}},true);
-function twFind(w){const q=nA(w);const lem=[...(formIdx.get(q)||[])];const out=[];KARTEN.forEach(k=>{if(!vis(k))return;const d=stripArt(nA(P(k).main).replace(/\s*[,\/].*$/,'')).trim();if(d===q||lem.includes(d))out.push(k)});return out}
+let twIdx=null,twN=-1;
+function twBuild(){twIdx={V:new Map(),N:new Map(),A:new Map(),X:new Map()};KARTEN.forEach(k=>{if(!vis(k))return;const d=stripArt(nA(P(k).main).replace(/\s*[,\/].*$/,'')).replace(/^sich\s+/,'').trim();if(!d||d.includes(' '))return;let t;try{t=k.wortart||wortartBestimmen(k)}catch(e){t=''}const m=t==='Verb'?twIdx.V:t==='Nomen'?twIdx.N:t==='Adjektiv'?twIdx.A:twIdx.X;if(!m.has(d))m.set(d,k)});twN=KARTEN.length}
+const twUm=x=>x.replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u');
+function twGuess(q){if(!twIdx||twN!==KARTEN.length)twBuild();const I=twIdx,r=[];const tryV=x=>{if(x.length>=3&&I.V.has(x))r.push(I.V.get(x))},tryN=x=>{if(x.length>=3&&I.N.has(x))r.push(I.N.get(x))},tryA=x=>{if(x.length>=3&&I.A.has(x))r.push(I.A.get(x))};
+  const cut=(sfx)=>q.endsWith(sfx)&&q.length-sfx.length>=3?q.slice(0,-sfx.length):null;let b;
+  /* Verben */
+  if(b=cut('e'))tryV(b+'en');if(b=cut('st'))tryV(b+'en');if(b=cut('est'))tryV(b+'en');if(b=cut('t'))tryV(b+'en');if(b=cut('et'))tryV(b+'en');
+  if(b=cut('te'))tryV(b+'en');if(b=cut('ten'))tryV(b+'en');if(b=cut('test'))tryV(b+'en');if(b=cut('tet'))tryV(b+'en');if(b=cut('etest'))tryV(b+'en');if(b=cut('ete'))tryV(b+'en');if(b=cut('eten'))tryV(b+'en');
+  if(/^ge.{3,}t$/.test(q))tryV(q.slice(2,-1)+'en');if(/^ge.{3,}et$/.test(q))tryV(q.slice(2,-2)+'en');if(/^ge.{3,}en$/.test(q))tryV(q.slice(2));
+  if(b=cut('n'))tryV(b+'en');if(b=cut('en'))tryV(b+'en');if(b=cut('est'))tryV(b+'en');
+  if(b=cut('t'))tryV(b+'n');
+  /* Nomen (Plural, Genitiv, Dativ) */
+  for(const x of ['e','en','n','s','es','er','ern','ns'])if(b=cut(x)){tryN(b);tryN(twUm(b));if(x==='er'||x==='e'){const u=b.replace(/a([^a]*)$/,'ä$1').replace(/o([^o]*)$/,'ö$1').replace(/u([^u]*)$/,'ü$1').replace(/au([^u]*)$/,'äu$1');tryN(u)}tryN(b+'e');tryN(b+'in')}
+  if(q.endsWith('äuse'))tryN(q.slice(0,-4)+'aus');if(q.endsWith('ä'))0;
+  /* Adjektive */
+  for(const x of ['e','en','er','es','em','ere','eren','erer','eres','erem','ste','sten','ster','stes','stem','st'])if(b=cut(x)){tryA(b);tryA(twUm(b)===b?b:b);if(x[0]!=='s'){tryN(b)}}
+  /* Adjektive mit Umlaut im Komparativ */
+  if(/(er|ere|eren|ste|sten)$/.test(q)){const st=q.replace(/(ere|eren|erer|eres|erem|er|ste|sten|ster|stes)$/,'');['a','o','u'].forEach(()=>{});const un=st.replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u');tryA(un)}
+  /* Nomen-Plural mit Umlaut + e/er */
+  const seen=new Set();return r.filter(k=>!seen.has(k)&&seen.add(k))}
+function twFind(w){const q=nA(w);const lem=[...(formIdx.get(q)||[])];const out=[];KARTEN.forEach(k=>{if(!vis(k))return;const d=stripArt(nA(P(k).main).replace(/\s*[,\/].*$/,'')).trim();if(d===q||lem.includes(d))out.push(k)});if(!out.length){try{const g=twGuess(q);if(g.length)return g.slice(0,2)}catch(e){}}return out}
 function openWordTap(w,sentence){const found=twFind(w);
   if(found.length){const k=found[0],p=P(k);
     openSheet(`${sheetHead(artHTML(p.main)+spkBtn(p.main))}<div class="sheet-fa">${esc(p.faFull)}</div><div class="tags"><span>${esc(k.level||'')}</span><span>${esc(k.topic||'')}</span></div><div class="stack"><button class="btn primary" id="twFav">${isFav(k)?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}</button><button class="btn tinted" id="twFolder" style="margin-top:8px">${esc(folderLabel(k))}</button><div class="btn-row" style="margin-top:8px"><button class="btn tinted" id="twPractice">Üben</button><button class="btn tinted" id="twDetail">Details</button></div></div>${found.length>1?`<div class="info-label" style="margin:14px 4px 6px">Weitere Treffer</div><div class="list" id="twMore">${found.slice(1,5).map(x=>rowHTML(x,'')).join('')}</div>`:''}`,()=>{wireClose();
       $('twFav').onclick=()=>{const on=toggleFav(k.de);$('twFav').textContent=on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen';$('twFolder').textContent=folderLabel(k)};
       $('twFolder').onclick=()=>openFolderPicker(k);$('twPractice').onclick=()=>{closeSheet();start({src:'single',card:k})};$('twDetail').onclick=()=>openDetail(k);
       const m=$('twMore');if(m)bindRows(m)});return}
+  const fw=window.FW&&window.FW[String(w).toLowerCase()];
+  if(fw){openSheet(`${sheetHead(esc(w)+spkBtn(w))}<div class="sheet-fa">${esc(fw[1])}</div><div class="tags"><span>${esc(fw[0])}</span></div>`,()=>{wireClose()});return}
   openSheet(`${sheetHead(esc(w))}<p class="note" style="margin:0 4px 14px">Dieses Wort ist noch nicht in deinen Wörtern. Du kannst es mit der persischen Bedeutung und dem Satz hinzufügen.</p><div class="stack"><button class="btn primary" id="twAdd">Als neues Wort hinzufügen</button><button class="btn tinted" id="twAddFav" style="margin-top:8px">Hinzufügen und als Favorit</button></div>`,()=>{wireClose();
     const go=fav=>{closeSheet();setTimeout(()=>openEditor(null,w,{de:sentence||'',fa:'',fav}),120)};$('twAdd').onclick=()=>go(false);$('twAddFav').onclick=()=>go(true)})}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tw');if(!t)return;e.preventDefault();e.stopPropagation();haptic.tap();const blk=t.closest('.info-de');openWordTap(t.dataset.tw,blk?blk.textContent:'')},true);
