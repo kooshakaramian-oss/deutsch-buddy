@@ -534,6 +534,8 @@ html[data-scheme="dark"]{--shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .hello h1{font-size:28px;font-weight:400;letter-spacing:-.02em}
 .streak{box-shadow:none;background:var(--section);height:34px;padding:0 12px 0 10px;font-size:15px}
 .sec{margin:28px 6px 10px;font-size:12.5px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--hint)}
+.niv-b{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;color:inherit;padding:0}.niv-l{display:flex;flex-direction:column;gap:4px}.niv-l b{font-size:17px;font-weight:600}.niv-l span{font-size:13px;color:var(--hint)}.niv-big{font-size:40px;font-weight:600;color:var(--btn)}.niv-dots{display:flex;justify-content:space-between;position:relative;margin-top:14px}.niv-dots::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:2px;background:var(--sep)}.niv-dots i{position:relative;width:28px;height:28px;border-radius:50%;background:var(--section);border:2px solid var(--sep);display:flex;align-items:center;justify-content:center;font-size:10px;font-style:normal;color:var(--hint)}.niv-dots i.d{background:var(--btn);border-color:var(--btn);color:var(--btn-text)}.niv-dots i.c{border-color:var(--btn);color:var(--btn);box-shadow:0 0 0 4px var(--soft)}
+.nv-top{display:flex;justify-content:space-between;font-size:13px;color:var(--hint)}.nv-bar{height:6px;border-radius:3px;background:var(--sep);overflow:hidden;margin:8px 0 18px}.nv-bar i{display:block;height:100%;background:var(--btn);transition:width .25s}.nv-q{font-size:19px;line-height:1.5;margin-bottom:16px}.nv-o{display:block;width:100%;text-align:left;min-height:50px;padding:12px 16px;margin-bottom:10px;border-radius:14px;background:var(--soft);color:var(--text);font-size:16px}.nv-o.fa{direction:rtl;text-align:right;font-family:var(--fa)}.nv-o.idk{background:transparent;border:1px dashed var(--sep);color:var(--hint)}.nv-o:active{transform:scale(.99)}.nv-p{font-size:14px;line-height:1.8;font-family:var(--fa);margin:10px 0}
 .dcard{background:var(--section);border-radius:22px;padding:18px;box-shadow:0 1px 0 var(--sep)}
 .dc-top{display:flex;align-items:center;gap:18px}
 .dcard .ring{width:94px;height:94px}
@@ -1042,6 +1044,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
 
   <section class="dcard wk" id="weekCard" role="button" tabindex="0" aria-label="Wochenziel ändern"><div class="wk-top"><b>Wochenziel</b><span id="wkTxt" class="num"></span></div><div class="wk-bar"><i id="wkBar"></i></div><div class="wk-dots" id="wkDots"></div><small id="wkSub"></small></section>
 
+  <section class="dcard niv" id="nivCard" aria-label="Niveau"></section>
   <section class="dcard lbx" id="leitnerCard" aria-label="Lernbox"><div class="lb-top"><b>Lernbox</b><span class="lb-hint" id="lbHint"></span></div><div class="lb-row" id="lbRow"></div></section>
   <div class="bk-nudge" id="bkNudge" hidden><span id="bkNudgeT"></span><button class="reveal-link" type="button" id="bkNudgeBtn" style="margin:0;flex:none">Jetzt sichern</button></div>
 
@@ -7270,6 +7273,98 @@ const EMO={'Präfixverben':['','#7c6cf0'],'Basis: Funktionswörter':['','#5b8def
 function streak(){const days=new Set((daten.history||[]).map(h=>dayKey(h.ts)));let n=0,t=Date.now();if(!days.has(dayKey(t)))t-=864e5;while(days.has(dayKey(t))){n++;t-=864e5}return {n,today:days.has(dayKey(Date.now()))}}
 function setRing(el,frac){el.style.strokeDashoffset=String(326.7*(1-Math.max(0,Math.min(1,frac))))}
 
+/* ---------- Niveau (Einstufung) ---------- */
+const NIV_K='db_niveau',LV6=['A1','A2','B1','B2','C1','C2'];
+const NIVD=[
+{c:'A1',n:'Einstieg',fa:'جمله‌های ساده و آشنای روزمره را می‌فهمی و سؤال ساده می‌پرسی.'},
+{c:'A2',n:'Alltag',fa:'جمله‌های پرکاربرد دربارهٔ خرید، کار و خانواده را می‌فهمی.'},
+{c:'B1',n:'Selbstständig',fa:'نکات اصلی گفتار واضح را می‌فهمی و از تجربه‌هایت تعریف می‌کنی.'},
+{c:'B2',n:'Beruf und Uni',fa:'متن‌های پیچیده را می‌فهمی و روان و بدون آماده‌سازی حرف می‌زنی.'},
+{c:'C1',n:'Fließend',fa:'متن‌های سخت و بلند را می‌فهمی و دقیق و انعطاف‌پذیر می‌نویسی.'},
+{c:'C2',n:'Meisterhaft',fa:'تقریباً همه‌چیز را بی‌زحمت می‌فهمی و خیلی دقیق بیان می‌کنی.'}];
+const NIVS=[{id:'wort',n:'Wortschatz',cnt:8,pool:'wort'},{id:'art',n:'Artikel',cnt:6,pool:'art'},{id:'verb',n:'Verbformen',cnt:6,pool:'verb'},{id:'gram',n:'Grammatik',cnt:10,pool:'gram'},{id:'lese',n:'Lesen',cnt:5,pool:'lese'},{id:'hoer',n:'Hören',cnt:5,pool:'lese',hear:true}];
+function nivGet(){try{const v=JSON.parse(localStorage.getItem(NIV_K)||'null');return v&&typeof v.lev==='number'?v:null}catch(e){return null}}
+function nivSet(o){try{localStorage.setItem(NIV_K,JSON.stringify(o))}catch(e){}}
+const nvE=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nvShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let NIVP=null;
+function nivPools(){if(NIVP)return NIVP;
+const cl=l=>l==='B1'?2:l==='B2'?3:l==='C1/C2'?4:1,P={wort:[],art:[],verb:[],gram:[],lese:[]};
+KARTEN.forEach(k=>{const de=String(k.de||'').trim(),fa=String(k.fa||'').trim(),lv=cl(k.level);if(!de||!fa)return;
+if(/^[A-Za-zÄÖÜäöüß]{3,}$/.test(de)&&fa.length<=30&&!/[\/؛]/.test(fa))P.wort.push({lv,de,fa});
+const m=de.match(/^(der|die|das)\s+([A-ZÄÖÜ][^\s,\/()]+)\s*(,.*)?$/i);if(m&&!/\(Pl\)/i.test(de))P.art.push({lv,art:m[1].toLowerCase(),w:m[2]});
+if(k.pr&&k.p2&&/^[a-zäöüß]+en$/.test(de)&&/^(hat|ist) [a-zäöüß]+$/.test(k.p2)){const stem=de.slice(0,-2),pref=/^(be|ge|er|ver|zer|ent|emp|miss)/.test(de)?'':'ge',reg=k.p2.split(' ')[0]+' '+pref+stem+(/[td]$/.test(stem)?'et':'t'),sw=(k.p2.startsWith('hat')?'ist':'hat')+' '+k.p2.split(' ')[1];if(reg!==k.p2)P.verb.push({lv,de,p2:k.p2,reg,sw})}
+const e=k.ex;if(e&&e.de&&e.fa&&e.de.length>=20&&e.de.length<=110&&e.fa.length<=130)P.lese.push({lv,de:e.de,fa:e.fa})});
+const G={A1:0,A2:1,B1:2,B2:3};
+(window.GRAM||[]).forEach(u=>(u.q||[]).forEach(q=>{if(q&&q.q&&Array.isArray(q.o)&&q.o.length>=2&&typeof q.a==='number'&&q.o[q.a]!=null)P.gram.push({lv:G[u.level]!=null?G[u.level]:1,q})}));
+return NIVP=P}
+function nivOthers(arr,it,n,key){const out=[],seen=new Set([key(it)]);for(const o of nvShuf(arr)){if(Math.abs(o.lv-it.lv)>1)continue;const k=key(o);if(seen.has(k))continue;seen.add(k);out.push(o);if(out.length>=n)break}return out}
+function nivMake(sec,it,P){
+if(sec.pool==='wort'){const o=nivOthers(P.wort,it,2,x=>x.fa),opts=nvShuf([it.fa].concat(o.map(x=>x.fa)));return {lv:it.lv,html:'Was bedeutet <b>'+nvE(it.de)+'</b>?',opts,a:opts.indexOf(it.fa),fa:1}}
+if(sec.pool==='art'){const opts=['der','die','das'];return {lv:it.lv,html:'<b>___ '+nvE(it.w)+'</b>',opts,a:opts.indexOf(it.art),fa:0}}
+if(sec.pool==='verb'){const opts=nvShuf([it.p2,it.reg,it.sw]);return {lv:it.lv,html:'Perfekt von <b>„'+nvE(it.de)+'“</b>:<br><span style="color:var(--hint)">er/sie …</span>',opts,a:opts.indexOf(it.p2),fa:0}}
+if(sec.pool==='gram'){const c=it.q.o[it.q.a],opts=nvShuf(it.q.o);return {lv:it.lv,html:nvE(it.q.q),opts,a:opts.indexOf(c),fa:0}}
+const o=nivOthers(P.lese,it,2,x=>x.fa),opts=nvShuf([it.fa].concat(o.map(x=>x.fa)));
+if(sec.hear)return {lv:it.lv,html:'Höre den Satz. Was bedeutet er?',hear:it.de,opts,a:opts.indexOf(it.fa),fa:1};
+return {lv:it.lv,html:'Was bedeutet dieser Satz?<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:17px">'+nvE(it.de)+'</div>',opts,a:opts.indexOf(it.fa),fa:1}}
+let nv=null;
+function nivStart(){const P=nivPools(),hear=TTS&&voiceOK(),secs=NIVS.filter(s=>(hear||!s.hear)&&P[s.pool].length>=8).map(def=>({def,theta:1.5,step:.8,n:0,used:new Set(),log:[],cap:P[def.pool].reduce((a,b)=>Math.max(a,b.lv),0)+.99}));
+nv={secs,si:0,total:secs.reduce((a,s)=>a+s.def.cnt,0),done:0,P,cur:null};onSheetClose=()=>{nv=null;try{speechSynthesis.cancel()}catch(e){}renderNiv()};nivAsk()}
+function nivAsk(){const s=nv.secs[nv.si];if(!s)return nivFinish();if(s.n>=s.def.cnt){nv.si++;return nivAsk()}
+const arr=nv.P[s.def.pool];let best=null,bd=99;for(const it of arr){if(s.used.has(it))continue;const d=Math.abs(it.lv-s.theta)+Math.random()*.9;if(d<bd){bd=d;best=it}}
+if(!best){nv.si++;return nivAsk()}s.used.add(best);nv.cur={s,q:nivMake(s.def,best,nv.P)};nivShow()}
+function nivShow(){const {s,q}=nv.cur,pct=Math.round(nv.done/nv.total*100);
+const o=q.opts.map((t,i)=>'<button type="button" class="nv-o'+(q.fa?' fa':'')+'" data-i="'+i+'">'+nvE(t)+'</button>').join('')+'<button type="button" class="nv-o idk" data-i="-1">Weiß nicht</button>';
+const h='<div class="nv-top"><span>'+s.def.n+'</span><span>'+(nv.done+1)+' / '+nv.total+'</span></div><div class="nv-bar"><i style="width:'+pct+'%"></i></div><div class="nv-q">'+q.html+(q.hear?'<div><button type="button" class="btn" id="nvPlay" style="margin-top:12px">Nochmal hören</button></div>':'')+'</div>'+o;
+if(sheetOpen&&$('sheetBody').querySelector('.nv-top'))$('sheetBody').innerHTML=h;else openSheet(h);
+$('sheetBody').querySelectorAll('.nv-o').forEach(b=>b.onclick=()=>nivAnswer(+b.dataset.i));
+const pb=$('nvPlay');if(pb){pb.onclick=()=>speak(q.hear,.85);setTimeout(()=>{if(nv&&nv.cur&&nv.cur.q===q)speak(q.hear,.85)},350)}}
+function nivAnswer(i){if(!nv||!nv.cur)return;const {s,q}=nv.cur,ok=i===q.a;s.log.push({lv:q.lv,ok});s.theta=Math.max(0,Math.min(s.cap,s.theta+(ok?s.step:-s.step)));s.step*=.85;s.n++;nv.done++;nv.cur=null;try{speechSynthesis.cancel()}catch(e){}nivAsk()}
+function nivFinish(){const secs=nv.secs,est={},logs=[];let cons=0,tot=0,near=0;
+secs.forEach(s=>{est[s.def.id]=Math.round(s.theta*100)/100;s.log.forEach(l=>{tot++;if((l.ok&&l.lv<=s.theta+.75)||(!l.ok&&l.lv>=s.theta-.75))cons++;if(Math.abs(l.lv-s.theta)<=1)near++})});
+const v=secs.map(s=>s.theta),avg=v.reduce((a,b)=>a+b,0)/v.length,weak=Math.min.apply(null,v),lev=Math.max(0,Math.min(5,Math.min(Math.floor(avg),Math.floor(weak)+1))),prog=Math.max(0,Math.min(.95,avg-lev));
+const rel=tot?(cons/tot)*.6+Math.min(1,near/20)*.4:0;
+nivSet({ts:Date.now(),lev,prog,avg:Math.round(avg*100)/100,secs:est,rel:Math.round(rel*100)/100,n:tot});nv=null;onSheetClose=()=>{try{speechSynthesis.cancel()}catch(e){}renderNiv()};openNiv();renderNiv()}
+function nivRelTxt(r){return r>=.75?['hoch','اطمینان بالا: جواب‌هایت با هم سازگار بودند.']:r>=.55?['mittel','اطمینان متوسط: اگر دو هفتهٔ دیگر دوباره بسنجی دقیق‌تر می‌شود.']:['niedrig','اطمینان پایین: جواب‌ها ناسازگار بودند. بعد از کمی تمرین دوباره تست کن.']}
+function renderNiv(){const el=$('nivCard');if(!el)return;const r=nivGet();
+const dots=LV6.map((c,i)=>'<i class="'+(r?(i<r.lev?'d':i===r.lev?'c':''):'')+'">'+c+'</i>').join('');
+el.innerHTML='<button type="button" class="niv-b" id="nivOpen"><div class="niv-l"><b>Dein Niveau</b><span>'+(r?NIVD[r.lev].n+' · Stand '+new Date(r.ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'Noch nicht gemessen · Test starten')+'</span></div><div class="niv-big">'+(r?LV6[r.lev]:'?')+'</div></button><div class="niv-dots">'+dots+'</div>';
+$('nivOpen').onclick=()=>openNiv()}
+let nivTok=0;
+function nivDial(r){const my=++nivTok,CUR=r?r.lev:-1,PR=r?r.prog:0,cx=-70,cy=220,R=230;let cur=CUR<0?0:CUR,tg=cur;
+function info(i){const s=CUR<0?'':i<CUR?'رسیده‌ای':i===CUR?'سطح فعلی تو':i===CUR+1?'هدف بعدی، '+Math.round(PR*100)+'٪ راه را رفته‌ای':'مرحلهٔ دورتر';const e=$('nvInf');if(e)e.innerHTML='<b style="font-weight:600">'+NIVD[i].c+' · '+NIVD[i].n+'</b>'+(s?' — '+s:'')+'<br>'+NIVD[i].fa}
+function draw(){let s='<svg width="100%" viewBox="0 0 380 440" role="img" aria-label="Niveau-Wähler"><rect width="380" height="440" rx="18" style="fill:var(--page)"/><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" style="stroke:var(--sep)" stroke-width="1.5"/>';
+for(let i=0;i<6;i++){const th=(i-cur)*28;if(Math.abs(th)>78)continue;const rad=th*Math.PI/180,x=cx+R*Math.cos(rad),y=cy+R*Math.sin(rad),sel=Math.abs(i-cur)<.5,op=Math.max(0,1-Math.abs(th)/90);
+s+='<g data-i="'+i+'" style="cursor:pointer" opacity="'+op.toFixed(2)+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="24" fill="transparent"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(sel?6:4)+'" style="fill:'+(sel?'var(--btn)':'var(--hint)')+'"/>';
+if(!sel)s+='<text x="'+(x+30).toFixed(1)+'" y="'+(y+11).toFixed(1)+'" text-anchor="middle" transform="rotate('+th.toFixed(1)+' '+(x+30).toFixed(1)+' '+y.toFixed(1)+')" style="fill:var(--hint);font:600 30px var(--de);opacity:.6">0'+(i+1)+'</text>';s+='</g>'}
+const idx=Math.round(cur),o=Math.max(0,1-2*Math.abs(cur-idx)),st=CUR<0?'':idx<CUR?'Erreicht':idx===CUR?'Du bist hier':idx===CUR+1?'Nächstes Ziel':'Noch weit';
+s+='<g opacity="'+o.toFixed(2)+'" style="pointer-events:none"><text x="184" y="236" style="fill:var(--text);font:600 64px var(--de)">'+NIVD[idx].c+'</text><text x="186" y="262" style="fill:var(--text);font:500 15px var(--de)">'+NIVD[idx].n+'</text><text x="186" y="282" style="fill:var(--hint);font:400 13px var(--de)">'+st+'</text>';
+if(idx===CUR)s+='<rect x="186" y="294" width="150" height="6" rx="3" style="fill:var(--sep)"/><rect x="186" y="294" width="'+(150*PR).toFixed(1)+'" height="6" rx="3" style="fill:var(--btn)"/>';
+$('nvDw').innerHTML=s+'</g></svg>'}
+function tick(){if(my!==nivTok||!$('nvDw'))return;cur+=(tg-cur)*.25;if(Math.abs(tg-cur)<.003)cur=tg;draw();if(cur!==tg)requestAnimationFrame(tick)}
+function go(i){tg=Math.max(0,Math.min(5,i));info(tg);requestAnimationFrame(tick)}
+$('nvDw').onclick=e=>{const g=e.target.closest('[data-i]');if(g)go(+g.dataset.i)};$('nvUp').onclick=()=>go(tg-1);$('nvDn').onclick=()=>go(tg+1);draw();info(Math.round(cur))}
+function nivWheel(r){const el=$('nvWh');if(!el||!r)return;const ids=NIVS.filter(s=>r.secs[s.id]!=null),n=ids.length,R0=34,R1=165,sp=360/n,g=3;
+const pol=(rr,a)=>{const t=(a-90)*Math.PI/180;return [190+rr*Math.cos(t),190+rr*Math.sin(t)]},f=x=>x.toFixed(1);
+const seg=(ra,rb,a0,a1)=>{const A=pol(ra,a0),B=pol(rb,a0),C=pol(rb,a1),D=pol(ra,a1);return 'M'+f(A[0])+' '+f(A[1])+'L'+f(B[0])+' '+f(B[1])+'A'+rb+' '+rb+' 0 0 1 '+f(C[0])+' '+f(C[1])+'L'+f(D[0])+' '+f(D[1])+'A'+ra+' '+ra+' 0 0 0 '+f(A[0])+' '+f(A[1])+'Z'};
+const vals=ids.map(s=>r.secs[s.id]),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);let sel=-1;
+function draw(t){let h='';ids.forEach((s,i)=>{const v=r.secs[s.id],a0=i*sp+g/2,a1=(i+1)*sp-g/2,full=R0+(R1-R0)*Math.min(1,(v+.5)/6),rf=R0+(full-R0)*t,rm=112,inside=full-8>rm+14,m=pol(rm,i*sp+sp/2);
+h+='<g data-i="'+i+'" style="cursor:pointer"><path d="'+seg(R0+4,R1-4,a0+1.5,a1-1.5)+'" style="fill:var(--sep);stroke:'+(sel===i?'var(--accent)':'var(--sep)')+'" stroke-width="'+(sel===i?3:8)+'" stroke-linejoin="round"/>';
+if(rf>R0+14)h+='<path d="'+seg(R0+8,rf-4,a0+3,a1-3)+'" style="fill:var(--btn);stroke:var(--btn)" stroke-width="8" stroke-linejoin="round"/>';
+h+='<text x="'+f(m[0])+'" y="'+f(m[1])+'" text-anchor="middle" style="fill:'+(inside?'var(--btn-text)':'var(--text)')+';font:600 20px var(--de);pointer-events:none">'+LV6[Math.min(5,Math.floor(v))]+'</text><text x="'+f(m[0])+'" y="'+f(m[1]+15)+'" text-anchor="middle" style="fill:'+(inside?'var(--btn-text)':'var(--hint)')+';font:400 11px var(--de);pointer-events:none">'+s.n+'</text></g>'});
+$('nvWg').innerHTML=h}
+el.innerHTML='<svg width="100%" viewBox="0 0 380 380" role="img" aria-label="Fähigkeiten-Rad"><g id="nvWg"></g><circle cx="190" cy="190" r="30" style="fill:var(--section)"/><text x="190" y="197" text-anchor="middle" style="fill:var(--text);font:600 19px var(--de)">'+LV6[r.lev]+'</text></svg>';
+const my=nivTok;let t0=null;function step(ts){if(my!==nivTok||!$('nvWg'))return;if(t0===null)t0=ts;const p=Math.min(1,(ts-t0)/700);draw(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step);
+el.onclick=e=>{const gg=e.target.closest('[data-i]');if(!gg)return;sel=+gg.dataset.i;draw(1);const s=ids[sel],v=r.secs[s.id],tag=v===mn&&mn<mx?' — ضعیف‌ترین بخش تو؛ تمرین اینجا سریع‌ترین راه بالا رفتن است.':v===mx&&mn<mx?' — قوی‌ترین بخش تو.':'.';$('nvInf2').innerHTML='<b style="font-weight:600">'+s.n+'</b> ≈ '+LV6[Math.min(5,Math.floor(v))]+tag}}
+function openNiv(){const r=nivGet();let ex='';
+if(r){const ids=NIVS.filter(s=>r.secs[s.id]!=null),vals=ids.map(s=>r.secs[s.id]),wk=ids[vals.indexOf(Math.min.apply(null,vals))],rt=nivRelTxt(r.rel);
+ex='<div id="nvWh" style="margin-top:18px"></div><p id="nvInf2" dir="rtl" class="nv-p">روی هر تکهٔ چرخ بزن. هرچه تکه پُرتر، آن مهارت قوی‌تر است.</p><p dir="rtl" class="nv-p">'+rt[1]+'<br>ضعیف‌ترین بخش: <b style="font-weight:600">'+wk.n+'</b>.</p><p dir="rtl" class="nv-p" style="color:var(--hint)">این یک تخمین است، نه گواهی رسمی. آزمون تا حدود C1 را می‌سنجد و بالاتر از آن را تأیید نمی‌کند.</p>'}
+else ex='<p dir="rtl" class="nv-p">هنوز سطحت سنجیده نشده. آزمون حدود ۴۰ سؤال و ۱۰ دقیقه است و از واژه، آرتیکل، فعل، گرامر، خواندن و شنیدن می‌پرسد.</p>';
+const h='<div style="font-size:20px;font-weight:600;margin-bottom:12px">Dein Niveau</div><div id="nvDw"></div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn" id="nvUp" aria-label="Zurück" style="background:var(--soft)">Zurück</button><button type="button" class="btn" id="nvDn" aria-label="Weiter" style="background:var(--soft)">Weiter</button></div><p id="nvInf" dir="rtl" class="nv-p"></p>'+ex+'<button type="button" class="btn primary" id="nvGo" style="margin-top:16px">'+(r?'Test wiederholen':'Einstufungstest starten')+'</button>';
+onSheetClose=()=>{nivTok++;renderNiv()};openSheet(h,()=>{nivDial(r);nivWheel(r);$('nvGo').onclick=nivIntro})}
+function nivIntro(){const hear=TTS&&voiceOK(),h='<div style="font-size:20px;font-weight:600;margin-bottom:10px">Einstufungstest</div><p dir="rtl" class="nv-p">حدود ۴۰ سؤال و ۱۰ دقیقه. سؤال‌ها خودشان را با جواب‌هایت تنظیم می‌کنند: درست بزنی سخت‌تر می‌شوند، غلط بزنی ساده‌تر.<br>اگر جواب را نمی‌دانی «Weiß nicht» بزن؛ حدس‌زدن نتیجه را خراب می‌کند.'+(hear?'':'<br>بخش Hören رد می‌شود چون این دستگاه صدای آلمانی ندارد.')+'</p><button type="button" class="btn primary" id="nvBegin" style="margin-top:12px">Los geht’s</button>';
+openSheet(h,()=>{$('nvBegin').onclick=nivStart})}
+
 /* ---------- Lernbox (Leitner) ---------- */
 const LBX=[{l:0,name:'Neu',sub:'noch nicht gelernt',c:'#8e99a8',txt:'Wörter, die du noch nie geübt hast.'},{l:1,name:'Box 1',sub:'Nicht gewusst',c:'#ff6b6b',txt:'Kommt täglich wieder.'},{l:2,name:'Box 2',sub:'Teilweise',c:'#ff9f43',txt:'Kommt etwa alle 3 Tage wieder.'},{l:3,name:'Box 3',sub:'Gut',c:'#4f8cff',txt:'Kommt etwa jede Woche wieder.'},{l:4,name:'Box 4',sub:'Sehr sicher',c:'#20bf6b',txt:'Kommt etwa jeden Monat wieder.'}];
 function lbxData(){const now=Date.now(),b=LBX.map(()=>({n:0,due:0,items:[]}));KARTEN.forEach(k=>{if(!vis(k))return;const l=Math.min(4,daten.levels[k.de]||0),o=b[l];o.n++;if(l&&daten.due[k.de]&&daten.due[k.de]<=now)o.due++;o.items.push(k)});return b}
@@ -7285,7 +7380,7 @@ function openLbx(i){const m=LBX[i],d=lbxData()[i],now=Date.now(),due=d.items.fil
     const go=pool=>{closeSheet();start({src:'pool',pool:mischen(pool)})};
     const a=$('lbDue');if(a)a.onclick=()=>go(i?due:mischen(d.items).slice(0,20));const b=$('lbAll');if(b)b.onclick=()=>go(d.items);
     $('sheetBody').querySelectorAll('[data-lw]').forEach(r=>r.onclick=()=>{const k=KARTEN.find(x=>x.de===r.dataset.lw);if(k){closeSheet();openDetail(k)}})})}
-function renderHome(){try{renderLbx()}catch(e){}try{bkRender()}catch(e){}if($('gramVal')&&window.GRAM)$('gramVal').textContent=gramSummary();{const gd=gramDueIds(),gg=$('grGrp');if(gg){gg.hidden=!gd.length;$('grRevVal').textContent=gd.length+(gd.length===1?' Thema':' Themen')}}renderWeek();renderSuggestion();renderWotd();const c=counts(),started=c.learn+c.good+c.sure>0,h=new Date().getHours();
+function renderHome(){try{renderNiv()}catch(e){}try{renderLbx()}catch(e){}try{bkRender()}catch(e){}if($('gramVal')&&window.GRAM)$('gramVal').textContent=gramSummary();{const gd=gramDueIds(),gg=$('grGrp');if(gg){gg.hidden=!gd.length;$('grRevVal').textContent=gd.length+(gd.length===1?' Thema':' Themen')}}renderWeek();renderSuggestion();renderWotd();const c=counts(),started=c.learn+c.good+c.sure>0,h=new Date().getHours();
   $('greet').textContent=h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';
   const st=streak();$('streakN').textContent=st.n;$('streak').classList.toggle('off',!st.today);
   const learned=c.good+c.sure;$('learnedPct').textContent=(learned/c.total*100<1&&learned?'<1':Math.round(learned/c.total*100))+'%';
