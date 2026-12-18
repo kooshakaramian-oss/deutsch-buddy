@@ -7222,29 +7222,33 @@ function schedule(k,level){const l=daten.levels[k.de]||0;let ivl=daten.ivl[k.de]
   else if(level===2){ease=Math.max(1.3,ease-.15);ivl=ivl?Math.max(2,Math.round(ivl*.7)):3}
   else if(level===3){ivl=ivl?Math.max(ivl+1,Math.round(ivl*ease)):4}
   else{ease=ease+.1;ivl=ivl?Math.max(ivl+2,Math.round(ivl*ease*1.3)):7}
-  const u=daten.use&&daten.use[k.de];if(u==='s')ivl=Math.max(level>=3?10:4,Math.round(ivl*2.5));else if(u==='x')ivl=Math.max(level>=3?30:10,Math.round(ivl*4));
-  return {ivl:Math.min(u?365:180,ivl),ease:Math.round(ease*100)/100}}
+  const u=daten.use&&daten.use[k.de];if(u==='s')ivl=Math.max(level>=3?10:4,Math.round(ivl*2.5));else if(u==='h'&&level>=2)ivl=Math.min(14,Math.max(1,Math.round(ivl*.6)));
+  return {ivl:Math.min(u==='s'?365:180,ivl),ease:Math.round(ease*100)/100}}
 /* Gebrauch: häufig / selten / kaum */
-const USE_D={s:14,x:30};
-function setUse(k,u){const de=k.de,now=Date.now(),old=daten.use[de]||'h';if(u==='h'||!USE_D[u]){delete daten.use[de];if(old!=='h'&&daten.levels[de]&&daten.due[de]>now+864e5)daten.due[de]=now+864e5}
-  else{daten.use[de]=u;const d=USE_D[u];if(!daten.levels[de]){daten.levels[de]=1;daten.ease[de]=2.5;daten.lastSeen[de]=now}
-    daten.due[de]=Math.max(daten.due[de]||0,now+d*864e5);if(u==='x')delete daten.review[de]}
-  save();haptic.tap()}
-const useChips=k=>{const u=daten.use[k.de]||'h';return '<div class="use-seg">'+[['h','Häufig','normal',3],['s','Selten','~14 Tage',2],['x','Kaum','~30 Tage',1]].map(([v,t,sub,n])=>`<button class="${u===v?'on':''}" type="button" data-use="${v}"><i class="um">${[1,2,3].map(x=>`<s${x<=n?' class="f"':''}></s>`).join('')}</i><b>${t}</b><small>${sub}</small></button>`).join('')+'</div>'};
-document.addEventListener('click',e=>{const c=e.target.closest('#useRow [data-use]');if(!c||!aktuell)return;setUse(aktuell,c.dataset.use);$('useRow').innerHTML=useChips(aktuell);updateRateLabels(aktuell);toast(c.dataset.use==='h'?'Häufig':c.dataset.use==='s'?'Selten: kommt später wieder':'Kaum: kommt in ca. 30 Tagen wieder')});
+const USE_D={s:14};
+function setUse(k,u){const de=k.de,now=Date.now(),cur=daten.use[de];if(u===cur)u='n';
+  if(u==='n'){delete daten.use[de];if(daten.levels[de]&&daten.due[de]>now+864e5)daten.due[de]=now+864e5}
+  else{daten.use[de]=u;
+    if(u==='h'){if(daten.levels[de]&&daten.due[de]>now+2*864e5)daten.due[de]=now+2*864e5}
+    else if(u==='s'){const d=USE_D.s;if(!daten.levels[de]){daten.levels[de]=1;daten.ease[de]=2.5;daten.lastSeen[de]=now}daten.due[de]=Math.max(daten.due[de]||0,now+d*864e5)}
+    else if(u==='x'){delete daten.review[de]}}
+  save();haptic.tap();return u}
+const useChips=k=>{const u=daten.use[k.de]||'';return '<div class="use-seg">'+[['h','Häufig','früh & oft',3],['s','Selten','~14 Tage',2],['x','Kaum','nie',0]].map(([v,t,sub,n])=>`<button class="${u===v?'on':''}" type="button" data-use="${v}"><i class="um">${[1,2,3].map(x=>`<s${x<=n?' class="f"':''}></s>`).join('')}</i><b>${t}</b><small>${sub}</small></button>`).join('')+'</div>'};
+const useMsg=u=>u==='h'?'Häufig: kommt früh und oft':u==='s'?'Selten: kommt später wieder':u==='x'?'Kaum: wird nicht mehr gezeigt':'Normal';
+document.addEventListener('click',e=>{const c=e.target.closest('#useRow [data-use]');if(!c||!aktuell)return;const r=setUse(aktuell,c.dataset.use);$('useRow').innerHTML=useChips(aktuell);updateRateLabels(aktuell);toast(useMsg(r))});
 function openUse(){let tab='next',q='';
   const render=()=>{const nq=q.trim().toLowerCase(),now=Date.now();let items;
-    if(nq)items=KARTEN.filter(k=>vis(k)&&(k.de.toLowerCase().includes(nq)||(k.fa||'').includes(nq)));
+    if(nq)items=KARTEN.filter(k=>(vis(k)||daten.use[k.de]==='x')&&(k.de.toLowerCase().includes(nq)||(k.fa||'').includes(nq)));
     else if(tab==='marked')items=KARTEN.filter(k=>daten.use[k.de]).sort((a,b)=>(daten.due[a.de]||0)-(daten.due[b.de]||0));
     else items=KARTEN.filter(k=>vis(k)&&daten.levels[k.de]&&!daten.use[k.de]).sort((a,b)=>(daten.due[a.de]||0)-(daten.due[b.de]||0));
-    const nS=Object.values(daten.use).filter(v=>v==='s').length,nX=Object.values(daten.use).filter(v=>v==='x').length;
-    $('useSum').textContent='Selten: '+nS+' · Kaum: '+nX;
+    const cn=v=>Object.values(daten.use).filter(x=>x===v).length;
+    $('useSum').textContent='Häufig '+cn('h')+' · Selten '+cn('s')+' · Kaum '+cn('x');
     $('useList').innerHTML=items.slice(0,60).map(k=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px;height:auto;padding:10px 14px" data-uw="${esc(k.de)}"><span><b>${esc(P(k).main)}</b><small style="display:block;color:var(--hint)" dir="auto">${esc(k.fa||'')}${daten.use[k.de]&&daten.due[k.de]?' · '+esc(relDue(daten.due[k.de])):''}</small></span><span>${useChips(k)}</span></div>`).join('')||'<div class="row"><span style="color:var(--hint)">Nichts gefunden</span></div>';
     [...document.querySelectorAll('#useTabs button')].forEach(b=>b.classList.toggle('on',b.dataset.t===tab&&!nq))};
-  openSheet(`<div class="sheet-h"><h2>Gebrauch der Wörter</h2></div><p dir="rtl" class="nv-p" style="margin:0 0 8px">«Selten» = حدود ۱۴ روز بعد برمی‌گردد، «Kaum» = حدود ۳۰ روز بعد؛ فاصله‌ها هم بلندتر می‌شوند.</p><input id="useQ" type="search" placeholder="Wort suchen" style="width:100%;height:42px;border-radius:12px;border:1px solid var(--sep);background:var(--soft);color:var(--text);padding:0 12px;margin-bottom:8px"><div id="useTabs" style="display:flex;gap:6px;margin-bottom:8px"><button class="wkchip" data-t="next" type="button">Als Nächstes</button><button class="wkchip" data-t="marked" type="button">Markiert</button><small id="useSum" style="margin-left:auto;align-self:center;color:var(--hint)"></small></div><div class="group" id="useList"></div>`,()=>{
+  openSheet(`<div class="sheet-h"><h2>Gebrauch der Wörter</h2></div><p dir="rtl" class="nv-p" style="margin:0 0 8px">«Häufig» = زود و زیاد برمی‌گردد (مثل علاقه‌مندی)، «Selten» = حدود ۱۴ روز بعد و با فاصلهٔ بلندتر، «Kaum» = دیگر اصلاً نمی‌آید (مخفی). دوباره لمس کنی، به حالت عادی برمی‌گردد.</p><input id="useQ" type="search" placeholder="Wort suchen" style="width:100%;height:42px;border-radius:12px;border:1px solid var(--sep);background:var(--soft);color:var(--text);padding:0 12px;margin-bottom:8px"><div id="useTabs" style="display:flex;gap:6px;margin-bottom:8px"><button class="wkchip" data-t="next" type="button">Als Nächstes</button><button class="wkchip" data-t="marked" type="button">Markiert</button><small id="useSum" style="margin-left:auto;align-self:center;color:var(--hint)"></small></div><div class="group" id="useList"></div>`,()=>{
     $('useQ').oninput=e=>{q=e.target.value;render()};$('useTabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(b){tab=b.dataset.t;$('useQ').value='';q='';render()}};
-    $('useList').onclick=e=>{const c=e.target.closest('[data-use]'),r=e.target.closest('[data-uw]');if(!c||!r)return;const k=KARTEN.find(x=>x.de===r.dataset.uw);if(!k)return;setUse(k,c.dataset.use);const nq=q.trim();if(tab==='next'&&!nq&&c.dataset.use!=='h'){r.remove()}else if(tab==='marked'&&!nq&&c.dataset.use==='h'){r.remove()}else r.querySelector('span:last-child').innerHTML=useChips(k);
-      const nS=Object.values(daten.use).filter(v=>v==='s').length,nX=Object.values(daten.use).filter(v=>v==='x').length;$('useSum').textContent='Selten: '+nS+' · Kaum: '+nX};
+    $('useList').onclick=e=>{const c=e.target.closest('[data-use]'),r=e.target.closest('[data-uw]');if(!c||!r)return;const k=KARTEN.find(x=>x.de===r.dataset.uw);if(!k)return;const res=setUse(k,c.dataset.use);const nq=q.trim();if(tab==='next'&&!nq&&res!=='n'){r.remove()}else if(tab==='marked'&&!nq&&res==='n'){r.remove()}else r.querySelector('span:last-child').innerHTML=useChips(k);
+      const cn=v=>Object.values(daten.use).filter(x=>x===v).length;$('useSum').textContent='Häufig '+cn('h')+' · Selten '+cn('s')+' · Kaum '+cn('x')};
     render()})}
 const fmtIn=d=>d<=1?'morgen':d<30?`in ${d} Tagen`:`in ${Math.round(d/30)} Mon.`;
 function updateRateLabels(k){document.querySelectorAll('[data-level]').forEach(b=>{const s=b.querySelector('small');if(s)s.textContent=fmtIn(schedule(k,Number(b.dataset.level)).ivl)})}
@@ -7274,7 +7278,7 @@ function calcSmall(by){smallT=new Set(Object.keys(by).filter(t=>(typeof by[t]===
 let _TS=null,_TSn=-1;const topicSet=()=>{if(!_TS||_TSn!==KARTEN.length){_TS=new Set(KARTEN.map(k=>k.topic));_TSn=KARTEN.length}return _TS};
 const tLabel=t=>{const m=t.match(/^(Basis|Alltag|Wortschatz|Bau|Arbeit|Technik): (.+)$/);if(m&&m[1]!=='Bau'&&m[1]!=='Basis'||m&&!/^(Verben|Adjektive|Sprechen)/.test(m[2])){if(topicSet().has(m[2]))return m[2]+' ('+m[1]+')'}
   if(t==='Basis: Verben')return'Verben (Basis)';if(t==='Bau: Verben')return'Bau-Verben';if(t==='Basis: Adjektive')return'Adjektive (Basis)';return t.replace(/^(Basis|Alltag|Wortschatz|Bau|Arbeit|Technik): /,'').replace(/^Sprechen: /,'').replace(/^Sprechen im Alltag$/,'Im Alltag')};
-const vis=k=>!hiddenT.has(k.topic);
+const vis=k=>!hiddenT.has(k.topic)&&!(daten.use&&daten.use[k.de]==='x');
 
 /* ---------- Helpers ---------- */
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7455,7 +7459,7 @@ function updateBadge(){const n=KARTEN.filter(k=>daten.review[k.de]).length;const
 const RQ=new Set();
 function reQ(k){return;if(stepModes||!lastOpts||/^(single|sort|prep|satz|diktat|fach|mission)$/.test(lastOpts.src||'')||RQ.has(k.de))return;RQ.add(k.de);stapel.splice(Math.min(stapel.length,pos+5),0,k)}
 let sortLog=[],hardMode=false,stepModes=null,famMode=false,runMode='std',combo=0,stapel=[],pos=0,aktuell=null,antwort=null,modusAktuell='quiz',runde={ok:0,n:0},lastOpts=null,dir='fa-de';
-function priority(k,now){const r=daten.review[k.de],d=daten.due[k.de],due=!!(d&&d<=now);return (r&&due?100+(r.wrong||0)*10:0)+(due?50:0)+(daten.levels[k.de]===1&&due?25:0)}
+function priority(k,now){const r=daten.review[k.de],d=daten.due[k.de],due=!!(d&&d<=now);return (daten.use[k.de]==='h'?40:0)+(r&&due?100+(r.wrong||0)*10:0)+(due?50:0)+(daten.levels[k.de]===1&&due?25:0)}
 function start(o){o=o||{src:'custom'};lastOpts=o;RQ.clear();const now=Date.now();let pool;stepModes=null;famMode=o.src==='familie';hardMode=o.src==='hard';sortLog=[];
   if(o.src==='single')pool=[o.card];
   else if(o.src==='due')pool=KARTEN.filter(k=>vis(k)&&daten.due[k.de]&&daten.due[k.de]<=now).sort((a,b)=>(daten.due[a.de]-daten.due[b.de])||priority(b,now)-priority(a,now));
@@ -7998,7 +8002,7 @@ function openDetail(k,keepTrail){if(!keepTrail)dTrail=[];dCur=k;const ex=example
     $('sheetBody').__noteK=k;
     $('dFav').onclick=()=>{const on=toggleFav(k.de);$('dFav').textContent=on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen';$('dFolder').textContent=folderLabel(k)};
     $('dFolder').onclick=()=>openFolderPicker(k);
-    $('dUse').onclick=e=>{const c=e.target.closest('[data-use]');if(!c)return;setUse(k,c.dataset.use);$('dUse').querySelector('div:last-child').innerHTML=useChips(k);toast(c.dataset.use==='h'?'Häufig':c.dataset.use==='s'?'Selten: kommt später wieder':'Kaum: kommt in ca. 30 Tagen wieder');renderCurrent()};
+    $('dUse').onclick=e=>{const c=e.target.closest('[data-use]');if(!c)return;const r=setUse(k,c.dataset.use);$('dUse').querySelector('div:last-child').innerHTML=useChips(k);toast(useMsg(r));renderCurrent()};
     $('dFlag').onclick=()=>{if(daten.flags[k.de])delete daten.flags[k.de];else daten.flags[k.de]=Date.now();save();haptic.soft();closeSheet();toast(daten.flags[k.de]?'Markiert':'Markierung entfernt');renderCurrent()};
     wireClose();$('sheetBody').querySelectorAll('.reveal-link').forEach(rl=>rl.onclick=()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)});
     $('dPractice').onclick=()=>{closeSheet();start({src:'single',card:k})};
@@ -8679,7 +8683,7 @@ function todayDone(){const d=dayKey(Date.now());return (daten.history||[]).filte
 function buildMission(){const g=goalN(),now=Date.now(),stdSlots=Math.round(g*.75),artSlots=g-stdSlots;
   const due=KARTEN.filter(k=>vis(k)&&daten.due[k.de]&&daten.due[k.de]<=now).sort((x,y)=>daten.due[x.de]-daten.due[y.de]).slice(0,Math.round(g*.5));
   const newAll=KARTEN.filter(k=>vis(k)&&!daten.levels[k.de]&&!daten.due[k.de]),pref=k=>k.topic==='Alltagsverben'||k.topic==='Präfixverben';
-  const news=[...mischen(newAll.filter(pref)),...mischen(newAll.filter(k=>!pref(k)))].slice(0,Math.max(0,stdSlots-due.length));
+  const hi=k=>daten.use[k.de]==='h',news=[...mischen(newAll.filter(hi)),...mischen(newAll.filter(k=>!hi(k)&&pref(k))),...mischen(newAll.filter(k=>!hi(k)&&!pref(k)))].slice(0,Math.max(0,stdSlots-due.length));
   const art=KARTEN.filter(k=>vis(k)&&ART_RE.test(P(k).main)).map(k=>[artScore(k),k]).sort((x,y)=>y[0]-x[0]).slice(0,artSlots).map(x=>x[1]);
   return mischen([...due.map(k=>[k,'std']),...news.map(k=>[k,'std']),...art.map(k=>[k,'artikel'])])}
 function renderMission(){const done=todayDone(),g=goalN();$('ringPct').textContent=done;$('ringSub').textContent='von '+g;requestAnimationFrame(()=>setRing($('ringFg'),Math.min(1,done/g)));$('mNum').textContent=done+' / '+g;$('mBar').style.width=Math.min(100,done/g*100)+'%';
