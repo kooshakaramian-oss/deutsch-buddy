@@ -1195,7 +1195,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
     <div class="stat"><b id="stArt" class="num">–</b><span>Artikel richtig</span></div>
     <div class="stat"><b id="stStreak" class="num">0</b><span>Tage in Folge</span></div>
   </div>
-  <div class="group" style="margin:14px 0 4px"><button class="row" id="openNiv2"><span>Dein Niveau</span><span class="val">Test und Wähler</span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" id="openLvl"><span>Wortschatz-Check</span><span class="val">nur Wörter</span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" id="openMap"><span>Wissenskarte</span><span class="val">alle Wörter als Punkte</span><svg class="chev"><use href="#i-chev"/></svg></button></div>
+  <div class="group" style="margin:14px 0 4px"><button class="row" id="openNiv2"><span>Dein Niveau</span><span class="val">Test und Wähler</span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" id="openLvl"><span>Wortschatz-Check</span><span class="val">nur Wörter</span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" id="openMap"><span>Wissenskarte</span><span class="val">alle Wörter als Punkte</span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" id="openUse"><span>Gebrauch</span><span class="val">selten oder kaum benutzt</span><svg class="chev"><use href="#i-chev"/></svg></button></div>
   <h2 class="section-h">Letzte 7 Tage</h2>
   <div class="card" style="padding:0"><div class="week" id="week"></div></div>
   <h2 class="section-h">Lernkalender</h2>
@@ -7140,7 +7140,7 @@ function synOf(k){const raw=P(k).main.toLocaleLowerCase('de').replace(/^(der|die
 
 /* ---------- Progress data (same structure as before) ---------- */
 let daten=load(KEY,{})||{};
-function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.weak||={};daten.favs||={};daten.folders||=[];daten.ffold||={};daten.gram||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
+function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.use||={};daten.weak||={};daten.favs||={};daten.folders||=[];daten.ffold||={};daten.gram||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
   Object.keys(daten.learned).forEach(k=>{if(daten.learned[k]&&!daten.levels[k]){daten.levels[k]=3;daten.due[k]=Date.now()+7*864e5}});
   Object.keys(daten.review).forEach(k=>{if(!daten.levels[k])daten.levels[k]=1;if(!daten.due[k])daten.due[k]=Date.now()+864e5})}
 ensure();
@@ -7212,7 +7212,29 @@ function schedule(k,level){const l=daten.levels[k.de]||0;let ivl=daten.ivl[k.de]
   else if(level===2){ease=Math.max(1.3,ease-.15);ivl=ivl?Math.max(2,Math.round(ivl*.7)):3}
   else if(level===3){ivl=ivl?Math.max(ivl+1,Math.round(ivl*ease)):4}
   else{ease=ease+.1;ivl=ivl?Math.max(ivl+2,Math.round(ivl*ease*1.3)):7}
-  return {ivl:Math.min(180,ivl),ease:Math.round(ease*100)/100}}
+  const u=daten.use&&daten.use[k.de];if(u==='s')ivl=Math.max(level>=3?10:4,Math.round(ivl*2.5));else if(u==='x')ivl=Math.max(level>=3?30:10,Math.round(ivl*4));
+  return {ivl:Math.min(u?365:180,ivl),ease:Math.round(ease*100)/100}}
+/* Gebrauch: häufig / selten / kaum */
+const USE_D={s:14,x:30};
+function setUse(k,u){const de=k.de,now=Date.now(),old=daten.use[de]||'h';if(u==='h'||!USE_D[u]){delete daten.use[de];if(old!=='h'&&daten.levels[de]&&daten.due[de]>now+864e5)daten.due[de]=now+864e5}
+  else{daten.use[de]=u;const d=USE_D[u];if(!daten.levels[de]){daten.levels[de]=1;daten.ease[de]=2.5;daten.lastSeen[de]=now}
+    daten.ivl[de]=Math.max(daten.ivl[de]||0,d);daten.due[de]=Math.max(daten.due[de]||0,now+d*864e5);if(u==='x')delete daten.review[de]}
+  save();haptic.tap()}
+const useChips=k=>{const u=daten.use[k.de]||'h';return [['h','Häufig'],['s','Selten'],['x','Kaum']].map(([v,t])=>`<button class="wkchip${u===v?' on':''}" type="button" data-use="${v}">${t}</button>`).join('')};
+function openUse(){let tab='next',q='';
+  const render=()=>{const nq=q.trim().toLowerCase(),now=Date.now();let items;
+    if(nq)items=KARTEN.filter(k=>vis(k)&&(k.de.toLowerCase().includes(nq)||(k.fa||'').includes(nq)));
+    else if(tab==='marked')items=KARTEN.filter(k=>daten.use[k.de]).sort((a,b)=>(daten.due[a.de]||0)-(daten.due[b.de]||0));
+    else items=KARTEN.filter(k=>vis(k)&&daten.levels[k.de]&&!daten.use[k.de]).sort((a,b)=>(daten.due[a.de]||0)-(daten.due[b.de]||0));
+    const nS=Object.values(daten.use).filter(v=>v==='s').length,nX=Object.values(daten.use).filter(v=>v==='x').length;
+    $('useSum').textContent='Selten: '+nS+' · Kaum: '+nX;
+    $('useList').innerHTML=items.slice(0,60).map(k=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px;height:auto;padding:10px 14px" data-uw="${esc(k.de)}"><span><b>${esc(P(k).main)}</b><small style="display:block;color:var(--hint)" dir="auto">${esc(k.fa||'')}${daten.use[k.de]&&daten.due[k.de]?' · '+esc(relDue(daten.due[k.de])):''}</small></span><span>${useChips(k)}</span></div>`).join('')||'<div class="row"><span style="color:var(--hint)">Nichts gefunden</span></div>';
+    [...document.querySelectorAll('#useTabs button')].forEach(b=>b.classList.toggle('on',b.dataset.t===tab&&!nq))};
+  openSheet(`<div class="sheet-h"><h2>Gebrauch der Wörter</h2></div><p dir="rtl" class="nv-p" style="margin:0 0 8px">«Selten» = حدود ۱۴ روز بعد برمی‌گردد، «Kaum» = حدود ۳۰ روز بعد؛ فاصله‌ها هم بلندتر می‌شوند.</p><input id="useQ" type="search" placeholder="Wort suchen" style="width:100%;height:42px;border-radius:12px;border:1px solid var(--sep);background:var(--soft);color:var(--text);padding:0 12px;margin-bottom:8px"><div id="useTabs" style="display:flex;gap:6px;margin-bottom:8px"><button class="wkchip" data-t="next" type="button">Als Nächstes</button><button class="wkchip" data-t="marked" type="button">Markiert</button><small id="useSum" style="margin-left:auto;align-self:center;color:var(--hint)"></small></div><div class="group" id="useList"></div>`,()=>{
+    $('useQ').oninput=e=>{q=e.target.value;render()};$('useTabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(b){tab=b.dataset.t;$('useQ').value='';q='';render()}};
+    $('useList').onclick=e=>{const c=e.target.closest('[data-use]'),r=e.target.closest('[data-uw]');if(!c||!r)return;const k=KARTEN.find(x=>x.de===r.dataset.uw);if(!k)return;setUse(k,c.dataset.use);const nq=q.trim();if(tab==='next'&&!nq&&c.dataset.use!=='h'){r.remove()}else if(tab==='marked'&&!nq&&c.dataset.use==='h'){r.remove()}else r.querySelector('span:last-child').innerHTML=useChips(k);
+      const nS=Object.values(daten.use).filter(v=>v==='s').length,nX=Object.values(daten.use).filter(v=>v==='x').length;$('useSum').textContent='Selten: '+nS+' · Kaum: '+nX};
+    render()})}
 const fmtIn=d=>d<=1?'morgen':d<30?`in ${d} Tagen`:`in ${Math.round(d/30)} Mon.`;
 function updateRateLabels(k){document.querySelectorAll('[data-level]').forEach(b=>{const s=b.querySelector('small');if(s)s.textContent=fmtIn(schedule(k,Number(b.dataset.level)).ivl)})}
 const STUFEN={4:{name:'Sehr sicher',tage:30},3:{name:'Gut',tage:7},2:{name:'Teilweise',tage:3},1:{name:'Nicht gewusst',tage:1}};
@@ -7385,7 +7407,7 @@ ex='<div id="nvWh" style="margin-top:18px"></div><p id="nvInf2" dir="rtl" class=
 else ex='<p dir="rtl" class="nv-p">هنوز سطحت سنجیده نشده. آزمون حدود ۴۰ سؤال و ۱۰ دقیقه است و از واژه، آرتیکل، فعل، گرامر، خواندن و شنیدن می‌پرسد.</p>';
 const h='<div style="font-size:20px;font-weight:600;margin-bottom:12px">Dein Niveau</div><div id="nvDw"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:stretch"><button type="button" class="btn" id="nvUp" aria-label="Zurück" style="background:var(--soft);margin:0;height:48px;min-height:48px">Zurück</button><button type="button" class="btn" id="nvDn" aria-label="Weiter" style="background:var(--soft);margin:0;height:48px;min-height:48px">Weiter</button></div><p id="nvInf" dir="rtl" class="nv-p"></p>'+ex+'<button type="button" class="btn primary" id="nvGo" style="margin-top:16px">'+(r?'Test wiederholen':'Einstufungstest starten')+'</button>';
 onSheetClose=()=>{nivTok++;renderNiv()};openSheet(h,()=>{nivDial(r);nivWheel(r);$('nvGo').onclick=nivIntro})}
-$('openNiv2')&&($('openNiv2').onclick=()=>openNiv());
+$('openNiv2')&&($('openNiv2').onclick=()=>openNiv());$('openUse')&&($('openUse').onclick=()=>openUse());
 function nivIntro(){const hear=TTS&&voiceOK(),h='<div style="font-size:20px;font-weight:600;margin-bottom:10px">Einstufungstest</div><p dir="rtl" class="nv-p">حدود ۴۰ سؤال و ۱۰ دقیقه. سؤال‌ها خودشان را با جواب‌هایت تنظیم می‌کنند: درست بزنی سخت‌تر می‌شوند، غلط بزنی ساده‌تر.<br>اگر جواب را نمی‌دانی «Weiß nicht» بزن؛ حدس‌زدن نتیجه را خراب می‌کند.'+(hear?'':'<br>بخش Hören رد می‌شود چون این دستگاه صدای آلمانی ندارد.')+'</p><button type="button" class="btn primary" id="nvBegin" style="margin-top:12px">Los geht’s</button>';
 openSheet(h,()=>{$('nvBegin').onclick=nivStart})}
 
@@ -7961,10 +7983,11 @@ function openDetail(k,keepTrail){if(!keepTrail)dTrail=[];dCur=k;const ex=example
   const tags=[k.level,k.wortart,k.topic,statusName(l)+(l&&daten.due[k.de]?' · '+relDue(daten.due[k.de]):'')].filter(Boolean);
   const pp=P(k);if(pp.plural)info=`<div class="info-block"><div class="info-label">Mehrzahl</div><div class="info-de">${esc(pp.plural==='gleich'?'unverändert':pp.plural)}</div></div>`+info;if(k.pr)info=`<div class="info-block"><div class="info-label">Präteritum</div><div class="info-de">${esc(k.pr)}</div></div>`+info;if(pp.alts.length)info=`<div class="info-block"><div class="info-label">Auch</div><div class="info-de">${esc(pp.alts.join(' · '))}</div></div>`+info;if(pp.note)info+=`<div class="info-block"><div class="info-label">Hinweis</div><div class="info-de">${esc(pp.note)}</div></div>`;
   openSheet(`${sheetHead(artHTML(pp.main)+spkBtn(pp.main))}${dTrail.length?`<button class="backlink" type="button" data-back>‹ ${esc(P(dTrail[dTrail.length-1]).main)}</button>`:''}<div class="sheet-fa">${esc(pp.faFull)}</div><div class="tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${info?`<div class="info" style="margin-top:0">${info}</div>`:''}
-  <div class="stack"><button class="btn primary" id="dPractice">Jetzt üben</button><button class="btn tinted" id="dFav" style="margin-top:8px">${isFav(k)?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}</button><button class="btn tinted" id="dFolder" style="margin-top:8px">${esc(folderLabel(k))}</button><div class="btn-row" style="margin-top:8px"><button class="btn tinted" id="dList">${onList?'Von Liste nehmen':'Auf die Liste'}</button><button class="btn tinted" id="dEdit">Bearbeiten</button></div><button class="btn tinted" id="dFlag" style="margin-top:8px">${daten.flags[k.de]?'Markierung entfernen':'Als fehlerhaft markieren'}</button></div>`,()=>{
+  <div class="info-block" id="dUse"><div class="info-label">Wie oft brauchst du das Wort?</div><div>${useChips(k)}</div></div><div class="stack"><button class="btn primary" id="dPractice">Jetzt üben</button><button class="btn tinted" id="dFav" style="margin-top:8px">${isFav(k)?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}</button><button class="btn tinted" id="dFolder" style="margin-top:8px">${esc(folderLabel(k))}</button><div class="btn-row" style="margin-top:8px"><button class="btn tinted" id="dList">${onList?'Von Liste nehmen':'Auf die Liste'}</button><button class="btn tinted" id="dEdit">Bearbeiten</button></div><button class="btn tinted" id="dFlag" style="margin-top:8px">${daten.flags[k.de]?'Markierung entfernen':'Als fehlerhaft markieren'}</button></div>`,()=>{
     $('sheetBody').__noteK=k;
     $('dFav').onclick=()=>{const on=toggleFav(k.de);$('dFav').textContent=on?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen';$('dFolder').textContent=folderLabel(k)};
     $('dFolder').onclick=()=>openFolderPicker(k);
+    $('dUse').onclick=e=>{const c=e.target.closest('[data-use]');if(!c)return;setUse(k,c.dataset.use);$('dUse').querySelector('div:last-child').innerHTML=useChips(k);toast(c.dataset.use==='h'?'Häufig':c.dataset.use==='s'?'Selten: kommt später wieder':'Kaum: kommt in ca. 30 Tagen wieder');renderCurrent()};
     $('dFlag').onclick=()=>{if(daten.flags[k.de])delete daten.flags[k.de];else daten.flags[k.de]=Date.now();save();haptic.soft();closeSheet();toast(daten.flags[k.de]?'Markiert':'Markierung entfernt');renderCurrent()};
     wireClose();$('sheetBody').querySelectorAll('.reveal-link').forEach(rl=>rl.onclick=()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)});
     $('dPractice').onclick=()=>{closeSheet();start({src:'single',card:k})};
@@ -8566,7 +8589,7 @@ window.__cloudUI={pack:()=>uiPack(),adopt:o=>uiAdopt(o)};
 function cloudPack(){const L={};Object.keys(daten.levels).forEach(de=>{const l=daten.levels[de];if(!l)return;const rv=daten.review[de];L[de]=[l,m60(daten.due[de]),m60(daten.lastSeen[de]),rv?(rv.wrong||0)+1:0,daten.learned[de]?1:0,daten.ivl[de]||0,Math.round((daten.ease[de]||2.5)*100),daten.lapses[de]||0]});
   const hm=new Map();daten.history.slice(-1500).forEach(h=>{const k=m60(h.ts)+':'+(h.kind==='answer'?(h.ok?1:0):(h.card?2:3));hm.set(k,(hm.get(k)||0)+1)});const H=[...hm].slice(-600).map(([k,c])=>{const [t,f]=k.split(':');return [+t,+f,c]});
   const Y={};Object.keys(daten.dayCount||{}).sort().slice(-130).forEach(d=>Y[d]=daten.dayCount[d]);
-  return JSON.stringify({v:1,L,H,S:daten.stats,A:daten.art,X:customEx,P:customP2,U:[...hiddenT],N:daten.notes,Y,F:Object.keys(daten.favs),FO:daten.folders,FF:daten.ffold,UI:uiPack()})}
+  return JSON.stringify({v:1,L,H,S:daten.stats,A:daten.art,X:customEx,P:customP2,U:[...hiddenT],N:daten.notes,Y,G:daten.use,F:Object.keys(daten.favs),FO:daten.folders,FF:daten.ffold,UI:uiPack()})}
 const cc=fn=>new Promise(res=>{try{fn((e,v)=>res(e?{err:e}:{v}))}catch(e){res({err:String(e)})}});
 async function cloudPush(){if(!CS||cloud.busy)return false;cloud.busy=true;renderCloudRow();
   try{const s=asciiEsc(cloudPack()),SZ=3800,n=Math.max(1,Math.ceil(s.length/SZ));
@@ -8587,6 +8610,7 @@ function mergeRemote(r){let ch=false;const L=r.L||{},byDe=new Map(KARTEN.map(k=>
     if(rv>0){const c=byDe.get(de);daten.review[de]={de,fa:c?c.fa:'',wrong:rv-1,level:l,due:du*6e4}}else delete daten.review[de];
     if(lr)daten.learned[de]=true;else delete daten.learned[de];ch=true}});
   Object.keys(L).forEach(de=>{const lp=L[de][7]||0;if(lp>(daten.lapses[de]||0)){daten.lapses[de]=lp;ch=true}});
+  Object.entries(r.G||{}).forEach(([k,v])=>{if(!daten.use[k]){daten.use[k]=v;ch=true}});
   Object.entries(r.N||{}).forEach(([k,v])=>{if(!daten.notes[k]){daten.notes[k]=v;ch=true}});
   if(Array.isArray(r.FO)){r.FO.forEach(f=>{if(f&&f.id&&f.name&&!daten.folders.some(x=>x.id===f.id)){daten.folders.push({id:String(f.id),name:String(f.name).slice(0,40)});ch=true}})}
   if(r.FF&&typeof r.FF==='object'){Object.keys(r.FF).forEach(de=>{if(!daten.ffold[de]&&daten.folders.some(f=>f.id===r.FF[de])){daten.ffold[de]=r.FF[de];ch=true}})}
