@@ -329,6 +329,7 @@ html[data-skin="glas"] .niv-dots i.c{border-color:var(--btn)}
 .rate.r2{background:var(--warn-soft);color:var(--warn)}
 .rate.r3{background:var(--soft);color:var(--accent)}
 .rate.r4{background:var(--good-soft);color:var(--good)}
+.use-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font-size:13px;color:var(--hint)}.use-row .wkchip{margin:0}
 .rate-q{text-align:center;font-size:13px;color:var(--hint);margin:0 0 8px}
 
 .done{text-align:center;padding:36px 8px 10px}
@@ -1289,6 +1290,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
     <button class="btn primary" id="weiter" hidden>Weiter</button>
     <button class="btn primary" id="pruefen" hidden>Antwort prüfen</button>
     <div id="bewertung" hidden>
+      <div class="use-row"><span>Gebrauch</span><span id="useRow"></span></div>
       <p class="rate-q">Wie gut kanntest du das Wort?</p>
       <div class="rating">
         <button class="rate r1" data-level="1">Nicht gewusst<small>morgen</small></button>
@@ -7218,9 +7220,10 @@ function schedule(k,level){const l=daten.levels[k.de]||0;let ivl=daten.ivl[k.de]
 const USE_D={s:14,x:30};
 function setUse(k,u){const de=k.de,now=Date.now(),old=daten.use[de]||'h';if(u==='h'||!USE_D[u]){delete daten.use[de];if(old!=='h'&&daten.levels[de]&&daten.due[de]>now+864e5)daten.due[de]=now+864e5}
   else{daten.use[de]=u;const d=USE_D[u];if(!daten.levels[de]){daten.levels[de]=1;daten.ease[de]=2.5;daten.lastSeen[de]=now}
-    daten.ivl[de]=Math.max(daten.ivl[de]||0,d);daten.due[de]=Math.max(daten.due[de]||0,now+d*864e5);if(u==='x')delete daten.review[de]}
+    daten.due[de]=Math.max(daten.due[de]||0,now+d*864e5);if(u==='x')delete daten.review[de]}
   save();haptic.tap()}
 const useChips=k=>{const u=daten.use[k.de]||'h';return [['h','Häufig'],['s','Selten'],['x','Kaum']].map(([v,t])=>`<button class="wkchip${u===v?' on':''}" type="button" data-use="${v}">${t}</button>`).join('')};
+document.addEventListener('click',e=>{const c=e.target.closest('#useRow [data-use]');if(!c||!aktuell)return;setUse(aktuell,c.dataset.use);$('useRow').innerHTML=useChips(aktuell);updateRateLabels(aktuell);toast(c.dataset.use==='h'?'Häufig':c.dataset.use==='s'?'Selten: kommt später wieder':'Kaum: kommt in ca. 30 Tagen wieder')});
 function openUse(){let tab='next',q='';
   const render=()=>{const nq=q.trim().toLowerCase(),now=Date.now();let items;
     if(nq)items=KARTEN.filter(k=>vis(k)&&(k.de.toLowerCase().includes(nq)||(k.fa||'').includes(nq)));
@@ -7680,7 +7683,7 @@ function reveal(state){const k=aktuell,pp=P(k),deShown=runMode==='luecke'||runMo
   else if(runMode!=='satz'&&ex&&ex.de&&!NO_EX.test(ex.de))html+=`<div class="info-block"><div class="info-label">Beispielsatz${rlBtn()}${spkBtn(ex.de)}${slowBtn(ex.de)}</div><div class="info-de">${tapW(ex.de)}</div>${ex.fa?`<button class="reveal-link" type="button" data-fa="${esc(ex.fa)}">Übersetzung zeigen</button>`:''}</div>`;
   html+=noteBlock(k);html+=ex2Block(k);html+=wkBlock(k);$('infoBox').innerHTML=html;$('infoBox').hidden=false;
   $('infoBox').querySelectorAll('.reveal-link').forEach(rl=>rl.addEventListener('click',()=>{const d=document.createElement('div');d.className='info-fa';d.textContent=rl.dataset.fa;rl.replaceWith(d)}));
-  $('reveal').hidden=false;$('tippenBox').hidden=true;$('pruefen').hidden=true;$('antwortZeigen').hidden=true;$('bewertung').hidden=runMode!=='std';$('weiter').hidden=runMode==='std';if(runMode==='std')updateRateLabels(k);speakSetup(true);
+  $('reveal').hidden=false;$('tippenBox').hidden=true;$('pruefen').hidden=true;$('antwortZeigen').hidden=true;$('bewertung').hidden=runMode!=='std';$('weiter').hidden=runMode==='std';if(runMode==='std'){updateRateLabels(k);$('useRow').innerHTML=useChips(k)}speakSetup(true);
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
 function rate(level){if(!aktuell||!STUFEN[level]||$('bewertung').hidden)return;const k=aktuell,now=Date.now(),sch=schedule(k,level),isRe=RQ.has(k.de);
   document.querySelectorAll('[data-level]').forEach(b=>b.disabled=true);
