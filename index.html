@@ -329,7 +329,15 @@ html[data-skin="glas"] .niv-dots i.c{border-color:var(--btn)}
 .rate.r2{background:var(--warn-soft);color:var(--warn)}
 .rate.r3{background:var(--soft);color:var(--accent)}
 .rate.r4{background:var(--good-soft);color:var(--good)}
-.use-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font-size:13px;color:var(--hint)}.use-row .wkchip{margin:0}
+.use-row{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0 0 12px;font-size:12px;color:var(--hint);text-align:center}
+.use-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.use-seg button{--c:#22c55e;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;border-radius:16px;border:1.5px solid var(--sep);background:var(--soft);color:var(--text);transition:transform .12s,background .15s,border-color .15s}
+.use-seg button[data-use=s]{--c:#f59e0b}.use-seg button[data-use=x]{--c:#8b93b5}
+.use-seg button b{font-size:14px;font-weight:500}.use-seg button small{font-size:10px;color:var(--hint)}
+.use-seg .um{display:flex;gap:3px;align-items:flex-end;height:14px;margin-bottom:3px;font-style:normal}.use-seg .um s{width:5px;border-radius:2px;background:var(--sep);display:block}.use-seg .um s:nth-child(1){height:6px}.use-seg .um s:nth-child(2){height:10px}.use-seg .um s:nth-child(3){height:14px}.use-seg .um s.f{background:var(--c)}
+.use-seg button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent)}
+.use-seg button.on b{color:var(--c)}.use-seg button:active{transform:scale(.96)}
+#useList .use-seg button{padding:6px 2px}#useList .use-seg small{display:none}
 .rate-q{text-align:center;font-size:13px;color:var(--hint);margin:0 0 8px}
 
 .done{text-align:center;padding:36px 8px 10px}
@@ -1290,7 +1298,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
     <button class="btn primary" id="weiter" hidden>Weiter</button>
     <button class="btn primary" id="pruefen" hidden>Antwort prüfen</button>
     <div id="bewertung" hidden>
-      <div class="use-row"><span>Gebrauch</span><span id="useRow"></span></div>
+      <div class="use-row"><span class="use-t">Wie oft brauchst du das Wort?</span><div id="useRow"></div></div>
       <p class="rate-q">Wie gut kanntest du das Wort?</p>
       <div class="rating">
         <button class="rate r1" data-level="1">Nicht gewusst<small>morgen</small></button>
@@ -7222,7 +7230,7 @@ function setUse(k,u){const de=k.de,now=Date.now(),old=daten.use[de]||'h';if(u===
   else{daten.use[de]=u;const d=USE_D[u];if(!daten.levels[de]){daten.levels[de]=1;daten.ease[de]=2.5;daten.lastSeen[de]=now}
     daten.due[de]=Math.max(daten.due[de]||0,now+d*864e5);if(u==='x')delete daten.review[de]}
   save();haptic.tap()}
-const useChips=k=>{const u=daten.use[k.de]||'h';return [['h','Häufig'],['s','Selten'],['x','Kaum']].map(([v,t])=>`<button class="wkchip${u===v?' on':''}" type="button" data-use="${v}">${t}</button>`).join('')};
+const useChips=k=>{const u=daten.use[k.de]||'h';return '<div class="use-seg">'+[['h','Häufig','normal',3],['s','Selten','~14 Tage',2],['x','Kaum','~30 Tage',1]].map(([v,t,sub,n])=>`<button class="${u===v?'on':''}" type="button" data-use="${v}"><i class="um">${[1,2,3].map(x=>`<s${x<=n?' class="f"':''}></s>`).join('')}</i><b>${t}</b><small>${sub}</small></button>`).join('')+'</div>'};
 document.addEventListener('click',e=>{const c=e.target.closest('#useRow [data-use]');if(!c||!aktuell)return;setUse(aktuell,c.dataset.use);$('useRow').innerHTML=useChips(aktuell);updateRateLabels(aktuell);toast(c.dataset.use==='h'?'Häufig':c.dataset.use==='s'?'Selten: kommt später wieder':'Kaum: kommt in ca. 30 Tagen wieder')});
 function openUse(){let tab='next',q='';
   const render=()=>{const nq=q.trim().toLowerCase(),now=Date.now();let items;
