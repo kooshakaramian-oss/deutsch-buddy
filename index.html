@@ -7150,7 +7150,7 @@ function synOf(k){const raw=P(k).main.toLocaleLowerCase('de').replace(/^(der|die
 
 /* ---------- Progress data (same structure as before) ---------- */
 let daten=load(KEY,{})||{};
-function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.use||={};daten.weak||={};daten.favs||={};daten.folders||=[];daten.ffold||={};daten.gram||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
+function ensure(){if(!daten.firstSeen){daten.firstSeen={};Object.keys(daten.lastSeen||{}).forEach(de=>daten.firstSeen[de]=0)}daten.flags||={};daten.use||={};daten.useFav||={};daten.weak||={};daten.favs||={};daten.folders||=[];daten.ffold||={};daten.gram||={};daten.sorted||={};daten.lapses||={};daten.hardOk||={};daten.notes||={};daten.prep||={};if(!daten.dayCount){daten.dayCount={};(daten.history||[]).forEach(h=>{if(h.kind==='answer'||(h.kind==='review'&&h.card)){const d=h.day||dayKey(h.ts);daten.dayCount[d]=(daten.dayCount[d]||0)+1}})}daten.ease||={};daten.ivl||={};daten.art||={};daten.review||={};daten.learned||={};daten.levels||={};daten.due||={};daten.lastSeen||={};daten.history||=[];daten.stats||={sessions:0,seen:0,correct:0};daten.stats.wrong||=0;
   Object.keys(daten.learned).forEach(k=>{if(daten.learned[k]&&!daten.levels[k]){daten.levels[k]=3;daten.due[k]=Date.now()+7*864e5}});
   Object.keys(daten.review).forEach(k=>{if(!daten.levels[k])daten.levels[k]=1;if(!daten.due[k])daten.due[k]=Date.now()+864e5})}
 ensure();
@@ -7226,15 +7226,20 @@ function schedule(k,level){const l=daten.levels[k.de]||0;let ivl=daten.ivl[k.de]
   return {ivl:Math.min(u==='s'?365:180,ivl),ease:Math.round(ease*100)/100}}
 /* Gebrauch: häufig / selten / kaum */
 const USE_D={s:14};
-function setUse(k,u){const de=k.de,now=Date.now(),cur=daten.use[de];if(u===cur)u='n';
+const H_FOLDER='Häufig';
+function hFolderId(){let f=daten.folders.find(x=>x.name===H_FOLDER);if(!f){f={id:'f'+Date.now().toString(36)+'h',name:H_FOLDER};daten.folders.push(f)}return f.id}
+function hIn(de){const id=hFolderId();if(!daten.favs[de]){daten.favs[de]=Date.now();daten.useFav[de]=1}daten.ffold[de]=id}
+function hOut(de){const f=daten.folders.find(x=>x.name===H_FOLDER);if(f&&daten.ffold[de]===f.id)delete daten.ffold[de];if(daten.useFav[de]){delete daten.favs[de];delete daten.useFav[de]}}
+Object.keys(daten.use).forEach(de=>{if(daten.use[de]==='h')hIn(de)});
+function setUse(k,u){const de=k.de,now=Date.now(),cur=daten.use[de];if(u===cur)u='n';if(cur==='h'&&u!=='h')hOut(de);
   if(u==='n'){delete daten.use[de];if(daten.levels[de]&&daten.due[de]>now+864e5)daten.due[de]=now+864e5}
   else{daten.use[de]=u;
-    if(u==='h'){if(daten.levels[de]&&daten.due[de]>now+2*864e5)daten.due[de]=now+2*864e5}
+    if(u==='h'){hIn(de);if(daten.levels[de]&&daten.due[de]>now+2*864e5)daten.due[de]=now+2*864e5}
     else if(u==='s'){const d=USE_D.s;if(!daten.levels[de]){daten.levels[de]=1;daten.ease[de]=2.5;daten.lastSeen[de]=now}daten.due[de]=Math.max(daten.due[de]||0,now+d*864e5)}
     else if(u==='x'){delete daten.review[de]}}
   save();haptic.tap();return u}
 const useChips=k=>{const u=daten.use[k.de]||'';return '<div class="use-seg">'+[['h','Häufig','früh & oft',3],['s','Selten','~14 Tage',2],['x','Kaum','nie',0]].map(([v,t,sub,n])=>`<button class="${u===v?'on':''}" type="button" data-use="${v}"><i class="um">${[1,2,3].map(x=>`<s${x<=n?' class="f"':''}></s>`).join('')}</i><b>${t}</b><small>${sub}</small></button>`).join('')+'</div>'};
-const useMsg=u=>u==='h'?'Häufig: kommt früh und oft':u==='s'?'Selten: kommt später wieder':u==='x'?'Kaum: wird nicht mehr gezeigt':'Normal';
+const useMsg=u=>u==='h'?'Häufig: kommt früh und oft, im Favoriten-Ordner „Häufig“':u==='s'?'Selten: kommt später wieder':u==='x'?'Kaum: wird nicht mehr gezeigt':'Normal';
 document.addEventListener('click',e=>{const c=e.target.closest('#useRow [data-use]');if(!c||!aktuell)return;const r=setUse(aktuell,c.dataset.use);$('useRow').innerHTML=useChips(aktuell);updateRateLabels(aktuell);toast(useMsg(r))});
 function openUse(){let tab='next',q='';
   const render=()=>{const nq=q.trim().toLowerCase(),now=Date.now();let items;
