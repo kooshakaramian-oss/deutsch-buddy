@@ -1005,6 +1005,7 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
 .lb-box .t{font-size:11px;color:var(--hint);text-align:center;line-height:1.2;margin-top:2px}
 .lb-box:active .lb-fill{opacity:.8}
 .lb-box .d{position:absolute;right:-2px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--text);color:var(--page);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;bottom:calc(var(--h) + 20px)}
+#customBtn,#customBtn2,#customBtn3{position:relative}#customBtn::after,#customBtn2::after,#customBtn3::after{content:'';position:absolute;inset:-12px}
 </style>
 </head><body>
 <style>
@@ -1041,6 +1042,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.add
 <script src="beispiele-challenge.js"></script>
 <script src="beispiele-besser.js"></script>
 <script src="beispiele-fix.js"></script>
+<script src="beispiele-neu.js"></script>
 <script src="icon-sets.js"></script>
 <script src="i18n-fa.js"></script>
 <script>/* Telegram-Skript nur laden, wenn die App wirklich in Telegram startet; als normale Web-App kommt kein externer Request */
@@ -5926,6 +5928,7 @@ function beispielFuer(k){
  const extra=BEISPIELE_EXTRA24[key];if(extra)return {de:extra[0],fa:extra[1]};
  const curated=BEISPIELE_GEPRUEFT[key];if(curated)return curated;
  const old=BEISPIELE[key];if(old&&old.de&&!/^Es ist wichtig,/i.test(old.de)&&!old.de.includes("im richtigen Zusammenhang zu verwenden")&&!old.de.includes("in einer passenden Alltagssituation"))return old;
+const neu=window.EXNEU&&window.EXNEU[key];if(neu)return {de:neu[0],fa:neu[1]};
  return {de:"Für dieses Wort ist noch kein passender Beispielsatz redaktionell hinterlegt.",fa:"برای این واژه هنوز جمله‌ی مثالیِ متناسب و بررسی‌شده ثبت نشده است."};
 }
 
@@ -7534,7 +7537,7 @@ function closeSession(){$('session').hidden=true;document.body.style.overflow=''
 function renderCurrent(){const y=window.scrollY;tab(currentTab,true);window.scrollTo(0,y)}
 const front=k=>dir==='fa-de'?P(k).faShort:P(k).main, back=k=>dir==='fa-de'?P(k).main:P(k).faShort;
 function setText(el,txt,html){el.classList.toggle('fa',isFa(txt));if(html)el.innerHTML=html;else el.textContent=txt;el.dir=isFa(txt)?'rtl':'ltr'}
-function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='det')return showDet();if(runMode==='lvl')return showLvl();if(runMode==='tun')return showTun();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();const m=(lastOpts&&lastOpts.modus)||$('modus').value;modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
+function show(){aktuell=stapel[pos];antwort=null;updateFlagBtn();if(stepModes)runMode=stepModes[pos];{const v=!!(aktuell&&aktuell.virt);$('sFlag').hidden=v;$('sFav').hidden=v;$('sEdit').hidden=v}if(runMode==='sort')return showSort();if(runMode==='satz')return showSatz();if(runMode==='diktat')return showDiktat();if(runMode==='prep')return showPrep();if(runMode==='det')return showDet();if(runMode==='lvl')return showLvl();if(runMode==='tun')return showTun();if(runMode==='wort')return showWort();if(runMode==='artikel')return showArtikel();if(runMode==='luecke')return showLuecke();let m=(lastOpts&&lastOpts.modus)||$('modus').value;dir=(famMode||hardMode)?'fa-de':$('richtung').value;if(daten.needType&&daten.needType[aktuell.de]){dir='fa-de';m='tippen'}modusAktuell=m==='mix'?['quiz','tippen','karte'][pos%3]:m;if(modusAktuell==='quiz'&&KARTEN.length<4)modusAktuell='karte';if(famMode)modusAktuell='quiz';if(hardMode)modusAktuell='tippen';
   $('zaehler').textContent=`${pos+1} / ${stapel.length}`;$('balken').style.width=(pos/stapel.length*100)+'%';
   const am=P(aktuell).main.match(/^(der|die|das)\s/i);$('flash').dataset.art=am?am[1].toLowerCase():'';$('flash').classList.remove('flip');const f=front(aktuell);setText($('frage'),f,dir==='de-fa'?artHTML(f):null);
   $('modusTag').textContent={quiz:'Auswahl',tippen:'Eintippen',karte:'Karteikarte'}[modusAktuell];
@@ -7716,6 +7719,7 @@ function pick(b){if(antwort!==null)return;const ok=b.dataset.right==='1';
 function answer(ok){if(antwort!==null)return;antwort=ok;const k=aktuell,now=Date.now(),isRe=RQ.has(k.de);if(!isRe){runde.n++;daten.stats.seen=(daten.stats.seen||0)+1}daten.lastSeen[k.de]=now;
   if(ok){combo++;if(!isRe){runde.ok++;daten.stats.correct=(daten.stats.correct||0)+1}haptic.ok();if(isRe&&daten.review[k.de]){delete daten.review[k.de];daten.levels[k.de]=2;daten.ivl[k.de]=2;daten.due[k.de]=now+2*864e5}if(hardMode){daten.hardOk[k.de]=(daten.hardOk[k.de]||0)+1;if(daten.hardOk[k.de]>=3&&(daten.lapses[k.de]||0)>=4){daten.lapses[k.de]=0;daten.hardOk[k.de]=0;toast('Sorgenkind überwunden')}}}
   else{combo=0;if(!isRe){daten.lapses[k.de]=(daten.lapses[k.de]||0)+1;daten.stats.wrong=(daten.stats.wrong||0)+1}daten.hardOk[k.de]=0;const old=daten.review[k.de]||{};daten.review[k.de]={de:k.de,fa:k.fa,wrong:(old.wrong||0)+(isRe?0:1),level:1,due:now+864e5,lastReviewed:now};daten.levels[k.de]=1;daten.due[k.de]=now+864e5;daten.ivl[k.de]=1;reQ(k);daten.ease[k.de]=Math.max(1.3,(daten.ease[k.de]||2.5)-.2);haptic.no()}
+  if(ok&&modusAktuell==='tippen'&&dir==='fa-de'){const am=P(k).main.match(ART_RE);if(!am||nA($('eingabe').value).startsWith(am[1].toLowerCase()+' ')){(daten.typedArt||(daten.typedArt={}))[k.de]=now;if(daten.needType)delete daten.needType[k.de]}else toast('Mit Artikel tippen, dann zählt es für Box 3')}
   if(modusAktuell==='tippen'&&dir==='fa-de'){daten.typedOk=daten.typedOk||{};daten.typedOk[k.de]=ok?(daten.typedOk[k.de]||0)+1:0}pushHist({ts:now,day:dayKey(now),kind:'answer',de:k.de,fa:k.fa,ok:!!ok,direction:dir});if(daten.history.length>1500)daten.history=daten.history.slice(-1500);save();
   reveal(ok?'ok':'no')}
 function reveal(state){const k=aktuell,pp=P(k),deShown=runMode==='luecke'||runMode==='wort'||(runMode==='std'&&dir==='fa-de'),b=(runMode==='satz'||runMode==='diktat')?SENT.get(k).de:(deShown?pp.main:pp.faFull);
@@ -7742,6 +7746,8 @@ function reveal(state){const k=aktuell,pp=P(k),deShown=runMode==='luecke'||runMo
 function rate(level){if(!aktuell||!STUFEN[level]||$('bewertung').hidden)return;const k=aktuell,now=Date.now(),sch=schedule(k,level),isRe=RQ.has(k.de);
   document.querySelectorAll('[data-level]').forEach(b=>b.disabled=true);
   if(antwort===null&&!isRe){runde.n++;daten.stats.seen=(daten.stats.seen||0)+1;if(level>=3){runde.ok++;daten.stats.correct=(daten.stats.correct||0)+1}}
+  /* Box 3/4 erst, wenn das Wort einmal aus dem Persischen getippt wurde (mit Artikel). Schon erreichte Boxen bleiben. */
+  if(level>=3&&(daten.levels[k.de]||0)<3&&!(daten.typedArt&&daten.typedArt[k.de])&&!(daten.typedOk&&daten.typedOk[k.de]&&!ART_RE.test(P(k).main))){level=2;sch.ivl=Math.min(sch.ivl,2);(daten.needType||(daten.needType={}))[k.de]=1;toast('Box 2 – beim nächsten Mal tippen, dann geht es in Box 3')}
   daten.levels[k.de]=level;daten.ivl[k.de]=sch.ivl;daten.ease[k.de]=sch.ease;daten.due[k.de]=now+sch.ivl*864e5;daten.lastSeen[k.de]=now;if(level===1&&antwort===null&&!isRe)daten.lapses[k.de]=(daten.lapses[k.de]||0)+1;
   if(level<=2){const old=daten.review[k.de]||{};daten.review[k.de]={de:k.de,fa:k.fa,wrong:(old.wrong||0)+(level===1&&antwort===null&&!isRe?1:0),level,due:daten.due[k.de],lastReviewed:now};delete daten.learned[k.de]}
   else{delete daten.review[k.de];daten.learned[k.de]=true}
@@ -8169,12 +8175,16 @@ function renderStats(){try{$('stActive').textContent=fmt(Object.values(daten.typ
 $('resetBtn').addEventListener('click',async()=>{if(!await ask('Gesamten Lernfortschritt zurücksetzen? Das kann nicht rückgängig gemacht werden.'))return;daten={};ensure();save();toast('Lernfortschritt zurückgesetzt');renderCurrent()});
 
 /* ---------- Backup ---------- */
-function backupJSON(){return JSON.stringify({app:'Deutsch Buddy',version:3,exported:new Date().toISOString(),karten:editsOnly(),partizip:customP2,beispiele:customEx,geloescht:load(DELETED,[]),fortschritt:daten})}
+function backupJSON(){return JSON.stringify({app:'Deutsch Buddy',version:3,exported:new Date().toISOString(),karten:editsOnly(),partizip:customP2,beispiele:customEx,geloescht:load(DELETED,[]),fortschritt:daten,extra:extraPack()})}
+/* Einstellungen, Niveau-Test und Wochenziel gehören auch in die Sicherung */
+const XKEYS=()=>[NIV_K,'db_roles','deutschBuddyWeekGoal',UI];
+function extraPack(){const o={};XKEYS().forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}});return o}
+function extraRestore(x,onlyMissing){if(!x||typeof x!=='object')return;XKEYS().forEach(k=>{try{if(typeof x[k]==='string'&&!(onlyMissing&&localStorage.getItem(k)!=null))localStorage.setItem(k,x[k])}catch(e){}})}
 $('exportBtn').addEventListener('click',()=>{openSheet(`${sheetHead('Sicherung exportieren')}<p class="note" style="margin:0 4px 14px">Die Sicherung enthält deinen Lernfortschritt und alle eigenen Wörter. In Telegram funktioniert Kopieren am zuverlässigsten – füge den Text z. B. in „Gespeicherte Nachrichten“ ein.</p><button class="btn primary" id="exCopy">In Zwischenablage kopieren</button><button class="btn tinted" id="exFile">Als Datei speichern</button>`,()=>{wireClose();
   $('exCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backupJSON());haptic.ok();bkMark();toast('Sicherung kopiert')}catch(e){toast('Kopieren nicht möglich – nutze „Als Datei speichern“.')}};
   $('exFile').onclick=()=>{try{const blob=new Blob([backupJSON()],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='Deutsch_Buddy_Sicherung_'+dayKey(Date.now())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);bkMark()}catch(e){toast('Download nicht möglich')}}})});
 function importData(text){let d;try{d=JSON.parse(text)}catch(e){toast('Ungültige Sicherung');return}const words=Array.isArray(d)?d:d.karten;if(!Array.isArray(words)){toast('Ungültige Sicherung');return}
-  store(EDITS,words);store(EKEYS,words.map(x=>nk(x&&x.de)).filter(Boolean));if(d.partizip)store(CP2,d.partizip);if(d.beispiele)store(CEX,d.beispiele);if(Array.isArray(d.geloescht))store(DELETED,d.geloescht);if(d.fortschritt&&typeof d.fortschritt==='object')store(KEY,d.fortschritt);
+  store(EDITS,words);store(EKEYS,words.map(x=>nk(x&&x.de)).filter(Boolean));if(d.partizip)store(CP2,d.partizip);if(d.beispiele)store(CEX,d.beispiele);if(Array.isArray(d.geloescht))store(DELETED,d.geloescht);if(d.fortschritt&&typeof d.fortschritt==='object')store(KEY,d.fortschritt);extraRestore(d.extra);
   toast('Sicherung importiert – lade neu …');setTimeout(()=>location.reload(),700)}
 
 function mergeProgress(r){const D=daten;let ch=0;const f=['levels','due','ivl','ease','lastSeen','learned','review'];
@@ -8188,8 +8198,17 @@ function mergeProgress(r){const D=daten;let ch=0;const f=['levels','due','ivl','
   if(r.favs&&typeof r.favs==='object'&&!Array.isArray(r.favs)){if(!D.favs)D.favs={};Object.keys(r.favs).forEach(k=>{if(D.favs[k]===undefined)D.favs[k]=r.favs[k]})}
   Object.entries(r.firstSeen||{}).forEach(([de,t])=>{if(!D.firstSeen)D.firstSeen={};const c=D.firstSeen[de];if(c===undefined||(t>0&&(c===0||t<c)&&false))D.firstSeen[de]=t});
   save();return ch}
+/* Zusammenführen: auch eigene Wörter, Beispiele, Ordner, Grammatik usw. übernehmen (dieses Gerät gewinnt bei Konflikt) */
+function mergeRest(d){const r=d.fortschritt||{};
+  const gone=new Set(load(DELETED,[]).map(nk)),mine=load(EDITS,[]),have=new Set(mine.map(x=>nk(x.de)));
+  const add=(Array.isArray(d.karten)?d.karten:[]).filter(x=>x&&x.de&&!have.has(nk(x.de))&&!gone.has(nk(x.de)));
+  if(add.length){store(EDITS,mine.concat(add));store(EKEYS,[...new Set(load(EKEYS,[]).concat(add.map(x=>nk(x.de))))])}
+  [[CEX,d.beispiele,customEx],[CP2,d.partizip,customP2]].forEach(([key,src,dst])=>{if(!src||typeof src!=='object')return;Object.keys(src).forEach(k=>{if(dst[k]===undefined)dst[k]=src[k]});store(key,dst)});
+  (Array.isArray(r.folders)?r.folders:[]).forEach(f=>{if(f&&f.id&&f.name&&!daten.folders.some(x=>x.id===f.id))daten.folders.push({id:String(f.id),name:String(f.name).slice(0,40)})});
+  ['ffold','use','useFav','gram','sorted','typedOk','typedArt','needType','weak','hardOk','prep','tun'].forEach(k=>{const src=r[k];if(!src||typeof src!=='object'||Array.isArray(src))return;const dst=daten[k]||(daten[k]={});Object.keys(src).forEach(x=>{if(dst[x]===undefined)dst[x]=src[x]})});
+  extraRestore(d.extra,true);return add.length}
 function mergeData(text){let d;try{d=JSON.parse(text)}catch(e){toast('Ungültige Sicherung');return}const r=d&&d.fortschritt;if(!r||typeof r!=='object'){toast('Kein Lernfortschritt in der Sicherung');return}
-  const n=mergeProgress(r);toast(`Zusammengeführt – ${n} Wörter aktualisiert`);setTimeout(()=>location.reload(),900)}
+  const w=mergeRest(d),n=mergeProgress(r);toast(`Zusammengeführt – ${n} aktualisiert, ${w} eigene Wörter neu`);setTimeout(()=>location.reload(),900)}
 window.__merge=mergeProgress;window.__t2={editsOnly,backupJSON,EK,D:()=>daten};
 $('importBtn').addEventListener('click',()=>{openSheet(`${sheetHead('Sicherung importieren')}<p class="note" style="margin:0 4px 12px">Füge den kopierten Text ein oder wähle eine Datei. „Zusammenführen“ behält beide Stände und nimmt pro Wort den neueren (gut für zwei Geräte). „Ersetzen“ überschreibt dieses Gerät.</p><textarea class="paste" id="imText" placeholder="{&quot;app&quot;:&quot;Deutsch Buddy&quot; …}"></textarea><div class="stack"><button class="btn primary" id="imMerge" disabled>Zusammenführen</button><button class="btn tinted" id="imGo" disabled>Ersetzen</button><button class="btn plain" id="imFile">Datei wählen und zusammenführen</button></div>`,()=>{wireClose();
   $('imText').oninput=()=>{$('imGo').disabled=$('imMerge').disabled=!$('imText').value.trim()};
@@ -8731,6 +8750,15 @@ function buildMission(){const g=goalN(),now=Date.now(),stdSlots=Math.round(g*.75
 function renderMission(){const done=todayDone(),g=goalN();$('ringPct').textContent=done;$('ringSub').textContent='von '+g;requestAnimationFrame(()=>setRing($('ringFg'),Math.min(1,done/g)));$('mNum').textContent=done+' / '+g;$('mBar').style.width=Math.min(100,done/g*100)+'%';
   $('mSub').textContent=done>=g?'Geschafft – stark!':'Wiederholen und Neues im Mix';$('startMission').textContent=done>=g?'Noch eine Runde':'Weiterlernen'}
 $('startMission').addEventListener('click',()=>start({src:'mission'}));
+/* Rückstau nach Pausen: höchstens 40 Wiederholungen pro Tag, der Rest wird auf die nächsten Tage verteilt */
+const DUE_CAP=40;
+function spreadDue(){const now=Date.now(),today=dayKey(now);if(daten.spread===today)return 0;
+  const od=KARTEN.filter(k=>vis(k)&&daten.due[k.de]&&daten.due[k.de]<=now);if(od.length<=DUE_CAP)return 0;
+  od.sort((a,b)=>priority(b,now)-priority(a,now)||daten.due[a.de]-daten.due[b.de]);
+  od.slice(DUE_CAP).forEach((k,i)=>{daten.due[k.de]=now+(Math.floor(i/DUE_CAP)+1)*864e5});
+  daten.spread=today;save();return od.length-DUE_CAP}
+function runSpread(){const n=spreadDue();if(n){renderCurrent();toast(`${fmt(n)} Wiederholungen auf die nächsten Tage verteilt`)}}
+setTimeout(runSpread,900);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('session').hidden)runSpread()});
 $('tagesziel').addEventListener('change',renderMission);
 
 /* ---------- Markieren ---------- */
