@@ -10,25 +10,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Deutsch Buddy</title>
-<script src="beispiele-x.js"></script>
-<script src="korrekturen-57.js"></script>
-<script src="korrekturen-58.js"></script>
-<script src="synonyme-58.js"></script>
-<script src="synonyme-60.js"></script>
-<script src="synonyme-61.js"></script>
-<script src="wortschatz-62.js"></script>
-<script src="wortschatz-glossar.js"></script>
-<script src="wortschatz-gegenstaende.js"></script>
-<script src="wortschatz-syn.js"></script>
-<script src="wortschatz-satz.js"></script>
-<script src="wortformen.js"></script>
-<script src="beispiele-challenge.js"></script>
-<script src="beispiele-besser.js"></script>
-<script src="beispiele-fix.js"></script>
-<script src="icon-sets.js"></script>
-<script src="i18n-fa.js"></script>
-<script>/* Telegram-Skript nur laden, wenn die App wirklich in Telegram startet; als normale Web-App kommt kein externer Request */
-try{if(/tgWebApp/.test(location.hash)||sessionStorage.getItem("__telegram__initParams")||/Telegram/i.test(navigator.userAgent))document.write('<script src="https://telegram.org/js/telegram-web-app.js?59"><\/script>')}catch(e){}</script>
 <style>
 @font-face{font-family:"DB Vazirmatn";src:url(font-vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"DB Noto Sans Arabic";src:url(font-notosans-ar.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -1026,6 +1007,43 @@ html[data-ui=fa] #zaehler,html[data-ui=fa] .num{direction:ltr;unicode-bidi:isola
 .lb-box .d{position:absolute;right:-2px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--text);color:var(--page);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;bottom:calc(var(--h) + 20px)}
 </style>
 </head><body>
+<style>
+#boot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#f0f1f5;color:#1c1c22;font:600 19px/1 system-ui,-apple-system,sans-serif;transition:opacity .35s,visibility .35s}
+#boot.weg{opacity:0;visibility:hidden;pointer-events:none}
+#boot .kacheln{display:grid;grid-template-columns:repeat(2,34px);gap:8px}
+#boot i{width:34px;height:34px;border-radius:11px;animation:bootk 1.2s cubic-bezier(.3,1.4,.5,1) infinite both}
+#boot i:nth-child(1){background:#5b8def}
+#boot i:nth-child(2){background:#f2a93b;animation-delay:.12s}
+#boot i:nth-child(3){background:#8b6fe8;animation-delay:.36s}
+#boot i:nth-child(4){background:#3fbf7f;animation-delay:.24s}
+#boot b{animation:boott .6s ease-out both}
+@keyframes bootk{0%,100%{transform:scale(.72) rotate(0);opacity:.55}45%{transform:scale(1) rotate(6deg);opacity:1}}
+@keyframes boott{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-color-scheme:dark){#boot{background:#121216;color:#f2f2f6}}
+@media (prefers-reduced-motion:reduce){#boot i,#boot b{animation:none}}
+</style>
+<div id="boot" role="status" aria-label="Deutsch Buddy wird geladen"><div class="kacheln" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b>Deutsch Buddy</b></div>
+<script>/* Sicherheitsnetz: der Startbildschirm darf die App nie blockieren */
+setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.add('weg')},8000)</script>
+<script src="beispiele-x.js"></script>
+<script src="korrekturen-57.js"></script>
+<script src="korrekturen-58.js"></script>
+<script src="synonyme-58.js"></script>
+<script src="synonyme-60.js"></script>
+<script src="synonyme-61.js"></script>
+<script src="wortschatz-62.js"></script>
+<script src="wortschatz-glossar.js"></script>
+<script src="wortschatz-gegenstaende.js"></script>
+<script src="wortschatz-syn.js"></script>
+<script src="wortschatz-satz.js"></script>
+<script src="wortformen.js"></script>
+<script src="beispiele-challenge.js"></script>
+<script src="beispiele-besser.js"></script>
+<script src="beispiele-fix.js"></script>
+<script src="icon-sets.js"></script>
+<script src="i18n-fa.js"></script>
+<script>/* Telegram-Skript nur laden, wenn die App wirklich in Telegram startet; als normale Web-App kommt kein externer Request */
+try{if(/tgWebApp/.test(location.hash)||sessionStorage.getItem("__telegram__initParams")||/Telegram/i.test(navigator.userAgent))document.write('<script src="https://telegram.org/js/telegram-web-app.js?59"><\/script>')}catch(e){}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
@@ -10079,4 +10097,5 @@ window.DeutschBuddy={beispielFuer,pickDistractors,back:k=>back(k),start,tab,P,re
 })();
 
 </script>
+<script>(function(){var b=document.getElementById('boot');if(!b)return;requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add('weg');setTimeout(function(){b.remove()},450)})})})();</script>
 </body></html>
