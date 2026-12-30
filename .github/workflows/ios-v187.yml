@@ -1,0 +1,55 @@
+name: Build Deutsch Buddy v187 iOS IPA
+on:
+  push:
+    branches: [ios-v187-build]
+    paths:
+      - 'ios-build/ready.sha256'
+      - '.github/workflows/ios-v187.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover exact source package
+        shell: bash
+        run: |
+          cat ios-build/parts/part-* > "$RUNNER_TEMP/kit.zip"
+          cp ios-build/ready.sha256 "$RUNNER_TEMP/ready.sha256"
+          cd "$RUNNER_TEMP"
+          shasum -a 256 -c ready.sha256
+          mkdir -p DeutschBuddy
+          unzip -q kit.zip -d DeutschBuddy
+      - name: Generate Xcode project
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/DeutschBuddy"
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          xcodegen generate
+      - name: Compile for iPhone
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/DeutschBuddy"
+          xcodebuild -project DeutschBuddy.xcodeproj -scheme DeutschBuddy -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package and verify unsigned IPA
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/DeutschBuddy"
+          APP=build/Build/Products/Release-iphoneos/DeutschBuddy.app
+          test -f "$APP/DeutschBuddy"
+          test -f "$APP/Web/index.html"
+          test -f "$APP/Info.plist"
+          file "$APP/DeutschBuddy"
+          mkdir -p Payload
+          ditto "$APP" Payload/DeutschBuddy.app
+          /usr/bin/zip -qry "$RUNNER_TEMP/DeutschBuddy-v187-unsigned.ipa" Payload
+          unzip -t "$RUNNER_TEMP/DeutschBuddy-v187-unsigned.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeutschBuddy-v187-unsigned-IPA
+          path: ${{ runner.temp }}/DeutschBuddy-v187-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
